@@ -408,6 +408,18 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-11-29: T24 exports `rekarina::MANAGER_POINTER` so the fixture test can plant the manager
+  pointer at the address a real build uses, instead of repeating the offset `0x4e842a8` in the test
+  where a stale copy would still pass.
+- 2026-11-29: T24 recomputes the reference save's hashes on every call where `rekarina.ts` caches
+  them in a `WeakMap`. The tables are re-read every 500 ms and the save holds a few thousand entries,
+  so this is four sorts of a few thousand numbers per tick, which the sweep that runs alongside it
+  dwarfs; Rust would need a side table keyed by `GameDataFile` to match the cache and it would be
+  invalidated by nothing it can observe.
+- 2026-11-29: T24 returns `previous.clone()` where `rekarina.ts` returns the same object. Rust cannot
+  hand back a borrowed `RekarinaTables` from the `Option<&RekarinaTables>` argument, and the live
+  reader keeps its own copy anyway; the clone only happens on a tick where nothing moved.
+
 - 2026-11-29: T23 keeps three more detail strings as English constants in `live/source.rs`, next to
   the five T13 added: the API switched off line, the API port line and the API version line. They
   already exist verbatim in `src/main/live.ts` and the locale files do not carry them, so inventing

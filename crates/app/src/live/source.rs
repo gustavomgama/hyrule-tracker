@@ -4,12 +4,16 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::time::Duration;
 
 use gamedata::parser::{GameDataFile, Value};
+use gamedata::saves::REKARINA_EXE;
 use model::state::{LiveInfo, LiveStatus};
 use model::tracker::Placeholder;
 
 use super::mem::{find_processes, memory_access, open_process, GameProcess, OpenError};
 use super::nx2saria::{tracker_api_settings, ApiRead, ApiSettings, Session, NX2SARIA_PORT};
 use super::player::{LivePlayer, PlayerReader, PlayerStage};
+use super::rekarina::{
+    read_rekarina_tables, RekarinaTables, REKARINA_MAIN_BASE, REKARINA_MIN_ADDRESS,
+};
 use super::tables::{
     build_live, fingerprint, locate, read_tables, sweep_ranges, Agreement, AgreementKind, LiveRead,
     LiveTables, GUEST_BASE,
@@ -131,9 +135,11 @@ struct LiveReader {
     api_port: u16,
     api_misses: u32,
     tables: Option<LiveTables>,
+    rekarina_tables: Option<RekarinaTables>,
     reference: Option<GameDataFile>,
     snapshot: Option<LiveSnapshot>,
     emulator: bool,
+    rekarina: bool,
     last_find: u64,
     last_print: Option<String>,
     sweep: Option<Sweep>,
@@ -165,9 +171,11 @@ impl LiveReader {
             api_port: NX2SARIA_PORT,
             api_misses: 0,
             tables: None,
+            rekarina_tables: None,
             reference: None,
             snapshot: None,
             emulator: false,
+            rekarina: false,
             last_find: 0,
             last_print: None,
             sweep: None,
@@ -291,13 +299,14 @@ impl LiveReader {
                 self.set(info);
                 return Ok(());
             }
-            let Some((pid, emulator)) = find_game() else {
+            let Some((pid, emulator, rekarina)) = find_game() else {
                 self.set(info_of(LiveStatus::NoGame));
                 return Ok(());
             };
             match open_process(pid) {
                 Ok(mem) => {
                     self.emulator = emulator;
+                    self.rekarina = rekarina;
                     self.mem = Some(mem);
                 }
                 Err(OpenError::Unavailable) => {
@@ -309,7 +318,11 @@ impl LiveReader {
                 Err(OpenError::Failed(message)) => return Err(message),
             }
             if !self.emulator {
-                self.player_reader = Some(PlayerReader::new(GUEST_BASE));
+                self.player_reader = Some(if self.rekarina {
+                    PlayerReader::new(0).with_layout(REKARINA_MAIN_BASE, REKARINA_MIN_ADDRESS)
+                } else {
+                    PlayerReader::new(GUEST_BASE)
+                });
             }
         }
         if self.mem.is_none() {
@@ -328,11 +341,45 @@ impl LiveReader {
             self.set(info);
             return Ok(());
         }
-        if self.tables.is_none() && !self.find() {
+        if self.rekarina {
+            if !self.read_rekarina() {
+                return Ok(());
+            }
+        } else if self.tables.is_none() && !self.find() {
             return Ok(());
         }
         self.read_tables();
         Ok(())
+    }
+
+    fn read_rekarina(&mut self) -> bool {
+        let Some(mem) = self.mem.take() else {
+            return false;
+        };
+        let Some(reference) = self.reference.take() else {
+            self.mem = Some(mem);
+            return false;
+        };
+        let previous = self.rekarina_tables.take();
+        let found = read_rekarina_tables(&*mem, &reference, previous.as_ref());
+        self.mem = Some(mem);
+        self.reference = Some(reference);
+        match found {
+            Some(found) => {
+                self.tables = Some(found.tables.clone());
+                self.rekarina_tables = Some(found);
+                true
+            }
+            None => {
+                self.tables = None;
+                self.rekarina_tables = None;
+                self.last_print = None;
+                let mut info = info_of(LiveStatus::Waiting);
+                info.detail = Some(NOT_FOUND_DETAIL.to_string());
+                self.set(info);
+                false
+            }
+        }
     }
 
     fn api_step(&mut self) -> Result<(), String> {
@@ -438,6 +485,7 @@ impl LiveReader {
         };
         let Some(raw) = read_tables(&*mem, &tables) else {
             self.last_print = None;
+            self.rekarina_tables = None;
             self.clear_snapshot();
             self.set(info_of(LiveStatus::Searching));
             self.mem = Some(mem);
@@ -739,6 +787,8 @@ impl LiveReader {
             api.close();
         }
         self.tables = None;
+        self.rekarina = false;
+        self.rekarina_tables = None;
         self.clear_snapshot();
         self.last_print = None;
         self.sweep = None;
@@ -768,10 +818,11 @@ fn hint_list(saved: &[String]) -> Vec<u64> {
     out
 }
 
-fn find_game() -> Option<(u32, bool)> {
-    let native = NATIVE_EXES.iter().map(|image| (*image, false));
-    let emulators = EMULATOR_EXES.iter().map(|image| (*image, true));
-    for (image, emulator) in native.chain(emulators) {
+fn find_game() -> Option<(u32, bool, bool)> {
+    let rekarina = std::iter::once((REKARINA_EXE, false, true));
+    let native = NATIVE_EXES.iter().map(|image| (*image, false, false));
+    let emulators = EMULATOR_EXES.iter().map(|image| (*image, true, false));
+    for (image, emulator, rekarina) in rekarina.chain(native).chain(emulators) {
         let pids = find_processes(image);
         if pids.is_empty() {
             continue;
@@ -781,7 +832,7 @@ fn find_game() -> Option<(u32, bool)> {
         } else {
             pids[0]
         };
-        return Some((pid, emulator));
+        return Some((pid, emulator, rekarina));
     }
     None
 }

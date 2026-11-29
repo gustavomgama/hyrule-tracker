@@ -134,7 +134,7 @@ Phase 2, runtime.
 - [x] T21 Decky launcher spawns the Rust binary instead of `decky-server`
 - [x] T22 `xtask web`: build the bundle with vite through Node
 - [x] T23 NX2Saria tracker API: progress and place over `127.0.0.1:6545`
-- [ ] T24 Rekarina live tables at their fixed layout
+- [x] T24 Rekarina live tables at their fixed layout
 - [ ] T25 Follow the running game's saves: point the watcher at the folder it reports
 
 Phase 3, interface.
@@ -776,11 +776,36 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   139 passed 0 skipped, `cargo deny` `advisories ok, bans ok, licenses ok, sources ok`,
   `npm run typecheck` 0, `npm run test` 33 files 295 passed 11 skipped, `cargo xtask upstream` prints
   `ahead 52 behind 0`, `missing 0`, `pending 0`, `upstream=level`.
+- T24, 2026-11-29. Rekarina keeps guest memory at host addresses and its main module at a fixed place,
+  so its tables are read straight from a pointer instead of being searched for. `crates/app/src/live/
+  rekarina.rs` ports `src/gamedata/rekarina.ts`: `REKARINA_MAIN_BASE` and `REKARINA_MIN_ADDRESS`, the
+  manager pointer at `0x70_04e8_42a8`, `type_block` for the four typed blocks (count, records, slots,
+  capacity, identical first and last vtable), `index_map` with the duplicate-conflict and 90 percent
+  coverage checks, `b64_table` with the sorted-and-never-zero walk and the 90 percent `bool64` match,
+  the location-plus-index signature, and the typed `previous` reuse. `find_game` now tries
+  `Rekarina.exe` first and returns the flag, `LiveReader` keeps `rekarina` and `rekarina_tables` and
+  clears both on detach and on a failed raw read, and its player reader is built with
+  `PlayerReader::new(0).with_layout(REKARINA_MAIN_BASE, REKARINA_MIN_ADDRESS)`, which makes
+  `PlayerReader` honour a fixed main base and a heap floor instead of the 64 GB guest one.
+  `crates/app/tests/rekarina.rs` builds the manager, the four blocks, the slot tables and a sorted
+  thousand-key `bool64` table against `fixtures/gamedata/types.bin` and checks the read, a missing
+  pointer, a changed vtable, a thin index, an unsorted `bool64` table and the signature reuse. Exit
+  check, machine part: fmt 0, clippy 0, `nextest run --workspace` 145 passed 0 skipped, `cargo deny`
+  `advisories ok, bans ok, licenses ok, sources ok`, `npm run typecheck` 0, `npm run test` 33 files
+  295 passed 11 skipped, `cargo xtask upstream` prints `ahead 53 behind 0`, `missing 0`, `pending 0`,
+  `upstream=level`.
 
 
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.
 
+- T24. The machine part is proven here: `crates/app/tests/rekarina.rs` plants the manager pointer at
+  `0x70_04e8_42a8`, writes the four typed blocks, their slot tables and a sorted `bool64` table, and
+  checks the read plus the four refusals, so the layout is exercised without the emulator. What is
+  not proven is a running Rekarina build. With Rekarina started on the game, launch the app, open the
+  Checklist page and watch the live values. Answer: do the ticks and the place come from Rekarina
+  without a save write, does the source card say Rekarina, does Link's place follow him as you walk,
+  and does a different Rekarina build read as not found rather than as wrong numbers?
 - T23. The machine part is proven here: `crates/app/tests/nx2saria.rs` runs a fake tracker API server
   and checks the protocol, the decodes, the overlay and the refusals, so the reader is exercised
   without the game. What is not proven is NX2Saria itself. With NX2Saria installed and

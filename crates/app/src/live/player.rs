@@ -148,6 +148,8 @@ struct Scan {
 
 pub struct PlayerReader {
     base: u64,
+    fixed_main_base: u64,
+    min_heap: u64,
     stage: PlayerStage,
     main_base: u64,
     sub36: u64,
@@ -164,6 +166,8 @@ impl PlayerReader {
     pub fn new(base: u64) -> Self {
         PlayerReader {
             base,
+            fixed_main_base: 0,
+            min_heap: MIN_HEAP,
             stage: PlayerStage::Scanning,
             main_base: 0,
             sub36: 0,
@@ -181,6 +185,12 @@ impl PlayerReader {
         self.main_base != 0
     }
 
+    pub fn with_layout(mut self, main_base: u64, min_heap: u64) -> Self {
+        self.fixed_main_base = main_base;
+        self.min_heap = min_heap;
+        self
+    }
+
     pub fn stage(&self) -> PlayerStage {
         self.stage
     }
@@ -194,6 +204,14 @@ impl PlayerReader {
     }
 
     pub fn read(&mut self, mem: &dyn GameProcess, now: u64) -> Option<LivePlayer> {
+        if self.main_base == 0 && self.fixed_main_base != 0 {
+            if !is_main_header(guest(mem, self.base, self.fixed_main_base, 8).as_deref()) {
+                self.scan_info = format!("no main module header at 0x{:x}", self.fixed_main_base);
+                self.stage = PlayerStage::NoModule;
+                return None;
+            }
+            self.main_base = self.fixed_main_base;
+        }
         if self.main_base == 0 {
             self.main_base = self.find_main_base(mem, now);
             if self.main_base == 0 {
@@ -243,24 +261,24 @@ impl PlayerReader {
         } else {
             0
         };
-        if p_obj > MIN_HEAP && p_obj != self.p_obj {
+        if p_obj > self.min_heap && p_obj != self.p_obj {
             self.p_obj = p_obj;
             let head = guest(mem, self.base, p_obj, 0x60);
             let count = head.as_deref().and_then(|h| u32_at(h, 0x50)).unwrap_or(0);
             let arr = head.as_deref().and_then(|h| u64_at(h, 0x58)).unwrap_or(0);
-            self.sub7 = if count > 7 && count <= 128 && arr > MIN_HEAP {
+            self.sub7 = if count > 7 && count <= 128 && arr > self.min_heap {
                 read_u64(mem, self.base, arr + 7 * 8)
             } else {
                 0
             };
         }
-        let scene = if self.sub7 > MIN_HEAP {
+        let scene = if self.sub7 > self.min_heap {
             scene_from_buffer(guest(mem, self.base, self.sub7 + 0x34, 0x80).as_deref())
         } else {
             None
         }
         .or_else(|| {
-            if self.p_obj > MIN_HEAP {
+            if self.p_obj > self.min_heap {
                 scene_from_buffer(guest(mem, self.base, self.p_obj + 0x768, 0x480).as_deref())
             } else {
                 None
@@ -275,11 +293,11 @@ impl PlayerReader {
     fn resolve_sub36(&self, mem: &dyn GameProcess) -> u64 {
         for off in SINGLETON_BSS {
             let singleton = read_u64(mem, self.base, self.main_base + off);
-            if singleton <= MIN_HEAP {
+            if singleton <= self.min_heap {
                 continue;
             }
             let p_obj = read_u64(mem, self.base, singleton + 0x10);
-            if p_obj <= MIN_HEAP {
+            if p_obj <= self.min_heap {
                 continue;
             }
             let Some(head) = guest(mem, self.base, p_obj, 0x60) else {
@@ -290,11 +308,11 @@ impl PlayerReader {
             }
             let count = u32_at(&head, 0x50).unwrap_or(0);
             let arr = u64_at(&head, 0x58).unwrap_or(0);
-            if count <= 36 || count > 128 || arr <= MIN_HEAP {
+            if count <= 36 || count > 128 || arr <= self.min_heap {
                 continue;
             }
             let sub36 = read_u64(mem, self.base, arr + 36 * 8);
-            if sub36 > MIN_HEAP {
+            if sub36 > self.min_heap {
                 return sub36;
             }
         }
