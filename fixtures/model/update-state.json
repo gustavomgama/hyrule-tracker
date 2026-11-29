@@ -1,0 +1,27 @@
+{
+  "status": "available",
+  "version": "2.1.0",
+  "percent": 0,
+  "notes": [
+    {
+      "title": "Novo",
+      "items": [
+        {
+          "title": "Atlas",
+          "text": "Mapa com todas as cavernas."
+        },
+        {
+          "text": "Correções de leitura."
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "title": "Corrigido",
+          "text": "Salvamentos longos não travam mais."
+        }
+      ]
+    }
+  ]
+}

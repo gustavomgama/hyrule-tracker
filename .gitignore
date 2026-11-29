@@ -1,5 +1,7 @@
 # Saves and anything taken from the game must never be committed.
-fixtures/
+fixtures/*
+!fixtures/golden/
+!fixtures/model/
 *.sav
 *.byml
 *.byml.zs

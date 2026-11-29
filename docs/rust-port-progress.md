@@ -105,7 +105,7 @@ Phase 1, data and logic.
 
 - [x] T0 `upstream` remote, `docs/upstream-sync.md` ledger, `cargo xtask upstream`, daily workflow
 - [x] T1 Workspace, five crates, `xtask`, gate, CI
-- [ ] T2 `crates/model`: all types, serde round-trip
+- [x] T2 `crates/model`: all types, serde round-trip
 - [ ] T3 `gamedata`: murmur3, parser, diff
 - [ ] T4 `gamedata`: mapping, save discovery, slot listing
 - [ ] T5 `crates/core`: tracker evaluation and percent math
@@ -254,9 +254,35 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   `upstream=level`, exit 0. Run 46236427918 on `gustavomgama/hyrule-tracker` reports `windows
   completed success`, `linux completed success`, `legacy completed success`, so the exit check
   holds on both runners.
+- T2, 2026-11-29. `crates/model` now mirrors `src/shared/types.ts` field for field, so the
+  rest of the port has one place to name the shapes the Electron app already ships. Seven
+  modules: `geometry` (`Point`, `Vec3`), `tracker` (13 structs, 6 enums), `state` (17 structs,
+  5 enums, `AppState` down to `Toast`), `companion`, `atlas`, `playlog`, `totk`. Every TS
+  `number` is an `f64`, because the TypeScript side is IEEE 754 throughout and guessing which
+  fields are integers buys nothing but breaks. Every struct carries
+  `rename_all = "camelCase"`; the four names that are not camelCase take an explicit
+  `rename` (`where`, `type`, `B`, `C`) and `LiveStatus::NoGame` is `no-game`. Required
+  arrays are always emitted, only optional fields skip, so a missing key fails loudly instead
+  of passing as an empty list. `TrackedCategory.value` is the one field that is both optional
+  and nullable, and serde's derived handling flattens `null` into "absent", losing it; a
+  four line deserializer keeps `Some(None)` apart from `None` and the fixture proves it.
+  `scripts/model-fixtures.ts` builds five fixtures as literals annotated with the TS
+  interfaces themselves, so `npm run typecheck` fails if a type and its fixture drift apart,
+  and `crates/model/tests/roundtrip.rs` deserializes each one, re-serializes it and compares
+  the two trees after normalizing numbers through `as_f64`, reporting the first differing
+  path instead of two pages of JSON. A second test asserts the fixture directory holds
+  exactly the covered list, so an orphan fixture cannot sit there unproven. The golden
+  corpus is T9; this corpus is T2's own, and it stays in `fixtures/model/` because
+  `.gitignore` now ignores `fixtures/*` and exempts `fixtures/golden/` and
+  `fixtures/model/` (the plan Change log records it). `cargo +stable-x86_64-pc-windows-gnu
+  test -p model` reports 2 tests run, 2 passed. Full gate on the GNU toolchain:
+  `cargo fmt --all -- --check` exits 0, `cargo clippy --workspace --all-targets -D warnings`
+  exits 0, `cargo nextest run --workspace` reports 8 tests run, 8 passed across 7 binaries,
+  `cargo deny check` prints `advisories ok, bans ok, licenses ok, sources ok`,
+  `cargo xtask upstream --no-fetch` prints `pending 0`, `missing 0`, `upstream=level`.
+  `npm run typecheck` exits 0 and `npm run test` reports 33 files, 295 passed, 11 skipped.
 
 ## Owner verification
-
 Filled as each task with a human step is ticked. Nothing here blocks the loop.
 
 - S1. Open `docs/evidence/S1-iced-shell.png` beside the installed 2.0.7 app on the Checklist

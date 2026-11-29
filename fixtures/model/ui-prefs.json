@@ -1,0 +1,13 @@
+{
+  "hideCollected": true,
+  "hiddenCategories": [
+    "counter.skulltulas"
+  ],
+  "collapsed": [
+    "hearts"
+  ],
+  "showParts": {
+    "B": true,
+    "C": false
+  }
+}

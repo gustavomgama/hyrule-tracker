@@ -1,0 +1,13 @@
+{
+  "id": "skulltulas",
+  "label": "Skulltulas",
+  "part": "B",
+  "countsToward100": true,
+  "kind": "counter",
+  "items": [],
+  "done": 0,
+  "total": 0,
+  "value": null,
+  "max": 100,
+  "counterConfidence": "high"
+}

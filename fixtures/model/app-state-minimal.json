@@ -1,0 +1,36 @@
+{
+  "status": "no-folder",
+  "easterEggs": [],
+  "slots": [],
+  "profiles": [],
+  "slotMode": "recent",
+  "categories": [],
+  "snapshots": [],
+  "toasts": [],
+  "devPanel": false,
+  "version": "2.0.7",
+  "areaRegions": [],
+  "available": [],
+  "canBeAdult": false,
+  "identify": [],
+  "learnedCount": 0,
+  "overlay": {
+    "visible": false,
+    "locked": false,
+    "opacity": 0.85,
+    "mode": "counters"
+  },
+  "hotkeys": {
+    "toggleOverlay": "Ctrl+Alt+T",
+    "lockOverlay": "Ctrl+Alt+L",
+    "errors": []
+  },
+  "live": {
+    "status": "off",
+    "using": false
+  },
+  "changeLog": {
+    "enabled": false,
+    "dir": ""
+  }
+}

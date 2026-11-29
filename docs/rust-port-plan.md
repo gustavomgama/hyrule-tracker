@@ -385,6 +385,10 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-11-29: `.gitignore` narrowed from `fixtures/` to `fixtures/*` with `!fixtures/golden/`
+  and `!fixtures/model/`. The plan commits both corpora, and the old rule would have dropped
+  them from every clone and every CI run without a word. Saves, extracted game files and the
+  rest of `fixtures/` stay ignored.
 - 2026-11-29: `crates/core` keeps its directory and package name but its library target is
   `htcore`. A dependency named `core` reaches every dependent as an `extern crate core` that
   shadows the sysroot crate, so `core::mem` stops resolving in any crate that depends on it.
