@@ -124,7 +124,7 @@ Phase 2, runtime.
 - [x] T13 Live memory on Windows
 - [x] T15 Controller state machine: folders, slots, pins, manual ticks
 - [x] T16 Identifications: ask, answer, skip, forget, export
-- [ ] T17 ToTK and BotW trackers
+- [x] T17 ToTK and BotW trackers
 - [ ] T18 stdio bridge so the frozen Electron UI runs against the Rust controller
 - [ ] T19 End-to-end parity run over every fixture
 - [ ] T20 `--serve`: axum, static `dist/` bundle, JSON and SSE parity with `lan.ts`
@@ -613,6 +613,25 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   unchanged. The plan exit check, parity, cannot run before T18 exists and lands with the T19
   parity run. Run 46264413873 on `gustavomgama/hyrule-tracker` reports `windows success`,
   `linux success`, `legacy success`.
+- T17, 2026-11-29. ToTK and BotW tracking works. The save readers sit in `crates/core/src/totk.rs`
+  and are pinned by 18 saves in `fixtures/totk` generated from the TS side, which `cargo xtask
+  golden` replays as `18 cases in fixtures/totk` and `golden=reproducible`. Above them,
+  `crates/app/src/totk.rs` owns slot discovery for both games (ToTK `slot_N` folders, BotW numeric
+  folders and the flat `game_data.sav`), the emulator save folders newest first with the title
+  compared without case, the pinned slot, the manual marks, the history entries and the world
+  totals that count every keyed item; `crates/app/src/savagewind.rs` reads the live player through
+  the existing `Mem` trait and resolves the profile save folder. Eight tests in
+  `crates/app/tests/totk.rs` cover the slot naming of both games, the emulator ordering, the
+  profile rules, the live player over a fake `Mem`, the keyed totals, the attach with its history,
+  the pin plus the manual round trip through the settings file, the state kept after a save breaks
+  and the flat BotW attach; `cargo +stable-x86_64-pc-windows-gnu nextest run -p app --test totk`
+  exits 0 with 8 passed. Full gate: fmt 0, clippy 0, `nextest run --workspace` 94 passed,
+  `advisories ok, bans ok, licenses ok, sources ok`, `npm run typecheck` 0, `npm run test` 33 files
+  295 passed 11 skipped, and `cargo xtask upstream` prints `ahead 38 behind 0`, `missing 0`,
+  `pending 0`, `upstream=level`. Nothing shows in the iced window yet, so the Playtest table is
+  unchanged. The plan exit check, parity against the bridge, cannot run before T18 exists and lands
+  with the T19 parity run. Run 46267863135 on `gustavomgama/hyrule-tracker` reports `windows
+  success`, `linux success`, `legacy success`.
 
 
 ## Owner verification
