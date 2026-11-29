@@ -408,6 +408,18 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-11-29: T19 makes `cargo xtask golden` regenerate every committed corpus. The runner covered
+  the nine `fixtures/` areas and skipped `test-fixtures/state`, which T18a added, so a drift there
+  would have passed the parity run unseen. The corpus table now carries area and output path,
+  `state` runs `scripts/state-fixtures.ts`, and the diff gate reads `fixtures`, `test-fixtures` and
+  `data/totk-island.json`. No new harness crate: the TypeScript side writes the goldens and nextest
+  compares them, which is the split the parity section already describes.
+- 2026-11-29: T19 decides the shutdown noise T18 reported. `serve` maps
+  `io::ErrorKind::BrokenPipe` to `Ok(())` through `pipe_closed`, so a reader that exits first ends
+  the bridge instead of printing `htbridge: O pipe esta sendo fechado. (os error 232)`. Every other
+  `io::Error` still propagates and still exits 1. `a_closed_output_pipe_ends_the_bridge_cleanly`
+  covers both directions.
+
 - 2026-11-29: T18 found that no Rust `AppState` assembly exists for the frozen renderer. The
   TypeScript side builds that object in `src/main/state.ts` from the controller, the checklist,
   the prefs and the save, and the bridge can only forward what it is handed, so the exit check

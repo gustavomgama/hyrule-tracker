@@ -6,16 +6,17 @@ use std::process::{exit, Command};
 
 const DISPOSITIONS: [&str; 4] = ["ported", "shared", "legacy-only", "pending"];
 
-const CORPUS: [&str; 9] = [
-    "model",
-    "gamedata",
-    "mapping",
-    "saves",
-    "tracker",
-    "companion",
-    "logic",
-    "sav",
-    "totk",
+const CORPUS: [(&str, &str); 10] = [
+    ("model", "fixtures/model"),
+    ("gamedata", "fixtures/gamedata"),
+    ("mapping", "fixtures/mapping"),
+    ("saves", "fixtures/saves"),
+    ("tracker", "fixtures/tracker"),
+    ("companion", "fixtures/companion"),
+    ("logic", "fixtures/logic"),
+    ("sav", "fixtures/sav"),
+    ("totk", "fixtures/totk"),
+    ("state", "test-fixtures/state"),
 ];
 
 fn main() {
@@ -63,7 +64,7 @@ fn golden(_args: &[String]) -> i32 {
 fn run_golden() -> Result<i32, String> {
     let root = git(&["rev-parse", "--show-toplevel"])?;
     let npx = if cfg!(windows) { "npx.cmd" } else { "npx" };
-    for area in CORPUS {
+    for (area, output) in CORPUS {
         let script = format!("scripts/{area}-fixtures.ts");
         let status = Command::new(npx)
             .args(["tsx", &script])
@@ -76,13 +77,14 @@ fn run_golden() -> Result<i32, String> {
                 status.code().unwrap_or_default()
             ));
         }
-        println!("corpus {area} written");
+        println!("corpus {area} written to {output}");
     }
     let dirty = git(&[
         "status",
         "--porcelain",
         "--",
         "fixtures",
+        "test-fixtures",
         "data/totk-island.json",
     ])?;
     let code = golden_verdict(&dirty);

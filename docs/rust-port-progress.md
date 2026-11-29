@@ -128,7 +128,7 @@ Phase 2, runtime.
 - [x] T17 ToTK and BotW trackers
 - [x] T18a Rust `AppState` assembly so the frozen UI shows the checklist, prefs and summary
 - [x] T18 stdio bridge so the frozen Electron UI runs against the Rust controller
-- [ ] T19 End-to-end parity run over every fixture
+- [x] T19 End-to-end parity run over every fixture
 - [ ] T20 `--serve`: axum, static `dist/` bundle, JSON and SSE parity with `lan.ts`
 - [ ] T21 Decky launcher spawns the Rust binary instead of `decky-server`
 - [ ] T22 `xtask web`: build the bundle with vite through Node
@@ -671,6 +671,27 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   sendo fechado. (os error 232)` on stderr, which is a shutdown artifact, not a failure, and T19
   decides whether the write path swallows `BrokenPipe`. Run 46267863135 on
   `gustavomgama/hyrule-tracker` reports `windows success`, `linux success`, `legacy success`.
+- T19, 2026-11-29. One command regenerates every committed golden from the frozen TypeScript tree
+  and proves the tree is unchanged. `cargo xtask golden` used to cover the nine `fixtures/` corpora
+  and miss `test-fixtures/state`, which T18a added, so a drifting state golden was invisible; the
+  corpus table now pairs each area with its output path, `state` runs
+  `scripts/state-fixtures.ts` into `test-fixtures/state`, and the diff gate covers `fixtures`,
+  `test-fixtures` and `data/totk-island.json`. Exit check:
+  `cargo +stable-x86_64-pc-windows-gnu xtask golden` exits 0 with `state fixtures: 2 cases, 95
+  lines`, `corpus state written to test-fixtures/state` and `golden=reproducible` after ten
+  corpora. The Rust half stays in nextest, where every corpus already has a test, so the parity run
+  is that command plus `nextest run --workspace`. The shutdown noise T18 left is now a decision:
+  `serve` returns `Ok` when the reader hung up, so `htbridge: O pipe esta sendo fechado. (os error
+  232)` no longer appears when the harness closes the pipe first, and every other `io::Error` still
+  propagates. `cargo +stable-x86_64-pc-windows-gnu nextest run -p app --test bridge` exits 0 with 8
+  passed including `a_closed_output_pipe_ends_the_bridge_cleanly`, and the harness run
+  `npx electron scripts/bridge-main.cjs --smoke --expect-status ok --fixture
+  local/saves-fixture/discover` prints `bridge smoke ok` with `status ok`, 37 categories, two slots and
+  `appText 12201`, with zero `pipe` lines in its output. Full gate: fmt 0, clippy 0,
+  `nextest run --workspace` 108 passed, `advisories ok, bans ok, licenses ok, sources ok`,
+  `npm run typecheck` 0, `npm run test` 33 files 295 passed 11 skipped, and `cargo xtask upstream`
+  prints `ahead 43 behind 0`, `missing 0`, `pending 0`, `upstream=level`. Nothing player visible
+  changed, so the Playtest table is unchanged.
 
 
 ## Owner verification

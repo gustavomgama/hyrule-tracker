@@ -1,6 +1,7 @@
 mod common;
 
 use std::fs;
+use std::io::{self, ErrorKind};
 use std::path::Path;
 use std::time::{Duration, UNIX_EPOCH};
 
@@ -91,6 +92,18 @@ fn slot_dir(dir: &TempDir) {
     write_save(dir.path(), SLOT, BASE);
 }
 
+struct Failing(ErrorKind);
+
+impl io::Write for Failing {
+    fn write(&mut self, _buf: &[u8]) -> io::Result<usize> {
+        Err(io::Error::new(self.0, "write failed"))
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
 #[test]
 fn the_bridge_reports_loading_before_the_first_refresh() {
     let dir = TempDir::new("bridge-loading");
@@ -168,6 +181,28 @@ fn serve_answers_every_request_in_order_with_its_id() {
     assert!(lines[0]["ok"].is_object());
     assert_eq!(lines[1]["id"], json!(2));
     assert_eq!(lines[1]["error"]["code"], json!("unavailable"));
+}
+
+#[test]
+fn a_closed_output_pipe_ends_the_bridge_cleanly() {
+    let dir = TempDir::new("bridge-pipe");
+    let mut backend = backend(&dir, "2.0.7");
+    let requests = "{\"id\":1,\"channel\":\"prefs:get\"}\n";
+    let closed = serve(
+        &mut backend,
+        requests.as_bytes(),
+        &mut Failing(ErrorKind::BrokenPipe),
+    );
+    assert!(closed.is_ok());
+    let broken = serve(
+        &mut backend,
+        requests.as_bytes(),
+        &mut Failing(ErrorKind::WriteZero),
+    );
+    assert_eq!(
+        broken.expect_err("write error").kind(),
+        ErrorKind::WriteZero
+    );
 }
 
 #[test]

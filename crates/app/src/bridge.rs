@@ -297,9 +297,21 @@ pub fn serve<R: BufRead, W: Write>(
             })],
         };
         for reply in lines {
-            writeln!(output, "{reply}")?;
+            if let Err(error) = writeln!(output, "{reply}") {
+                return pipe_closed(error);
+            }
         }
-        output.flush()?;
+        if let Err(error) = output.flush() {
+            return pipe_closed(error);
+        }
     }
     Ok(())
+}
+
+fn pipe_closed(error: io::Error) -> io::Result<()> {
+    if error.kind() == io::ErrorKind::BrokenPipe {
+        Ok(())
+    } else {
+        Err(error)
+    }
 }
