@@ -385,6 +385,11 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-11-29: new `.gitattributes` with `fixtures/** -text`. The goldens are byte data, not
+  source, and a Windows CI runner carries `core.autocrlf=true` in its system config, which
+  turned every `.dump` and `.txt` golden into CRLF on checkout while the committed blob stayed
+  LF. The Linux job passed and the Windows job failed on the same commit, which is exactly the
+  invisible-difference class this rule removes.
 - 2026-11-29: `.gitignore` narrowed from `fixtures/` to `fixtures/*` with `!fixtures/golden/`
   and `!fixtures/model/`. The plan commits both corpora, and the old rule would have dropped
   them from every clone and every CI run without a word. Saves, extracted game files and the
