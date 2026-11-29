@@ -393,6 +393,8 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   exits 0, `cargo nextest run --workspace` reports 16 tests run, 16 passed across 11 binaries,
   `cargo deny check` prints `advisories ok, bans ok, licenses ok, sources ok`.
   `npm run typecheck` exits 0 and `npm run test` reports 33 files, 295 passed, 11 skipped.
+  Run 46245044363 on `gustavomgama/hyrule-tracker` reports `windows success`, `linux success`,
+  `legacy success`.
 
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.
