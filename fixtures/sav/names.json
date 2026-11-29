@@ -1,0 +1,21 @@
+{
+ "revision": "110",
+ "keys": {
+  "0x02DE484F": "Armor_Mail",
+  "0x095D5FBD": "Saved.Flag",
+  "0x27F3544B": "Npc_Foo",
+  "0x3AF7626C": "Item_Bar",
+  "0x4D913E20": "Saved.Flag.Two",
+  "0x5423BB8F": "IsGet.Npc_Foo",
+  "0x6ACCF8EC": "Weapon_Sword",
+  "0x7E8945F9": "Enemy_Bokoblin",
+  "0xA755DEE3": "IsGet.Npc_Foo.Two",
+  "0xB731736A": "Horse_Epona",
+  "0xC00C7EB7": "IsGet.One",
+  "0xDB6273F0": "Obj_Chest"
+ },
+ "enums": {
+  "0x58A41359": "Enum_Blue",
+  "0xCAE82746": "Enum_Red"
+ }
+}

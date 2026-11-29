@@ -62,6 +62,7 @@ git -C ../hyrule-play pull
 | Rust overlay spike (after S2) | `.\spikes\overlay\target\release\overlay.exe`, then Ctrl+Alt+L to unlock | Rounded translucent panel over the game, click-through while locked, clicks and a Lock button when unlocked |
 | Rust save reader (after S3) | `.\spikes\gamedata\target\release\gamedata.exe "<save root>\slot_00\progress.sav"` | The entry list for one slot, every value decoded by the Rust parser |
 | Rust live reader (after S4) | `.\spikes\live\target\release\live.exe`, with the game in game | Link's position and scene read from the running game's memory, as the tracker will read them |
+| Rust save CLI (after T8) | `cargo run -p gamedata --bin sav -- dump "<save>"`, also `info`, `diff a b`, `names <romfs>` | The same dump, diff and info text the TypeScript tool prints, plus `--json`, `--type`, `--grep` and `--nondefault` |
 | Rust desktop app (after U2) | `cargo run -p app` | Navigation, focus order, page transitions |
 | Rust desktop app, feature complete (after P1) | `cargo run -p app` | Tray, hotkeys, folder dialogs, overlay |
 | LAN page on the Rust binary (after T20) | `cargo run -p app -- --serve` | The same tracker page on your phone, answered by Rust |
@@ -111,7 +112,7 @@ Phase 1, data and logic.
 - [x] T5 `crates/core`: tracker evaluation and percent math
 - [x] T6 `crates/core`: companion categories, minigames, chests, gossip stones
 - [x] T7 `crates/core`: descriptions, logic, easter eggs
-- [ ] T8 `sav` binary: dump, diff, info, names
+- [x] T8 `sav` binary: dump, diff, info, names
 - [ ] T9 `xtask golden`: dump corpus from the TS tree
 - [ ] T10 `xtask assets`: port the three fetch scripts
 
@@ -449,6 +450,34 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   `pending 0`, `upstream=level`. `npm run typecheck` exits 0 and `npm run test` reports 33 files,
   295 passed, 11 skipped. Run 46248944407 on `gustavomgama/hyrule-tracker` reports `windows
   success`, `linux success`, `legacy success`.
+
+- T8, 2026-11-29. The research tool is Rust now. `crates/gamedata/src/cli.rs` ports the four
+  subcommands the plan scopes, `info`, `dump`, `diff` and `names`, out of `src/cli/sav.ts` as
+  one `run(args, cwd)` returning `Output { out, err, code }`, so a test drives it without a
+  process and `crates/gamedata/src/bin/sav.rs` is four lines of argv forwarding. `byml.rs`
+  reads the BYML behind a GameDataList, `romfs.rs` walks a romfs and its SARC and zs members,
+  `gamedatalist.rs` reads `GameDataList.Product.*.byml.zs` for revision, keys and enums, and
+  `harvest.rs` scans every file for hashable strings the way `src/gamedata/harvest.ts` does.
+  The observable TypeScript behaviour is copied rather than tidied: `arg0` resolves a missing
+  file argument to the string `undefined` so it prints `File not found: undefined`, `flag` and
+  `opt` remove the first occurrence anywhere in argv, `to_precision6` renders floats through
+  `{:.5e}` and the same exponent split, `stable` and the hand written `json_string` keep the
+  byte order `JSON.stringify` produces, and `info` reproduces the exact `console.table` with
+  box drawing borders. `scripts/sav-fixtures.ts` builds `fixtures/sav/`: a synthetic romfs with
+  a BYML GameDataList at revision 110, a dictionary packed SARC, a UTF-16LE flag file, a dict
+  compressed member, a broken frame and a nested archive, plus `names.json` and `cli.json`
+  with 33 cases replayed from the TypeScript binary over the committed `fixtures/gamedata`
+  corpus. `crates/gamedata/tests/sav_golden.rs` replays all 33 in a temp cwd, normalises
+  `<FIXTURES>` and `<out>`, compares stdout, stderr and exit code with a first difference
+  report, and byte compares the `names` product against `fixtures/sav/names.json`. The golden
+  caught one defect: the Bool64bitKey block printed under `--nondefault` and `--grep`, where
+  the TypeScript prints it only without filters or with `--type Bool64bitKey`. Full gate on
+  the GNU toolchain: `cargo fmt --all --check` exits 0, `cargo clippy --workspace --all-targets
+  -- -D warnings` exits 0, `cargo nextest run --workspace` reports 28 tests run, 28 passed,
+  `cargo deny check` prints `advisories ok, bans ok, licenses ok, sources ok`, and
+  `cargo xtask upstream` prints `ahead 20 behind 0`, `missing 0`, `pending 0`,
+  `upstream=level`. `npm run typecheck` exits 0 and `npm run test` reports 33 files, 295
+  passed, 11 skipped.
 
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.

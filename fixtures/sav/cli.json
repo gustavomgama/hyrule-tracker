@@ -1,0 +1,398 @@
+[
+ {
+  "name": "dump-types-text",
+  "args": [
+   "dump",
+   "<FIXTURES>/gamedata/types.bin"
+  ],
+  "code": 0,
+  "out": "0x00000001                                                   Bool           true\n0x00000002                                                   Bool           false\n0x00000003                                                   BoolArray      [34] 0=true 2=true 33=true\n0x00000004                                                   Int            -2\n0x00000005                                                   IntArray       [0,-1,2147483647,-2147483648]\n0x00000006                                                   Float          1.50000\n0x00000007                                                   FloatArray     [0.5,-0.25]\n0x00000008                                                   Enum           0xB58C29C3\n0x00000009                                                   EnumArray      [\"0xA1389237\",\"0x00000001\"]\n0x0000000A                                                   Vector2        {\"x\":1.5,\"y\":-2.5}\n0x0000000B                                                   Vector2Array   [{\"x\":1,\"y\":2},{\"x\":3,\"y\":4}]\n0x0000000C                                                   Vector3        {\"x\":1,\"y\":2,\"z\":3}\n0x0000000D                                                   Vector3Array   [{\"x\":4,\"y\":5,\"z\":6}]\n0x0000000E                                                   String16       \"Kokiri\"\n0x0000000F                                                   String16Array  [\"a\",\"bb\"]\n0x00000010                                                   String32       \"Floresta Kokiri\"\n0x00000011                                                   String32Array  [\"x\"]\n0x00000012                                                   String64       \"Temple of Time\"\n0x00000013                                                   String64Array  [\"y\"]\n0x00000014                                                   Binary         <4 bytes>\n0x00000015                                                   BinaryArray    [{\"bytes\":\"01\"},{\"bytes\":\"\"}]\n0x00000016                                                   UInt           4000000000\n0x00000017                                                   UIntArray      [0,4294967295]\n0x00000018                                                   Int64          \"-9007199254740993n\"\n0x00000019                                                   Int64Array     [\"-1n\",\"1n\"]\n0x0000001A                                                   UInt64         \"18446744073709551615n\"\n0x0000001B                                                   UInt64Array    [\"1n\",\"2n\"]\n0x0000001C                                                   WString16      \"Hyrule\"\n0x0000001D                                                   WString16Array [\"ab\",\"cd\"]\n0x0000001E                                                   WString32      \"オカリナ\"\n0x0000001F                                                   WString32Array [\"オ\"]\n0x00000020                                                   WString64      \"ゼルダ\"\n0x00000021                                                   WString64Array [\"リンク\"]\n\nBool64bitKey flags set (2):\n0x0000000000000001 0x1000000000000001\n",
+  "err": "\n33 entries shown. No names loaded (run: npm run sav -- names <romfs>).\n"
+ },
+ {
+  "name": "dump-types-json",
+  "args": [
+   "dump",
+   "--json",
+   "<FIXTURES>/gamedata/types.bin"
+  ],
+  "code": 0,
+  "out": "{\"version\":2982123,\"size\":1537,\"warnings\":[],\"entries\":[{\"key\":\"0x00000001\",\"type\":\"Bool\",\"value\":true},{\"key\":\"0x00000002\",\"type\":\"Bool\",\"value\":false},{\"key\":\"0x00000003\",\"type\":\"BoolArray\",\"value\":[true,false,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true]},{\"key\":\"0x00000004\",\"type\":\"Int\",\"value\":-2},{\"key\":\"0x00000005\",\"type\":\"IntArray\",\"value\":[0,-1,2147483647,-2147483648]},{\"key\":\"0x00000006\",\"type\":\"Float\",\"value\":1.5},{\"key\":\"0x00000007\",\"type\":\"FloatArray\",\"value\":[0.5,-0.25]},{\"key\":\"0x00000008\",\"type\":\"Enum\",\"value\":3045861827},{\"key\":\"0x00000009\",\"type\":\"EnumArray\",\"value\":[2704839223,1]},{\"key\":\"0x0000000A\",\"type\":\"Vector2\",\"value\":{\"x\":1.5,\"y\":-2.5}},{\"key\":\"0x0000000B\",\"type\":\"Vector2Array\",\"value\":[{\"x\":1,\"y\":2},{\"x\":3,\"y\":4}]},{\"key\":\"0x0000000C\",\"type\":\"Vector3\",\"value\":{\"x\":1,\"y\":2,\"z\":3}},{\"key\":\"0x0000000D\",\"type\":\"Vector3Array\",\"value\":[{\"x\":4,\"y\":5,\"z\":6}]},{\"key\":\"0x0000000E\",\"type\":\"String16\",\"value\":\"Kokiri\"},{\"key\":\"0x0000000F\",\"type\":\"String16Array\",\"value\":[\"a\",\"bb\"]},{\"key\":\"0x00000010\",\"type\":\"String32\",\"value\":\"Floresta Kokiri\"},{\"key\":\"0x00000011\",\"type\":\"String32Array\",\"value\":[\"x\"]},{\"key\":\"0x00000012\",\"type\":\"String64\",\"value\":\"Temple of Time\"},{\"key\":\"0x00000013\",\"type\":\"String64Array\",\"value\":[\"y\"]},{\"key\":\"0x00000014\",\"type\":\"Binary\",\"value\":{\"bytes\":\"deadbeef\"}},{\"key\":\"0x00000015\",\"type\":\"BinaryArray\",\"value\":[{\"bytes\":\"01\"},{\"bytes\":\"\"}]},{\"key\":\"0x00000016\",\"type\":\"UInt\",\"value\":4000000000},{\"key\":\"0x00000017\",\"type\":\"UIntArray\",\"value\":[0,4294967295]},{\"key\":\"0x00000018\",\"type\":\"Int64\",\"value\":\"-9007199254740993n\"},{\"key\":\"0x00000019\",\"type\":\"Int64Array\",\"value\":[\"-1n\",\"1n\"]},{\"key\":\"0x0000001A\",\"type\":\"UInt64\",\"value\":\"18446744073709551615n\"},{\"key\":\"0x0000001B\",\"type\":\"UInt64Array\",\"value\":[\"1n\",\"2n\"]},{\"key\":\"0x0000001C\",\"type\":\"WString16\",\"value\":\"Hyrule\"},{\"key\":\"0x0000001D\",\"type\":\"WString16Array\",\"value\":[\"ab\",\"cd\"]},{\"key\":\"0x0000001E\",\"type\":\"WString32\",\"value\":\"オカリナ\"},{\"key\":\"0x0000001F\",\"type\":\"WString32Array\",\"value\":[\"オ\"]},{\"key\":\"0x00000020\",\"type\":\"WString64\",\"value\":\"ゼルダ\"},{\"key\":\"0x00000021\",\"type\":\"WString64Array\",\"value\":[\"リンク\"]}],\"bool64\":[\"0x0000000000000001\",\"0x1000000000000001\"]}\n",
+  "err": ""
+ },
+ {
+  "name": "dump-types-nondefault",
+  "args": [
+   "dump",
+   "--nondefault",
+   "<FIXTURES>/gamedata/types.bin"
+  ],
+  "code": 0,
+  "out": "0x00000001                                                   Bool           true\n0x00000003                                                   BoolArray      [34] 0=true 2=true 33=true\n0x00000004                                                   Int            -2\n0x00000005                                                   IntArray       [0,-1,2147483647,-2147483648]\n0x00000006                                                   Float          1.50000\n0x00000007                                                   FloatArray     [0.5,-0.25]\n0x00000008                                                   Enum           0xB58C29C3\n0x00000009                                                   EnumArray      [\"0xA1389237\",\"0x00000001\"]\n0x0000000A                                                   Vector2        {\"x\":1.5,\"y\":-2.5}\n0x0000000B                                                   Vector2Array   [{\"x\":1,\"y\":2},{\"x\":3,\"y\":4}]\n0x0000000C                                                   Vector3        {\"x\":1,\"y\":2,\"z\":3}\n0x0000000D                                                   Vector3Array   [{\"x\":4,\"y\":5,\"z\":6}]\n0x0000000E                                                   String16       \"Kokiri\"\n0x0000000F                                                   String16Array  [\"a\",\"bb\"]\n0x00000010                                                   String32       \"Floresta Kokiri\"\n0x00000011                                                   String32Array  [\"x\"]\n0x00000012                                                   String64       \"Temple of Time\"\n0x00000013                                                   String64Array  [\"y\"]\n0x00000014                                                   Binary         <4 bytes>\n0x00000015                                                   BinaryArray    [{\"bytes\":\"01\"},{\"bytes\":\"\"}]\n0x00000016                                                   UInt           4000000000\n0x00000017                                                   UIntArray      [0,4294967295]\n0x00000018                                                   Int64          \"-9007199254740993n\"\n0x00000019                                                   Int64Array     [\"-1n\",\"1n\"]\n0x0000001A                                                   UInt64         \"18446744073709551615n\"\n0x0000001B                                                   UInt64Array    [\"1n\",\"2n\"]\n0x0000001C                                                   WString16      \"Hyrule\"\n0x0000001D                                                   WString16Array [\"ab\",\"cd\"]\n0x0000001E                                                   WString32      \"オカリナ\"\n0x0000001F                                                   WString32Array [\"オ\"]\n0x00000020                                                   WString64      \"ゼルダ\"\n0x00000021                                                   WString64Array [\"リンク\"]\n",
+  "err": "\n32 entries shown. No names loaded (run: npm run sav -- names <romfs>).\n"
+ },
+ {
+  "name": "dump-types-type-bool",
+  "args": [
+   "dump",
+   "--type",
+   "Bool",
+   "<FIXTURES>/gamedata/types.bin"
+  ],
+  "code": 0,
+  "out": "0x00000001                                                   Bool           true\n0x00000002                                                   Bool           false\n",
+  "err": "\n2 entries shown. No names loaded (run: npm run sav -- names <romfs>).\n"
+ },
+ {
+  "name": "dump-types-type-enum-json",
+  "args": [
+   "dump",
+   "--json",
+   "--type",
+   "Enum",
+   "<FIXTURES>/gamedata/types.bin"
+  ],
+  "code": 0,
+  "out": "{\"version\":2982123,\"size\":1537,\"warnings\":[],\"entries\":[{\"key\":\"0x00000008\",\"type\":\"Enum\",\"value\":3045861827}]}\n",
+  "err": ""
+ },
+ {
+  "name": "dump-types-grep",
+  "args": [
+   "dump",
+   "--grep",
+   "1",
+   "<FIXTURES>/gamedata/types.bin"
+  ],
+  "code": 0,
+  "out": "0x00000001                                                   Bool           true\n0x00000010                                                   String32       \"Floresta Kokiri\"\n0x00000011                                                   String32Array  [\"x\"]\n0x00000012                                                   String64       \"Temple of Time\"\n0x00000013                                                   String64Array  [\"y\"]\n0x00000014                                                   Binary         <4 bytes>\n0x00000015                                                   BinaryArray    [{\"bytes\":\"01\"},{\"bytes\":\"\"}]\n0x00000016                                                   UInt           4000000000\n0x00000017                                                   UIntArray      [0,4294967295]\n0x00000018                                                   Int64          \"-9007199254740993n\"\n0x00000019                                                   Int64Array     [\"-1n\",\"1n\"]\n0x0000001A                                                   UInt64         \"18446744073709551615n\"\n0x0000001B                                                   UInt64Array    [\"1n\",\"2n\"]\n0x0000001C                                                   WString16      \"Hyrule\"\n0x0000001D                                                   WString16Array [\"ab\",\"cd\"]\n0x0000001E                                                   WString32      \"オカリナ\"\n0x0000001F                                                   WString32Array [\"オ\"]\n0x00000021                                                   WString64Array [\"リンク\"]\n",
+  "err": "\n18 entries shown. No names loaded (run: npm run sav -- names <romfs>).\n"
+ },
+ {
+  "name": "dump-types-grep-miss",
+  "args": [
+   "dump",
+   "--grep",
+   "zzz",
+   "<FIXTURES>/gamedata/types.bin"
+  ],
+  "code": 0,
+  "out": "",
+  "err": "\n0 entries shown. No names loaded (run: npm run sav -- names <romfs>).\n"
+ },
+ {
+  "name": "dump-floats-text",
+  "args": [
+   "dump",
+   "<FIXTURES>/gamedata/floats.bin"
+  ],
+  "code": 0,
+  "out": "0x00000200                                                   Float          NaN\n0x00000201                                                   Float          0\n0x00000202                                                   Float          Infinity\n0x00000203                                                   Float          -Infinity\n0x00000204                                                   Float          1.40130e-45\n0x00000205                                                   Float          3.4028234663852886e+38\n0x00000206                                                   FloatArray     [null,0,null]\n0x00000207                                                   Vector2        {\"x\":0,\"y\":null}\n0x00000208                                                   Vector3        {\"x\":null,\"y\":null,\"z\":0}\n0x00000209                                                   Vector2Array   [{\"x\":null,\"y\":0}]\n\nBool64bitKey flags set (0):\n\n",
+  "err": "\n10 entries shown. No names loaded (run: npm run sav -- names <romfs>).\n"
+ },
+ {
+  "name": "dump-floats-json",
+  "args": [
+   "dump",
+   "--json",
+   "<FIXTURES>/gamedata/floats.bin"
+  ],
+  "code": 0,
+  "out": "{\"version\":2982123,\"size\":208,\"warnings\":[],\"entries\":[{\"key\":\"0x00000200\",\"type\":\"Float\",\"value\":null},{\"key\":\"0x00000201\",\"type\":\"Float\",\"value\":0},{\"key\":\"0x00000202\",\"type\":\"Float\",\"value\":null},{\"key\":\"0x00000203\",\"type\":\"Float\",\"value\":null},{\"key\":\"0x00000204\",\"type\":\"Float\",\"value\":1.401298464324817e-45},{\"key\":\"0x00000205\",\"type\":\"Float\",\"value\":3.4028234663852886e+38},{\"key\":\"0x00000206\",\"type\":\"FloatArray\",\"value\":[null,0,null]},{\"key\":\"0x00000207\",\"type\":\"Vector2\",\"value\":{\"x\":0,\"y\":null}},{\"key\":\"0x00000208\",\"type\":\"Vector3\",\"value\":{\"x\":null,\"y\":null,\"z\":0}},{\"key\":\"0x00000209\",\"type\":\"Vector2Array\",\"value\":[{\"x\":null,\"y\":0}]}],\"bool64\":[]}\n",
+  "err": ""
+ },
+ {
+  "name": "dump-strings-text",
+  "args": [
+   "dump",
+   "<FIXTURES>/gamedata/strings.bin"
+  ],
+  "code": 0,
+  "out": "0x00000100                                                   String32       \"\\\\0escondido\"\n0x00000104                                                   String32       \"Árvore\"\n0x00000101                                                   String16       \"0123456789abcdef\"\n0x00000103                                                   String16       \"\"\n0x00000102                                                   String64       \"Floresta\"\n0x00000105                                                   WString16      \"Árvore\"\n0x00000106                                                   WString16      \"\"\n0x00000107                                                   WString32      \"日本\"\n0x00000108                                                   String16Array  [\"a\",\"\"]\n0x00000109                                                   WString64Array [\"リンク\",\"\"]\n\nBool64bitKey flags set (0):\n\n",
+  "err": "\n10 entries shown. No names loaded (run: npm run sav -- names <romfs>).\n"
+ },
+ {
+  "name": "dump-bool64-text",
+  "args": [
+   "dump",
+   "<FIXTURES>/gamedata/bool64.bin"
+  ],
+  "code": 0,
+  "out": "\nBool64bitKey flags set (3):\n0x0000000000000001 0x0000000000000002 0xFFFFFFFFFFFFFFFF\n",
+  "err": "\n0 entries shown. No names loaded (run: npm run sav -- names <romfs>).\n"
+ },
+ {
+  "name": "dump-bool64-json",
+  "args": [
+   "dump",
+   "--json",
+   "<FIXTURES>/gamedata/bool64.bin"
+  ],
+  "code": 0,
+  "out": "{\"version\":2982123,\"size\":96,\"warnings\":[],\"entries\":[],\"bool64\":[\"0x0000000000000001\",\"0x0000000000000002\",\"0xffffffffffffffff\"]}\n",
+  "err": ""
+ },
+ {
+  "name": "dump-bool64-type",
+  "args": [
+   "dump",
+   "--type",
+   "Bool64bitKey",
+   "<FIXTURES>/gamedata/bool64.bin"
+  ],
+  "code": 0,
+  "out": "\nBool64bitKey flags set (3):\n0x0000000000000001 0x0000000000000002 0xFFFFFFFFFFFFFFFF\n",
+  "err": "\n0 entries shown. No names loaded (run: npm run sav -- names <romfs>).\n"
+ },
+ {
+  "name": "info-types",
+  "args": [
+   "info",
+   "<FIXTURES>/gamedata/types.bin"
+  ],
+  "code": 0,
+  "out": "version 0x002D80EB  data at 0x240  size 1537\nentries 33  Bool64bitKey flags set: 2\n┌────────────────┬────────┐\n│ (index)        │ Values │\n├────────────────┼────────┤\n│ Bool           │ 2      │\n│ BoolArray      │ 1      │\n│ Int            │ 1      │\n│ IntArray       │ 1      │\n│ Float          │ 1      │\n│ FloatArray     │ 1      │\n│ Enum           │ 1      │\n│ EnumArray      │ 1      │\n│ Vector2        │ 1      │\n│ Vector2Array   │ 1      │\n│ Vector3        │ 1      │\n│ Vector3Array   │ 1      │\n│ String16       │ 1      │\n│ String16Array  │ 1      │\n│ String32       │ 1      │\n│ String32Array  │ 1      │\n│ String64       │ 1      │\n│ String64Array  │ 1      │\n│ Binary         │ 1      │\n│ BinaryArray    │ 1      │\n│ UInt           │ 1      │\n│ UIntArray      │ 1      │\n│ Int64          │ 1      │\n│ Int64Array     │ 1      │\n│ UInt64         │ 1      │\n│ UInt64Array    │ 1      │\n│ WString16      │ 1      │\n│ WString16Array │ 1      │\n│ WString32      │ 1      │\n│ WString32Array │ 1      │\n│ WString64      │ 1      │\n│ WString64Array │ 1      │\n└────────────────┴────────┘\n",
+  "err": ""
+ },
+ {
+  "name": "info-floats",
+  "args": [
+   "info",
+   "<FIXTURES>/gamedata/floats.bin"
+  ],
+  "code": 0,
+  "out": "version 0x002D80EB  data at 0xa0  size 208\nentries 10  Bool64bitKey flags set: 0\n┌──────────────┬────────┐\n│ (index)      │ Values │\n├──────────────┼────────┤\n│ Float        │ 6      │\n│ FloatArray   │ 1      │\n│ Vector2      │ 1      │\n│ Vector3      │ 1      │\n│ Vector2Array │ 1      │\n└──────────────┴────────┘\n",
+  "err": ""
+ },
+ {
+  "name": "info-empty-bool64",
+  "args": [
+   "info",
+   "<FIXTURES>/gamedata/empty-bool64.bin"
+  ],
+  "code": 0,
+  "out": "version 0x002D80EB  data at 0x48  size 72\nentries 1  Bool64bitKey flags set: 0\n┌─────────┬────────┐\n│ (index) │ Values │\n├─────────┼────────┤\n│ Int     │ 1      │\n└─────────┴────────┘\n",
+  "err": ""
+ },
+ {
+  "name": "info-unknown-version",
+  "args": [
+   "info",
+   "<FIXTURES>/gamedata/unknown-version.bin"
+  ],
+  "code": 0,
+  "out": "version 0x12345678  data at 0x38  size 56\nentries 1  Bool64bitKey flags set: 0\n┌─────────┬────────┐\n│ (index) │ Values │\n├─────────┼────────┤\n│ Int     │ 1      │\n└─────────┴────────┘\nwarnings:\n  Unknown format version 0x12345678; decoding may be wrong\n",
+  "err": ""
+ },
+ {
+  "name": "diff-a-b",
+  "args": [
+   "diff",
+   "<FIXTURES>/gamedata/diff-a.bin",
+   "<FIXTURES>/gamedata/diff-b.bin"
+  ],
+  "code": 0,
+  "out": "0x00000901                                                   Bool           false → true\n0x00000903                                                   IntArray       [4] 1=2 4=undefined  →  [5] 1=9 4=5\n0x00000904                                                   String16       \"igual\" → (absent)\n0x00000906                                                   String32       (absent) → \"novo\"\nb64:0x000000000000000B                                       Bool64bitKey   true → false\nb64:0x000000000000000C                                       Bool64bitKey   false → true\n",
+  "err": "\n6 changed.\n"
+ },
+ {
+  "name": "diff-b-a",
+  "args": [
+   "diff",
+   "<FIXTURES>/gamedata/diff-b.bin",
+   "<FIXTURES>/gamedata/diff-a.bin"
+  ],
+  "code": 0,
+  "out": "0x00000901                                                   Bool           true → false\n0x00000903                                                   IntArray       [5] 1=9 4=5  →  [4] 1=2 4=undefined\n0x00000906                                                   String32       \"novo\" → (absent)\n0x00000904                                                   String16       (absent) → \"igual\"\nb64:0x000000000000000C                                       Bool64bitKey   true → false\nb64:0x000000000000000B                                       Bool64bitKey   false → true\n",
+  "err": "\n6 changed.\n"
+ },
+ {
+  "name": "diff-self",
+  "args": [
+   "diff",
+   "<FIXTURES>/gamedata/diff-a.bin",
+   "<FIXTURES>/gamedata/diff-a.bin"
+  ],
+  "code": 0,
+  "out": "",
+  "err": "\n0 changed.\n"
+ },
+ {
+  "name": "diff-a-b-json",
+  "args": [
+   "diff",
+   "--json",
+   "<FIXTURES>/gamedata/diff-a.bin",
+   "<FIXTURES>/gamedata/diff-b.bin"
+  ],
+  "code": 0,
+  "out": "[{\"key\":\"0x00000901\",\"type\":\"Bool\",\"old\":false,\"new\":true},{\"key\":\"0x00000903\",\"type\":\"IntArray\",\"old\":[1,2,3,4],\"new\":[1,9,3,4,5],\"indices\":[1,4]},{\"key\":\"0x00000904\",\"type\":\"String16\",\"old\":\"igual\"},{\"key\":\"0x00000906\",\"type\":\"String32\",\"new\":\"novo\"},{\"key\":\"b64:0x000000000000000B\",\"type\":\"Bool64bitKey\",\"old\":true,\"new\":false},{\"key\":\"b64:0x000000000000000C\",\"type\":\"Bool64bitKey\",\"old\":false,\"new\":true}]\n",
+  "err": ""
+ },
+ {
+  "name": "diff-self-json",
+  "args": [
+   "diff",
+   "--json",
+   "<FIXTURES>/gamedata/diff-a.bin",
+   "<FIXTURES>/gamedata/diff-a.bin"
+  ],
+  "code": 0,
+  "out": "[]\n",
+  "err": ""
+ },
+ {
+  "name": "dump-with-names",
+  "args": [
+   "dump",
+   "<FIXTURES>/gamedata/types.bin"
+  ],
+  "code": 0,
+  "out": "0x00000001 Types.Bool                                        Bool           true\n0x00000002                                                   Bool           false\n0x00000003 Types.BoolArray                                   BoolArray      [34] 0=true 2=true 33=true\n0x00000004                                                   Int            -2\n0x00000005                                                   IntArray       [0,-1,2147483647,-2147483648]\n0x00000006                                                   Float          1.50000\n0x00000007                                                   FloatArray     [0.5,-0.25]\n0x00000008 Types.Enum                                        Enum           Enum_Label\n0x00000009                                                   EnumArray      [\"0xA1389237\",\"0x00000001\"]\n0x0000000A                                                   Vector2        {\"x\":1.5,\"y\":-2.5}\n0x0000000B                                                   Vector2Array   [{\"x\":1,\"y\":2},{\"x\":3,\"y\":4}]\n0x0000000C                                                   Vector3        {\"x\":1,\"y\":2,\"z\":3}\n0x0000000D                                                   Vector3Array   [{\"x\":4,\"y\":5,\"z\":6}]\n0x0000000E                                                   String16       \"Kokiri\"\n0x0000000F                                                   String16Array  [\"a\",\"bb\"]\n0x00000010                                                   String32       \"Floresta Kokiri\"\n0x00000011                                                   String32Array  [\"x\"]\n0x00000012                                                   String64       \"Temple of Time\"\n0x00000013                                                   String64Array  [\"y\"]\n0x00000014                                                   Binary         <4 bytes>\n0x00000015                                                   BinaryArray    [{\"bytes\":\"01\"},{\"bytes\":\"\"}]\n0x00000016                                                   UInt           4000000000\n0x00000017                                                   UIntArray      [0,4294967295]\n0x00000018                                                   Int64          \"-9007199254740993n\"\n0x00000019                                                   Int64Array     [\"-1n\",\"1n\"]\n0x0000001A                                                   UInt64         \"18446744073709551615n\"\n0x0000001B                                                   UInt64Array    [\"1n\",\"2n\"]\n0x0000001C                                                   WString16      \"Hyrule\"\n0x0000001D                                                   WString16Array [\"ab\",\"cd\"]\n0x0000001E                                                   WString32      \"オカリナ\"\n0x0000001F                                                   WString32Array [\"オ\"]\n0x00000020                                                   WString64      \"ゼルダ\"\n0x00000021                                                   WString64Array [\"リンク\"]\n\nBool64bitKey flags set (2):\n0x0000000000000001 0x1000000000000001\n",
+  "err": "\n33 entries shown. 4 names loaded.\n",
+  "names": {
+   "keys": {
+    "0x00000001": "Types.Bool",
+    "0x00000003": "Types.BoolArray",
+    "0x00000008": "Types.Enum",
+    "0x00000901": "Diff.Bool"
+   },
+   "enums": {
+    "0xB58C29C3": "Enum_Label"
+   }
+  }
+ },
+ {
+  "name": "dump-with-names-json",
+  "args": [
+   "dump",
+   "--json",
+   "<FIXTURES>/gamedata/types.bin"
+  ],
+  "code": 0,
+  "out": "{\"version\":2982123,\"size\":1537,\"warnings\":[],\"entries\":[{\"key\":\"0x00000001\",\"name\":\"Types.Bool\",\"type\":\"Bool\",\"value\":true},{\"key\":\"0x00000002\",\"type\":\"Bool\",\"value\":false},{\"key\":\"0x00000003\",\"name\":\"Types.BoolArray\",\"type\":\"BoolArray\",\"value\":[true,false,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,true]},{\"key\":\"0x00000004\",\"type\":\"Int\",\"value\":-2},{\"key\":\"0x00000005\",\"type\":\"IntArray\",\"value\":[0,-1,2147483647,-2147483648]},{\"key\":\"0x00000006\",\"type\":\"Float\",\"value\":1.5},{\"key\":\"0x00000007\",\"type\":\"FloatArray\",\"value\":[0.5,-0.25]},{\"key\":\"0x00000008\",\"name\":\"Types.Enum\",\"type\":\"Enum\",\"value\":3045861827},{\"key\":\"0x00000009\",\"type\":\"EnumArray\",\"value\":[2704839223,1]},{\"key\":\"0x0000000A\",\"type\":\"Vector2\",\"value\":{\"x\":1.5,\"y\":-2.5}},{\"key\":\"0x0000000B\",\"type\":\"Vector2Array\",\"value\":[{\"x\":1,\"y\":2},{\"x\":3,\"y\":4}]},{\"key\":\"0x0000000C\",\"type\":\"Vector3\",\"value\":{\"x\":1,\"y\":2,\"z\":3}},{\"key\":\"0x0000000D\",\"type\":\"Vector3Array\",\"value\":[{\"x\":4,\"y\":5,\"z\":6}]},{\"key\":\"0x0000000E\",\"type\":\"String16\",\"value\":\"Kokiri\"},{\"key\":\"0x0000000F\",\"type\":\"String16Array\",\"value\":[\"a\",\"bb\"]},{\"key\":\"0x00000010\",\"type\":\"String32\",\"value\":\"Floresta Kokiri\"},{\"key\":\"0x00000011\",\"type\":\"String32Array\",\"value\":[\"x\"]},{\"key\":\"0x00000012\",\"type\":\"String64\",\"value\":\"Temple of Time\"},{\"key\":\"0x00000013\",\"type\":\"String64Array\",\"value\":[\"y\"]},{\"key\":\"0x00000014\",\"type\":\"Binary\",\"value\":{\"bytes\":\"deadbeef\"}},{\"key\":\"0x00000015\",\"type\":\"BinaryArray\",\"value\":[{\"bytes\":\"01\"},{\"bytes\":\"\"}]},{\"key\":\"0x00000016\",\"type\":\"UInt\",\"value\":4000000000},{\"key\":\"0x00000017\",\"type\":\"UIntArray\",\"value\":[0,4294967295]},{\"key\":\"0x00000018\",\"type\":\"Int64\",\"value\":\"-9007199254740993n\"},{\"key\":\"0x00000019\",\"type\":\"Int64Array\",\"value\":[\"-1n\",\"1n\"]},{\"key\":\"0x0000001A\",\"type\":\"UInt64\",\"value\":\"18446744073709551615n\"},{\"key\":\"0x0000001B\",\"type\":\"UInt64Array\",\"value\":[\"1n\",\"2n\"]},{\"key\":\"0x0000001C\",\"type\":\"WString16\",\"value\":\"Hyrule\"},{\"key\":\"0x0000001D\",\"type\":\"WString16Array\",\"value\":[\"ab\",\"cd\"]},{\"key\":\"0x0000001E\",\"type\":\"WString32\",\"value\":\"オカリナ\"},{\"key\":\"0x0000001F\",\"type\":\"WString32Array\",\"value\":[\"オ\"]},{\"key\":\"0x00000020\",\"type\":\"WString64\",\"value\":\"ゼルダ\"},{\"key\":\"0x00000021\",\"type\":\"WString64Array\",\"value\":[\"リンク\"]}],\"bool64\":[\"0x0000000000000001\",\"0x1000000000000001\"]}\n",
+  "err": "",
+  "names": {
+   "keys": {
+    "0x00000001": "Types.Bool",
+    "0x00000003": "Types.BoolArray",
+    "0x00000008": "Types.Enum",
+    "0x00000901": "Diff.Bool"
+   },
+   "enums": {
+    "0xB58C29C3": "Enum_Label"
+   }
+  }
+ },
+ {
+  "name": "diff-with-names",
+  "args": [
+   "diff",
+   "<FIXTURES>/gamedata/diff-a.bin",
+   "<FIXTURES>/gamedata/diff-b.bin"
+  ],
+  "code": 0,
+  "out": "0x00000901 Diff.Bool                                         Bool           false → true\n0x00000903                                                   IntArray       [4] 1=2 4=undefined  →  [5] 1=9 4=5\n0x00000904                                                   String16       \"igual\" → (absent)\n0x00000906                                                   String32       (absent) → \"novo\"\nb64:0x000000000000000B                                       Bool64bitKey   true → false\nb64:0x000000000000000C                                       Bool64bitKey   false → true\n",
+  "err": "\n6 changed.\n",
+  "names": {
+   "keys": {
+    "0x00000001": "Types.Bool",
+    "0x00000003": "Types.BoolArray",
+    "0x00000008": "Types.Enum",
+    "0x00000901": "Diff.Bool"
+   },
+   "enums": {
+    "0xB58C29C3": "Enum_Label"
+   }
+  }
+ },
+ {
+  "name": "diff-with-names-json",
+  "args": [
+   "diff",
+   "--json",
+   "<FIXTURES>/gamedata/diff-a.bin",
+   "<FIXTURES>/gamedata/diff-b.bin"
+  ],
+  "code": 0,
+  "out": "[{\"key\":\"0x00000901\",\"type\":\"Bool\",\"old\":false,\"new\":true,\"name\":\"Diff.Bool\"},{\"key\":\"0x00000903\",\"type\":\"IntArray\",\"old\":[1,2,3,4],\"new\":[1,9,3,4,5],\"indices\":[1,4]},{\"key\":\"0x00000904\",\"type\":\"String16\",\"old\":\"igual\"},{\"key\":\"0x00000906\",\"type\":\"String32\",\"new\":\"novo\"},{\"key\":\"b64:0x000000000000000B\",\"type\":\"Bool64bitKey\",\"old\":true,\"new\":false},{\"key\":\"b64:0x000000000000000C\",\"type\":\"Bool64bitKey\",\"old\":false,\"new\":true}]\n",
+  "err": "",
+  "names": {
+   "keys": {
+    "0x00000001": "Types.Bool",
+    "0x00000003": "Types.BoolArray",
+    "0x00000008": "Types.Enum",
+    "0x00000901": "Diff.Bool"
+   },
+   "enums": {
+    "0xB58C29C3": "Enum_Label"
+   }
+  }
+ },
+ {
+  "name": "dump-missing",
+  "args": [
+   "dump",
+   "<FIXTURES>/sav/missing.bin"
+  ],
+  "code": 1,
+  "out": "",
+  "err": "File not found: <FIXTURES>/sav/missing.bin\n"
+ },
+ {
+  "name": "info-no-arg",
+  "args": [
+   "info"
+  ],
+  "code": 1,
+  "out": "",
+  "err": "File not found: undefined\n"
+ },
+ {
+  "name": "dump-no-arg",
+  "args": [
+   "dump"
+  ],
+  "code": 1,
+  "out": "",
+  "err": "File not found: undefined\n"
+ },
+ {
+  "name": "diff-no-arg",
+  "args": [
+   "diff"
+  ],
+  "code": 1,
+  "out": "",
+  "err": "File not found: undefined\n"
+ },
+ {
+  "name": "diff-one-arg",
+  "args": [
+   "diff",
+   "<FIXTURES>/gamedata/types.bin"
+  ],
+  "code": 1,
+  "out": "",
+  "err": "File not found: undefined\n"
+ },
+ {
+  "name": "names-no-arg",
+  "args": [
+   "names"
+  ],
+  "code": 1,
+  "out": "",
+  "err": "Usage: names <romfs path>\n"
+ },
+ {
+  "name": "names-run",
+  "args": [
+   "names",
+   "<FIXTURES>/sav/game"
+  ],
+  "code": 0,
+  "out": "",
+  "err": "GameDataList revision 110: 13 keys (12 with 32-bit hashes)\n24 distinct strings (1 files unreadable)\nCompound names: +3\nMatched 12 of 12 key names. Wrote <out>\n"
+ }
+]

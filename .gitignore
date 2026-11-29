@@ -45,3 +45,7 @@ src/renderer/public/images/atlas/*
 # Local agent state
 .opencode/
 .serena/
+
+# Synthetic romfs for the sav CLI goldens: generated, but not taken from the game
+!fixtures/sav/
+!fixtures/sav/**

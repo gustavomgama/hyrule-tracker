@@ -1,5 +1,11 @@
+pub mod byml;
+pub mod cli;
 pub mod detect;
 pub mod diff;
+pub mod gamedatalist;
+pub mod harvest;
 pub mod murmur3;
+pub mod names;
 pub mod parser;
+pub mod romfs;
 pub mod saves;
