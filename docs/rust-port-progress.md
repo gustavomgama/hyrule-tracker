@@ -58,6 +58,7 @@ git -C ../hyrule-play pull
 | --- | --- | --- |
 | Legacy Electron app, unchanged baseline | `npm run start` | Today's behaviour and visual language, for comparison |
 | Rust prototype shell (after S1) | `cargo run --manifest-path spikes/iced-shell/Cargo.toml` | Sidebar, checklist rows, Bahnschrift and Segoe UI, token parity against the baseline |
+| Rust overlay spike (after S2) | `.\spikes\overlay\target\release\overlay.exe`, then Ctrl+Alt+L to unlock | Rounded translucent panel over the game, click-through while locked, clicks and a Lock button when unlocked |
 | Rust desktop app (after U2) | `cargo run -p app` | Navigation, focus order, page transitions |
 | Rust desktop app, feature complete (after P1) | `cargo run -p app` | Tray, hotkeys, folder dialogs, overlay |
 | LAN page on the Rust binary (after T20) | `cargo run -p app -- --serve` | The same tracker page on your phone, answered by Rust |
@@ -72,6 +73,8 @@ GNU host toolchain with the MSYS2 gcc:
 $env:PATH = "C:\msys64\mingw64\bin;" + $env:PATH
 cargo +stable-x86_64-pc-windows-gnu build --release --manifest-path spikes/iced-shell/Cargo.toml
 .\spikes\iced-shell\target\release\iced-shell.exe
+cargo +stable-x86_64-pc-windows-gnu build --release --manifest-path spikes/overlay/Cargo.toml
+.\spikes\overlay\target\release\overlay.exe
 ```
 
 MSVC stays the shipping target and the CI target. The toolchain choice changes nothing the
@@ -82,7 +85,7 @@ player sees.
 Phase 0, spikes.
 
 - [x] S1 iced shell: sidebar, checklist page, tokens, Bahnschrift and Segoe UI
-- [ ] S2 Overlay window: transparent, on top, click-through, lock hotkey
+- [x] S2 Overlay window: transparent, on top, click-through, lock hotkey
 - [ ] S3 `gamedata` save read for one OoT slot
 - [ ] S4 Live memory for one emulator
 - [ ] S5 `self_replace` against a scratch GitHub release
@@ -157,6 +160,17 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   `spikes/iced-shell/capture.ps1` writes 1296x859 `docs/evidence/S1-iced-shell.png` with 108
   distinct sampled colours. Gold bar measured on the image: track x 274 to 978, fill 274 to
   713, which is 62.4 percent.
+- S2, 2026-11-29. A 360x420 iced 0.14 window renders the overlay (area name, Live dot, hearts
+  12 +2/4, 24 tokens, 62.4 percent, claim line, five counter rows) with `transparent: true`,
+  `decorations: false` and `Level::AlwaysOnTop`, and Ctrl+Alt+L flips click-through through
+  `iced::window::enable_mouse_passthrough`. `cargo +stable-x86_64-pc-windows-gnu build
+  --release` is clean and `.\target\release\overlay.exe --selfcheck` exits 0 with eleven checks
+  pass in `spikes/overlay/selfcheck.log`: ex-style `0xc0138` locked and `0x40118` unlocked,
+  `WindowFromPoint` at the centre returns another window while locked and the overlay when
+  unlocked, `RegisterHotKey` takes Ctrl+Alt+L, and real `SendInput` strokes unlock and relock.
+  `spikes/overlay/capture.ps1` writes 360x420 `docs/evidence/S2-overlay.png` captured over a
+  magenta backdrop: the four 2 px corners are exactly (255,0,255) and the panel reads
+  (42,12,49) against the expected (41,12,48).
 
 ## Owner verification
 
@@ -167,6 +181,14 @@ Filled as each task with a human step is ticked. Nothing here blocks the loop.
   the row rhythm and the progress bar read the same, and answer: does the iced shell look like
   the app it replaces? The nav icon slots are 14 px rounded placeholders; the real SVG set
   arrives in U4.
+
+- S2. Run `.\spikes\overlay\target\release\overlay.exe` over a game or the desktop. Confirm the
+  rounded panel is translucent with the desktop showing through the corners, that a click on
+  the window behind it still reaches that window while locked, that Ctrl+Alt+L turns the border
+  to the accent colour and the panel then takes clicks, and that the Lock button puts it back.
+  Repeat on Windows 11 and Windows 10. Answer: does a locked panel stay visible over a
+  borderless fullscreen game, or does the game cover it? The window uses the normal topmost
+  band, not the Electron screen-saver band.
 
 ## Spike results
 
@@ -186,6 +208,24 @@ Appended by S1 to S5 as they complete. One paragraph each, dated.
   with the GNU host toolchain and the MSYS2 gcc at `C:\msys64\mingw64\bin`; adding the GNU
   target alone is not enough, because build scripts still compile for the MSVC host and fail
   in `link.exe`. MSVC remains the shipping and CI target.
+
+- S2, 2026-11-29. Click-through is real on Windows and iced reaches it: `enable_mouse_passthrough`
+  makes winit set `WS_EX_LAYERED` and `WS_EX_TRANSPARENT` on the extended style, and
+  `disable_mouse_passthrough` removes both, so the style goes `0xc0138` locked to `0x40118`
+  unlocked and `WindowFromPoint` at the window centre returns a different window only while
+  locked. That style bit is the whole assertion, so no injection other than the six
+  `SendInput` events of the hotkey is needed. `Level::AlwaysOnTop` gives `WS_EX_TOPMOST`, the
+  normal topmost band, while the Electron build asks for the screen-saver band
+  (`setAlwaysOnTop(true, 'screen-saver')`) to stay over borderless fullscreen games; whether the
+  plainer band is enough is the open question handed to U12 and P4, with `SetWindowPos` back to
+  `HWND_TOPMOST` on focus loss as the cheap answer. Three layout limits are now known: `Border`
+  has no dash pattern, so the unlocked accent frame is solid where CSS dashes it; iced draws no
+  text shadow, so the small header line sits flatter; and there is no monitor bounds API, so the
+  spike centres the window where Electron places it at the top right of the work area. The
+  window id has to be fetched, because iced 0.14 has no `Id::MAIN`; `iced::window::latest()`
+  mapped into a message and stored in state is the working shape. Item icons are 14 px colour
+  slots until the asset port lands. The mode select, opacity slider and drag handle are U12 and
+  P4 work; this spike proves the surface, the two lock states and the hotkey only.
 
 ## Blocked
 
