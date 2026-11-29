@@ -611,7 +611,8 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   295 passed 11 skipped, and `cargo xtask upstream` prints `ahead 34 behind 0`, `missing 0`,
   `pending 0`, `upstream=level`. Nothing shows in the iced window yet, so the Playtest table is
   unchanged. The plan exit check, parity, cannot run before T18 exists and lands with the T19
-  parity run.
+  parity run. Run 46264413873 on `gustavomgama/hyrule-tracker` reports `windows success`,
+  `linux success`, `legacy success`.
 
 
 ## Owner verification
