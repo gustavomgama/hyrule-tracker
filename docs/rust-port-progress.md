@@ -60,6 +60,7 @@ git -C ../hyrule-play pull
 | Rust prototype shell (after S1) | `cargo run --manifest-path spikes/iced-shell/Cargo.toml` | Sidebar, checklist rows, Bahnschrift and Segoe UI, token parity against the baseline |
 | Rust overlay spike (after S2) | `.\spikes\overlay\target\release\overlay.exe`, then Ctrl+Alt+L to unlock | Rounded translucent panel over the game, click-through while locked, clicks and a Lock button when unlocked |
 | Rust save reader (after S3) | `.\spikes\gamedata\target\release\gamedata.exe "<save root>\slot_00\progress.sav"` | The entry list for one slot, every value decoded by the Rust parser |
+| Rust live reader (after S4) | `.\spikes\live\target\release\live.exe`, with the game in game | Link's position and scene read from the running game's memory, as the tracker will read them |
 | Rust desktop app (after U2) | `cargo run -p app` | Navigation, focus order, page transitions |
 | Rust desktop app, feature complete (after P1) | `cargo run -p app` | Tray, hotkeys, folder dialogs, overlay |
 | LAN page on the Rust binary (after T20) | `cargo run -p app -- --serve` | The same tracker page on your phone, answered by Rust |
@@ -79,6 +80,9 @@ cargo +stable-x86_64-pc-windows-gnu build --release --manifest-path spikes/overl
 cargo +stable-x86_64-pc-windows-gnu build --release --manifest-path spikes/gamedata/Cargo.toml
 .\spikes\gamedata\target\release\gamedata.exe "<save root>\slot_00\progress.sav"
 powershell -NoProfile -ExecutionPolicy Bypass -File spikes\gamedata\parity.ps1 -Dir "<save root>"
+cargo +stable-x86_64-pc-windows-gnu build --release --manifest-path spikes/live/Cargo.toml
+.\spikes\live\target\release\live.exe
+powershell -NoProfile -ExecutionPolicy Bypass -File spikes\live\parity.ps1
 ```
 
 MSVC stays the shipping target and the CI target. The toolchain choice changes nothing the
@@ -91,7 +95,7 @@ Phase 0, spikes.
 - [x] S1 iced shell: sidebar, checklist page, tokens, Bahnschrift and Segoe UI
 - [x] S2 Overlay window: transparent, on top, click-through, lock hotkey
 - [x] S3 `gamedata` save read for one OoT slot
-- [ ] S4 Live memory for one emulator
+- [x] S4 Live memory for one emulator
 - [ ] S5 `self_replace` against a scratch GitHub release
 
 Phase 1, data and logic.
@@ -188,6 +192,17 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   4 `UInt64Array`, 3 `Binary`, 3 `String64Array`, 3 `FloatArray`, 2 `WString16Array`,
   2 `BinaryArray`, 1 `String32`. `cargo +stable-x86_64-pc-windows-gnu build --release` finishes
   in 1.00 s.
+- S4, 2026-11-29. `spikes/live` opens a running Longshot for reading only and prints the same
+  lines the TypeScript reader produces: `live.exe` with no arguments finds `longshot.exe`
+  through `tasklist`, `scan 1 blocks, 96 MiB in the code window`, then `pid 336`, `stage ok`,
+  `pos -62.52 100.21 25.99 67.8`, `scene DeathMountainTrail_Child`, exit 0.
+  `spikes/live/oracle.ts` prints those lines through the real `src/gamedata/player.ts` and
+  `src/main/procmem.ts` path, so the two sides are compared without a second implementation of
+  the app code. `spikes/live/parity.ps1` freezes the game with `NtSuspendProcess`, runs both,
+  compares the `pos` and `scene` lines, resumes the game in a `finally`, and reports
+  `parity=pass`, exit 0, on an identical line; pointed at the 37 MB launcher process it reports
+  `parity=fail no position read`, exit 1, so the pass is not vacuous. `cargo
+  +stable-x86_64-pc-windows-gnu build --release` finishes in 4.40 s.
 
 ## Owner verification
 
@@ -212,6 +227,14 @@ Filled as each task with a human step is ticked. Nothing here blocks the loop.
   `progress.sav` and read the dump. Confirm the entry count matches the game you last played
   and that no entry decodes to an obviously wrong value. Answer: does the Rust reader agree
   with the 2.0.7 reader on your saves, including slots made by another region's build?
+
+- S4. With the game in game and Link standing somewhere you know, run
+  `powershell -NoProfile -ExecutionPolicy Bypass -File spikes\live\parity.ps1`. It freezes the
+  game for about a second to compare both readers on the same moment, then resumes it. Then run
+  `.\spikes\live\target\release\live.exe` while moving: the printed position must follow Link
+  and the scene name must match the area you are in. Answer: does the same chain work on
+  Hookshot, NX2navi and ReLink, and does the position stay right after a save load and after a
+  scene change?
 
 ## Spike results
 
@@ -264,6 +287,24 @@ Appended by S1 to S5 as they complete. One paragraph each, dated.
   decides what the model should say. Nothing from the save set is committed: the parity run
   reads `saveDir` from `%APPDATA%\Hyrule Tracker\settings.json` at call time, `parity.ps1` is
   the harness, and the reproducible corpus stays T9's job through `xtask golden`.
+
+- S4, 2026-11-29. Reading live memory from Rust is a small port, but a position comparison is
+  only exact when the game is not moving: two runs a second apart on the same standing Link
+  disagree in the second decimal, and on the first attempt they disagreed by 9 units because
+  the player was mid-slide. That is why `parity.ps1` suspends the game process with
+  `NtSuspendProcess` around both runs, resumes it in a `finally`, and compares text; frozen, the
+  two sides print the identical line, so the chain, the offsets and the float handling all agree
+  rather than merely land close. Four details are worth keeping. `windows-sys` 0.61 moved
+  `VirtualQueryEx` and `MEMORY_BASIC_INFORMATION` to `Win32::System::Memory`, so the feature list
+  needs `Win32_System_Memory` beside `Win32_System_Diagnostics_Debug` for `ReadProcessMemory`.
+  The scan is a single pass over one 96 MiB block, near-first from `CODE_NEAR`, with no resumable
+  tick budget, no `RESCAN_MS` and no sweep; the app's `TICK_BUDGET` shape and the table sweep are
+  T13's, and this spike only proves the player chain. Rounding is emulated as
+  `format!("{:.2}").parse()` because `Number(v.toFixed(2))` is what the TypeScript reader
+  publishes, so both sides round before printing and a coordinate of negative zero prints as
+  zero on both. The scene comes from `sub[7] + 0x34` first and `pObj + 0x768` second and prints `-`
+  when neither holds a `Work/Banc/Scene/<stage>/<scene>.bcett` path; the TypeScript reader keeps
+  the last scene name across polls, which a single read has no need for.
 
 ## Blocked
 
