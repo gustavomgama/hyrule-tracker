@@ -59,6 +59,7 @@ git -C ../hyrule-play pull
 | Legacy Electron app, unchanged baseline | `npm run start` | Today's behaviour and visual language, for comparison |
 | Rust prototype shell (after S1) | `cargo run --manifest-path spikes/iced-shell/Cargo.toml` | Sidebar, checklist rows, Bahnschrift and Segoe UI, token parity against the baseline |
 | Rust overlay spike (after S2) | `.\spikes\overlay\target\release\overlay.exe`, then Ctrl+Alt+L to unlock | Rounded translucent panel over the game, click-through while locked, clicks and a Lock button when unlocked |
+| Rust save reader (after S3) | `.\spikes\gamedata\target\release\gamedata.exe "<save root>\slot_00\progress.sav"` | The entry list for one slot, every value decoded by the Rust parser |
 | Rust desktop app (after U2) | `cargo run -p app` | Navigation, focus order, page transitions |
 | Rust desktop app, feature complete (after P1) | `cargo run -p app` | Tray, hotkeys, folder dialogs, overlay |
 | LAN page on the Rust binary (after T20) | `cargo run -p app -- --serve` | The same tracker page on your phone, answered by Rust |
@@ -75,6 +76,9 @@ cargo +stable-x86_64-pc-windows-gnu build --release --manifest-path spikes/iced-
 .\spikes\iced-shell\target\release\iced-shell.exe
 cargo +stable-x86_64-pc-windows-gnu build --release --manifest-path spikes/overlay/Cargo.toml
 .\spikes\overlay\target\release\overlay.exe
+cargo +stable-x86_64-pc-windows-gnu build --release --manifest-path spikes/gamedata/Cargo.toml
+.\spikes\gamedata\target\release\gamedata.exe "<save root>\slot_00\progress.sav"
+powershell -NoProfile -ExecutionPolicy Bypass -File spikes\gamedata\parity.ps1 -Dir "<save root>"
 ```
 
 MSVC stays the shipping target and the CI target. The toolchain choice changes nothing the
@@ -86,7 +90,7 @@ Phase 0, spikes.
 
 - [x] S1 iced shell: sidebar, checklist page, tokens, Bahnschrift and Segoe UI
 - [x] S2 Overlay window: transparent, on top, click-through, lock hotkey
-- [ ] S3 `gamedata` save read for one OoT slot
+- [x] S3 `gamedata` save read for one OoT slot
 - [ ] S4 Live memory for one emulator
 - [ ] S5 `self_replace` against a scratch GitHub release
 
@@ -171,6 +175,19 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   `spikes/overlay/capture.ps1` writes 360x420 `docs/evidence/S2-overlay.png` captured over a
   magenta backdrop: the four 2 px corners are exactly (255,0,255) and the panel reads
   (42,12,49) against the expected (41,12,48).
+- S3, 2026-11-29. `spikes/gamedata` reads a GameData container and prints a canonical dump of
+  it; `spikes/gamedata/dump.ts` prints the same grammar through `src/gamedata/parser.ts`, so
+  the two parsers can be compared line by line. `parity.ps1 -Dir <save root>` compares 14
+  files, six `progress.sav`, six `caption.sav`, `account.sav` and `option.sav`, and reports
+  72,698 lines identical, aggregate digest
+  `45c2d93b1cda060c210c3ec5f267b682943ab1e3a0b625581211cadc1dc6c8f3`, `parity=pass`, exit 0.
+  `slot_00/progress.sav` dumps `header 141368 002d80eb 000175d8 11925 130 0` with 11,925
+  entries, 130 `Bool64bitKey` values and no warnings, spread over 20 of the 33 type ids:
+  10,212 `Bool`, 1,144 `Int`, 155 `IntArray`, 101 `Enum`, 87 `UInt`, 76 `Float`, 33 `UIntArray`,
+  30 `String64`, 28 `Int64`, 16 `Vector3`, 14 `EnumArray`, 6 `BoolArray`, 5 `UInt64`,
+  4 `UInt64Array`, 3 `Binary`, 3 `String64Array`, 3 `FloatArray`, 2 `WString16Array`,
+  2 `BinaryArray`, 1 `String32`. `cargo +stable-x86_64-pc-windows-gnu build --release` finishes
+  in 1.00 s.
 
 ## Owner verification
 
@@ -189,6 +206,12 @@ Filled as each task with a human step is ticked. Nothing here blocks the loop.
   Repeat on Windows 11 and Windows 10. Answer: does a locked panel stay visible over a
   borderless fullscreen game, or does the game cover it? The window uses the normal topmost
   band, not the Electron screen-saver band.
+
+- S3. Run `powershell -NoProfile -ExecutionPolicy Bypass -File spikes\gamedata\parity.ps1 -Dir
+  "<your save root>"` against your own saves, or point `gamedata.exe` at any single
+  `progress.sav` and read the dump. Confirm the entry count matches the game you last played
+  and that no entry decodes to an obviously wrong value. Answer: does the Rust reader agree
+  with the 2.0.7 reader on your saves, including slots made by another region's build?
 
 ## Spike results
 
@@ -226,6 +249,21 @@ Appended by S1 to S5 as they complete. One paragraph each, dated.
   mapped into a message and stored in state is the working shape. Item icons are 14 px colour
   slots until the asset port lands. The mode select, opacity slider and drag handle are U12 and
   P4 work; this spike proves the surface, the two lock states and the hotkey only.
+
+- S3, 2026-11-29. Byte parity with the TypeScript parser is reachable without a committed
+  fixture: the owner's own save set exercises 20 of the 33 type ids and both parsers agree on
+  every one of 72,698 dump lines. Three choices made that comparison exact. Floats and vector
+  components are dumped as raw little-endian bits, so no two float formatters have to agree;
+  strings are dumped as hex code points, which still tests the decode against Node's lossy
+  UTF-8 but never depends on how each language renders a replacement character; warnings are
+  compared by count only, because their wording is T3's to port. Faithfulness has two traps.
+  TypeScript keys entries by hash in a `Map`, so a repeated hash replaces the value and keeps
+  the first position in the iteration order, which the Rust side needs a `Vec` plus a
+  `HashMap<u32, usize>` to reproduce. And the TypeScript reader prefixes a string slot that
+  starts with a zero byte with a literal `\0`; the port keeps that quirk verbatim until T3
+  decides what the model should say. Nothing from the save set is committed: the parity run
+  reads `saveDir` from `%APPDATA%\Hyrule Tracker\settings.json` at call time, `parity.ps1` is
+  the harness, and the reproducible corpus stays T9's job through `xtask golden`.
 
 ## Blocked
 
