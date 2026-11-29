@@ -83,6 +83,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File spikes\gamedata\parity.ps1 -
 cargo +stable-x86_64-pc-windows-gnu build --release --manifest-path spikes/live/Cargo.toml
 .\spikes\live\target\release\live.exe
 powershell -NoProfile -ExecutionPolicy Bypass -File spikes\live\parity.ps1
+cargo +stable-x86_64-pc-windows-gnu build --release --manifest-path spikes/update/Cargo.toml
+powershell -NoProfile -ExecutionPolicy Bypass -File spikes\update\run.ps1
 ```
 
 MSVC stays the shipping target and the CI target. The toolchain choice changes nothing the
@@ -96,7 +98,7 @@ Phase 0, spikes.
 - [x] S2 Overlay window: transparent, on top, click-through, lock hotkey
 - [x] S3 `gamedata` save read for one OoT slot
 - [x] S4 Live memory for one emulator
-- [ ] S5 `self_replace` against a scratch GitHub release
+- [x] S5 `self_replace` against a scratch GitHub release
 
 Phase 1, data and logic.
 
@@ -203,6 +205,18 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   `parity=pass`, exit 0, on an identical line; pointed at the 37 MB launcher process it reports
   `parity=fail no position read`, exit 1, so the pass is not vacuous. `cargo
   +stable-x86_64-pc-windows-gnu build --release` finishes in 4.40 s.
+- S5, 2026-11-29. `spikes/update` is a 200 line binary that carries its own version from
+  `SPIKE_VERSION` at build time, reads a `latest.json` from a GitHub release, downloads the
+  asset, checks its sha256, replaces itself and relaunches. `spikes/update/run.ps1` builds the
+  next version, publishes a throwaway pre-release, runs the old build against it, and deletes
+  the release again, all in one command. It reports `update=pass`, exit 0: `version 0.1.0`,
+  `latest 0.2.0`, `sha256 match`, `replaced ...\run\update-spike.exe`, the new process prints
+  `version 0.2.0`, `relaunch version 0.2.0`, and the file left on disk carries the sha256 of the
+  published asset. The same run points the old build at a second manifest with an all-zero
+  digest and gets `error sha256 mismatch, manifest says 0000...`, exit 1, with the running
+  executable byte-identical afterwards, so the verification actually gates the replace rather
+  than logging over it. `cargo +stable-x86_64-pc-windows-gnu build --release` finishes in 37.00 s
+  from cold, reqwest and tokio included.
 
 ## Owner verification
 
@@ -235,6 +249,14 @@ Filled as each task with a human step is ticked. Nothing here blocks the loop.
   and the scene name must match the area you are in. Answer: does the same chain work on
   Hookshot, NX2navi and ReLink, and does the position stay right after a save load and after a
   scene change?
+
+- S5. `spikes\update\run.ps1` needs `gh` logged in and publishes then deletes a pre-release, so
+  run it once yourself and watch the console: the old build must print `sha256 match` and
+  `relaunch version 0.2.0`, and a second run of the same binary afterwards must print
+  `version 0.2.0`. The real updater arrives in P2. Answer: when the shipped app replaces itself
+  in place, does your shortcut still launch it, does Defender or SmartScreen complain about the
+  new unsigned executable, and does an update with the game running leave the overlay and the
+  hotkey working?
 
 ## Spike results
 
@@ -305,6 +327,21 @@ Appended by S1 to S5 as they complete. One paragraph each, dated.
   zero on both. The scene comes from `sub[7] + 0x34` first and `pObj + 0x768` second and prints `-`
   when neither holds a `Work/Banc/Scene/<stage>/<scene>.bcett` path; the TypeScript reader keeps
   the last scene name across polls, which a single read has no need for.
+
+- S5, 2026-11-29. Replacing a running executable on Windows works and needs no helper process of
+  ours: `self_replace::self_replace` takes the path of the new binary, moves the running image
+  aside, puts the new file in its place, and `Command::new(env::current_exe())` then starts the
+  new build from the same path, so the relaunch is one line and P2 owns no service, no batch
+  file and no second process to supervise. Three findings change P2's plan. `self_replace` 1.5.1
+  takes a staged file, not bytes, so the download must land in a temp file before the replace
+  and the sha256 check must happen on that file. `reqwest` 0.12 with `default-features = false`
+  and `blocking` plus `native-tls` builds on this machine in 37 s from cold against schannel,
+  with no OpenSSL and no cmake, so the dependency the plan already chose is safe on the GNU
+  toolchain and stays. GitHub serves release assets through a CDN keyed by URL, so an asset
+  re-uploaded to the same tag and name can come back stale for a few minutes; the manifest
+  sha256 is what catches that, which is another reason the updater must verify before it
+  replaces, and the spike's harness now puts a timestamp in its scratch tag so every run gets
+  fresh URLs.
 
 ## Blocked
 
