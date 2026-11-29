@@ -1,6 +1,6 @@
 use crate::parser::{GameDataFile, TypeName, Value};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Key {
     Hash(u32),
     Bool64(u64),

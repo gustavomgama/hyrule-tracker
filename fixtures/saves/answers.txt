@@ -1,0 +1,206 @@
+case port-save
+resolve home/Games/Port -
+resolve home/Games/Port/stable/v3.2.0/user/save home/Games/Port/stable/v3.2.0/user/save/5a3c9e1f0b7d24680000000000000001
+resolve home/Games/Port/stable/v3.2.0/user/save home/Games/Port/stable/v3.2.0/user/save/7f2b1c4d9e8a63500000000000000002
+resolve home/Games/Port/stable/v3.2.0/user/save/5a3c9e1f0b7d24680000000000000001/slot_01 home/Games/Port/stable/v3.2.0/user/save/5a3c9e1f0b7d24680000000000000001
+resolve home/nope -
+most home/Games/Port/stable/v3.2.0/user/save/5a3c9e1f0b7d24680000000000000001 slot_01
+most home/Games/Port/stable/v3.2.0/user/save -
+slot slot_00 home/Games/Port/stable/v3.2.0/user/save/5a3c9e1f0b7d24680000000000000001/slot_00/progress.sav home/Games/Port/stable/v3.2.0/user/save/5a3c9e1f0b7d24680000000000000001/slot_00/caption.sav 2005-06-07T08:09:10
+slot slot_01 home/Games/Port/stable/v3.2.0/user/save/5a3c9e1f0b7d24680000000000000001/slot_01/progress.sav home/Games/Port/stable/v3.2.0/user/save/5a3c9e1f0b7d24680000000000000001/slot_01/caption.sav 2011-12-13T14:15:16
+slot slot_02 home/Games/Port/stable/v3.2.0/user/save/5a3c9e1f0b7d24680000000000000001/slot_02/progress.sav home/Games/Port/stable/v3.2.0/user/save/5a3c9e1f0b7d24680000000000000001/slot_02/caption.sav -
+profile 5A3C9E1F0B7D24680000000000000001 home/Games/Port/stable/v3.2.0/user/save/5a3c9e1f0b7d24680000000000000001 -
+profile 7F2B1C4D9E8A63500000000000000002 home/Games/Port/stable/v3.2.0/user/save/7f2b1c4d9e8a63500000000000000002 -
+profileid home/Games/Port/stable/v3.2.0/user/save/5a3c9e1f0b7d24680000000000000001 5A3C9E1F0B7D24680000000000000001
+profileid home/Games/Port/stable/v3.2.0/user/save/5a3c9e1f0b7d24680000000000000001/slot_01 -
+label home/Games/Port/stable/v3.2.0/user/save/5a3c9e1f0b7d24680000000000000001 Longshot
+latest home/Games/Port/stable/v3.2.0/user/save/5a3c9e1f0b7d24680000000000000001
+preferred home/Games/Port/stable/v3.2.0/user/save/7f2b1c4d9e8a63500000000000000002
+preferred home/Games/Port/stable/v3.2.0/user/save/5a3c9e1f0b7d24680000000000000001
+programof Longshot home/Games/Port/stable/v3.2.0/user/save/5a3c9e1f0b7d24680000000000000001
+programof Longshot home/Games/Port/stable/v3.2.0/user/save/7f2b1c4d9e8a63500000000000000002
+known home/Games/HeyListen
+known home/Games/Hookshot
+known home/Games/Longshot
+known home/Games/NX2Saria
+known home/Games/NX2navi
+known home/Games/Ocarina Reborn
+known home/Games/OcarinaReborn
+known home/Games/ReLink
+known home/Games/Rekarina
+known home/Games/Triforce
+known local/HeyListen
+known local/Hookshot
+known local/Longshot
+known local/NX2Saria
+known local/NX2navi
+known local/Ocarina Reborn
+known local/OcarinaReborn
+known local/Programs/HeyListen
+known local/Programs/Hookshot
+known local/Programs/Longshot
+known local/Programs/NX2Saria
+known local/Programs/NX2navi
+known local/Programs/Ocarina Reborn
+known local/Programs/OcarinaReborn
+known local/Programs/ReLink
+known local/Programs/Rekarina
+known local/Programs/Triforce
+known local/ReLink
+known local/Rekarina
+known local/Triforce
+known local/eden
+known local/eglantine
+known local/fritchii
+known local/lichii
+known local/orchid
+known local/pokedinner
+known roaming/HeyListen
+known roaming/Hookshot
+known roaming/Longshot
+known roaming/NX2Saria
+known roaming/NX2navi
+known roaming/Ocarina Reborn
+known roaming/OcarinaReborn
+known roaming/ReLink
+known roaming/Rekarina
+known roaming/Triforce
+known roaming/eden
+known roaming/eglantine
+known roaming/fritchii
+known roaming/lichii
+known roaming/orchid
+known roaming/pokedinner
+exe home/Games/Port/stable/v3.2.0/Longshot.exe home/Games/Port/stable/v3.2.0/user/save/5a3c9e1f0b7d24680000000000000001
+exe home/nope/Longshot.exe -
+program Longshot.exe longshot
+program ReLink.AppImage relink
+isgame Longshot.exe yes
+isgame notes.txt no
+isgame relink-game yes
+time home/Games/Port/stable/v3.2.0/user/save/5a3c9e1f0b7d24680000000000000001/slot_00/caption.sav 2005-06-07T08:09:10
+time home/Games/Port/stable/v3.2.0/user/save/5a3c9e1f0b7d24680000000000000001/slot_02/caption.sav -
+stable home/Games/Port/stable/v3.2.0/user/save/5a3c9e1f0b7d24680000000000000001/slot_00/progress.sav 96 2 1 0
+case emulator-nand
+resolve roaming/fritchii roaming/fritchii/nand/user/save/0000000000000000/0123456789abcdef0123456789abcdef/0400486024DEC000
+resolve roaming/fritchii roaming/fritchii/nand/user/save/0000000000000000/fedcba9876543210fedcba9876543210/0400486024DEC000
+resolve roaming/fritchii/nand/user/save roaming/fritchii/nand/user/save/0000000000000000/0123456789abcdef0123456789abcdef/0400486024DEC000
+resolve roaming/fritchii/nand/user/save roaming/fritchii/nand/user/save/0000000000000000/fedcba9876543210fedcba9876543210/0400486024DEC000
+resolve roaming/fritchii/nand/user/save/0000000000000000 roaming/fritchii/nand/user/save/0000000000000000/0123456789abcdef0123456789abcdef/0400486024DEC000
+resolve roaming/fritchii/nand/user/save/0000000000000000 roaming/fritchii/nand/user/save/0000000000000000/fedcba9876543210fedcba9876543210/0400486024DEC000
+resolve roaming/fritchii/nand/user/save/0000000000000000/0123456789abcdef0123456789abcdef roaming/fritchii/nand/user/save/0000000000000000/0123456789abcdef0123456789abcdef/0400486024DEC000
+slot slot_00 roaming/fritchii/nand/user/save/0000000000000000/0123456789abcdef0123456789abcdef/0400486024DEC000/slot_00/progress.sav roaming/fritchii/nand/user/save/0000000000000000/0123456789abcdef0123456789abcdef/0400486024DEC000/slot_00/caption.sav 2015-03-04T05:06:07
+profile FEDCBA9876543210FEDCBA9876543210 roaming/fritchii/nand/user/save/0000000000000000/fedcba9876543210fedcba9876543210/0400486024DEC000 Zelda
+profile 0123456789ABCDEF0123456789ABCDEF roaming/fritchii/nand/user/save/0000000000000000/0123456789abcdef0123456789abcdef/0400486024DEC000 Link
+profileid roaming/fritchii/nand/user/save/0000000000000000/0123456789abcdef0123456789abcdef/0400486024DEC000 0123456789ABCDEF0123456789ABCDEF
+profileid roaming/fritchii/nand/user/save/0000000000000000/fedcba9876543210fedcba9876543210/0400486024DEC000 FEDCBA9876543210FEDCBA9876543210
+label roaming/fritchii/nand/user/save/0000000000000000/0123456789abcdef0123456789abcdef/0400486024DEC000 Fritchii
+most roaming/fritchii/nand/user/save/0000000000000000/0123456789abcdef0123456789abcdef/0400486024DEC000 slot_00
+time roaming/fritchii/nand/user/save/0000000000000000/0123456789abcdef0123456789abcdef/0400486024DEC000/slot_00/caption.sav 2015-03-04T05:06:07
+exe roaming/fritchii/fritchii.exe roaming/fritchii/nand/user/save/0000000000000000/fedcba9876543210fedcba9876543210/0400486024DEC000
+programof Fritchii roaming/fritchii/nand/user/save/0000000000000000/fedcba9876543210fedcba9876543210/0400486024DEC000
+latest roaming/fritchii/nand/user/save/0000000000000000/fedcba9876543210fedcba9876543210/0400486024DEC000
+case layouts
+resolve home/Games/NX2Saria/game home/Games/NX2Saria/game/profile/save/5a3c9e1f0b7d24680000000000000001
+label home/Games/NX2Saria/game/profile/save/5a3c9e1f0b7d24680000000000000001 NX2Saria
+resolve home/Games/Rekarina home/Games/Rekarina/profile/save/5a3c9e1f0b7d24680000000000000001
+label home/Games/Rekarina/profile/save/5a3c9e1f0b7d24680000000000000001 Rekarina
+resolve home/Games/Triforce home/Games/Triforce/user/save/5a3c9e1f0b7d24680000000000000001
+label home/Games/Triforce/user/save/5a3c9e1f0b7d24680000000000000001 Triforce
+resolve local/Programs/Ocarina Reborn local/Programs/Ocarina Reborn/user/save/5a3c9e1f0b7d24680000000000000001
+label local/Programs/Ocarina Reborn/user/save/5a3c9e1f0b7d24680000000000000001 Ocarina Reborn
+known home/Games/HeyListen
+known home/Games/Hookshot
+known home/Games/Longshot
+known home/Games/NX2Saria
+known home/Games/NX2navi
+known home/Games/Ocarina Reborn
+known home/Games/OcarinaReborn
+known home/Games/OcarinaRebornBuild
+known home/Games/ReLink
+known home/Games/Rekarina
+known home/Games/Triforce
+known local/HeyListen
+known local/Hookshot
+known local/Longshot
+known local/NX2Saria
+known local/NX2navi
+known local/Ocarina Reborn
+known local/OcarinaReborn
+known local/Programs/HeyListen
+known local/Programs/Hookshot
+known local/Programs/Longshot
+known local/Programs/NX2Saria
+known local/Programs/NX2navi
+known local/Programs/Ocarina Reborn
+known local/Programs/OcarinaReborn
+known local/Programs/ReLink
+known local/Programs/Rekarina
+known local/Programs/Triforce
+known local/ReLink
+known local/Rekarina
+known local/Triforce
+known local/eden
+known local/eglantine
+known local/fritchii
+known local/lichii
+known local/orchid
+known local/pokedinner
+known roaming/HeyListen
+known roaming/Hookshot
+known roaming/Longshot
+known roaming/NX2Saria
+known roaming/NX2navi
+known roaming/Ocarina Reborn
+known roaming/OcarinaReborn
+known roaming/ReLink
+known roaming/Rekarina
+known roaming/Triforce
+known roaming/eden
+known roaming/eglantine
+known roaming/fritchii
+known roaming/lichii
+known roaming/orchid
+known roaming/pokedinner
+picked home/Games 2 home/Games/NX2Saria/game/profile/save/5a3c9e1f0b7d24680000000000000001
+picked home/Games 2 home/Games/Rekarina/profile/save/5a3c9e1f0b7d24680000000000000001
+picked home/Games 2 home/Games/Triforce/user/save/5a3c9e1f0b7d24680000000000000001
+programof Ocarina Reborn local/Programs/Ocarina Reborn/user/save/5a3c9e1f0b7d24680000000000000001
+programof Triforce home/Games/Triforce/user/save/5a3c9e1f0b7d24680000000000000001
+programof Rekarina home/Games/Rekarina/profile/save/5a3c9e1f0b7d24680000000000000001
+programof NX2Saria home/Games/NX2Saria/game/profile/save/5a3c9e1f0b7d24680000000000000001
+case captions
+time home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_00/caption.sav 1980-01-01T00:00:00
+time home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_01/caption.sav 2107-12-31T23:59:59
+time home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_02/caption.sav -
+time home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_03/caption.sav -
+time home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_04/caption.sav -
+time home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_05/caption.sav -
+time home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_06/caption.sav 1999-05-06T07:08:00
+time home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_07/caption.sav -
+time home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_08/caption.sav -
+slot slot_00 home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_00/progress.sav home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_00/caption.sav 1980-01-01T00:00:00
+slot slot_01 home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_01/progress.sav home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_01/caption.sav 2107-12-31T23:59:59
+slot slot_02 home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_02/progress.sav home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_02/caption.sav -
+slot slot_03 home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_03/progress.sav home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_03/caption.sav -
+slot slot_04 home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_04/progress.sav home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_04/caption.sav -
+slot slot_05 home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_05/progress.sav home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_05/caption.sav -
+slot slot_06 home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_06/progress.sav home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_06/caption.sav 1999-05-06T07:08:00
+slot slot_07 home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_07/progress.sav home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_07/caption.sav -
+slot slot_08 home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_08/progress.sav home/C/user/save/0f0e0d0c0b0a09080706050403020100/slot_08/caption.sav -
+most home/C/user/save/0f0e0d0c0b0a09080706050403020100 slot_01
+case no-slots
+resolve home/empty -
+resolve home/Game -
+slot home/empty -
+profile home/empty -
+latest home/empty
+most home/empty -
+profileid home/empty -
+preferred home/empty
+exe home/empty/x.exe -
+picked home/empty 2 -
+time home/tiny.bin -
+time home/missing.sav -
+stable home/tiny.bin error
+stable home/missing.sav error

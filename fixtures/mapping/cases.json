@@ -1,0 +1,489 @@
+{
+  "cases": [
+    {
+      "name": "types",
+      "save": "types.bin",
+      "rules": [
+        {
+          "name": "Alpha"
+        },
+        {
+          "name": "Beta"
+        },
+        {
+          "name": "Missing"
+        },
+        {
+          "always": true
+        },
+        {
+          "always": false
+        },
+        {
+          "b64": "0x3F93661D8E17C1D0"
+        },
+        {
+          "b64": "0x3F93661D8E17C1D1"
+        },
+        {
+          "name": "Gamma",
+          "gte": 2
+        },
+        {
+          "name": "Gamma",
+          "lte": 2
+        },
+        {
+          "name": "Gamma",
+          "gte": 2,
+          "lte": 3
+        },
+        {
+          "name": "Delta",
+          "gte": 0
+        },
+        {
+          "name": "Delta",
+          "lte": 0
+        },
+        {
+          "name": "Epsilon",
+          "eq": true
+        },
+        {
+          "name": "Epsilon",
+          "eq": false
+        },
+        {
+          "name": "Eta",
+          "eq": "Complete"
+        },
+        {
+          "name": "Eta",
+          "eq": "Incomplete"
+        },
+        {
+          "name": "Kappa",
+          "eq": "abc"
+        },
+        {
+          "name": "Alpha",
+          "eq": 1
+        },
+        {
+          "name": "Alpha",
+          "eq": 2
+        },
+        {
+          "name": "Theta",
+          "index": 1
+        },
+        {
+          "name": "Theta",
+          "index": 3
+        },
+        {
+          "name": "Theta",
+          "index": -1
+        },
+        {
+          "name": "Theta",
+          "index": 1.5
+        },
+        {
+          "name": "Gamma",
+          "index": 0
+        },
+        {
+          "name": "Eta",
+          "in": [
+            "Complete"
+          ]
+        },
+        {
+          "name": "Eta",
+          "in": [
+            "Incomplete"
+          ]
+        },
+        {
+          "name": "Kappa",
+          "in": [
+            "abc"
+          ]
+        },
+        {
+          "name": "Mu",
+          "gte": 3
+        },
+        {
+          "name": "Xi",
+          "lte": 2
+        },
+        {
+          "name": "Nu",
+          "gte": 0
+        },
+        {
+          "key": "0x0000000a",
+          "gte": 5
+        },
+        {
+          "key": "0x0000000a",
+          "lte": 4
+        },
+        {
+          "name": "Iota",
+          "index": 1,
+          "gte": 1.5
+        },
+        {
+          "name": "Alpha",
+          "gte": 1
+        },
+        {
+          "name": "Beta",
+          "gte": 1
+        },
+        {
+          "name": "Lambda",
+          "lte": 7
+        }
+      ],
+      "counters": [],
+      "corpus": true
+    },
+    {
+      "name": "combos",
+      "save": "combos.bin",
+      "rules": [
+        {
+          "any": [
+            {
+              "name": "Beta"
+            },
+            {
+              "name": "Missing"
+            }
+          ]
+        },
+        {
+          "any": [
+            {
+              "name": "Beta"
+            },
+            {
+              "name": "Alpha"
+            }
+          ]
+        },
+        {
+          "any": [
+            {
+              "name": "Beta"
+            },
+            {
+              "name": "Zeta"
+            }
+          ]
+        },
+        {
+          "any": []
+        },
+        {
+          "all": [
+            {
+              "name": "Alpha"
+            },
+            {
+              "name": "Missing"
+            }
+          ]
+        },
+        {
+          "all": [
+            {
+              "name": "Beta"
+            },
+            {
+              "name": "Missing"
+            }
+          ]
+        },
+        {
+          "all": [
+            {
+              "name": "Alpha"
+            },
+            {
+              "name": "Epsilon"
+            }
+          ]
+        },
+        {
+          "all": []
+        },
+        {
+          "count": [
+            {
+              "name": "Alpha"
+            },
+            {
+              "name": "Missing"
+            },
+            {
+              "name": "Beta"
+            }
+          ],
+          "gte": 2
+        },
+        {
+          "count": [
+            {
+              "name": "Alpha"
+            },
+            {
+              "name": "Missing"
+            },
+            {
+              "name": "Beta"
+            }
+          ],
+          "gte": 1
+        },
+        {
+          "count": [
+            {
+              "name": "Beta"
+            },
+            {
+              "name": "Zeta"
+            }
+          ],
+          "gte": 1
+        },
+        {
+          "sum": [
+            "Alpha",
+            "Pi"
+          ],
+          "gte": 1
+        },
+        {
+          "sum": [
+            "Alpha",
+            "Missing"
+          ],
+          "gte": 1
+        },
+        {
+          "sum": [
+            "Beta",
+            "Zeta"
+          ],
+          "gte": 1
+        },
+        {
+          "sum": [
+            "Gamma",
+            "Alpha"
+          ],
+          "gte": 3.5
+        },
+        {
+          "any": [
+            {
+              "all": [
+                {
+                  "name": "Alpha"
+                },
+                {
+                  "name": "Epsilon"
+                }
+              ]
+            },
+            {
+              "count": [
+                {
+                  "name": "Beta"
+                },
+                {
+                  "name": "Zeta"
+                }
+              ],
+              "gte": 1
+            }
+          ]
+        },
+        {
+          "all": [
+            {
+              "any": [
+                {
+                  "name": "Missing"
+                },
+                {
+                  "name": "Alpha"
+                }
+              ]
+            },
+            {
+              "b64": "0x0000000000000001"
+            }
+          ]
+        }
+      ],
+      "counters": [],
+      "corpus": false
+    },
+    {
+      "name": "counters",
+      "save": "counters.bin",
+      "rules": [],
+      "counters": [
+        {
+          "value": {
+            "name": "Points"
+          },
+          "pointsPer": 100
+        },
+        {
+          "value": {
+            "name": "Points"
+          },
+          "pointsPer": 100,
+          "cap": 5
+        },
+        {
+          "value": {
+            "name": "Points"
+          }
+        },
+        {
+          "value": {
+            "name": "Small"
+          },
+          "pointsPer": 100
+        },
+        {
+          "value": {
+            "name": "Small"
+          },
+          "pointsPer": 0
+        },
+        {
+          "value": {
+            "name": "Missing"
+          }
+        },
+        {
+          "value": {
+            "name": "Points"
+          },
+          "atLeast": [
+            {
+              "when": {
+                "name": "Flag"
+              },
+              "value": 5
+            }
+          ]
+        },
+        {
+          "value": {
+            "name": "Missing"
+          },
+          "atLeast": [
+            {
+              "when": {
+                "name": "Flag"
+              },
+              "value": 5
+            }
+          ]
+        },
+        {
+          "value": {
+            "name": "Missing"
+          },
+          "atLeast": [
+            {
+              "when": {
+                "name": "Beta"
+              },
+              "value": 5
+            }
+          ]
+        },
+        {
+          "value": {
+            "name": "Flagged"
+          },
+          "cap": 2
+        },
+        {
+          "value": {
+            "name": "Gamma"
+          }
+        },
+        {
+          "countOf": [
+            {
+              "name": "Alpha"
+            },
+            {
+              "name": "Beta"
+            },
+            {
+              "name": "Epsilon"
+            }
+          ]
+        },
+        {
+          "countOf": [
+            {
+              "name": "Alpha"
+            },
+            {
+              "name": "Missing"
+            }
+          ],
+          "atLeast": [
+            {
+              "when": {
+                "name": "Flag"
+              },
+              "value": 4
+            }
+          ]
+        },
+        {
+          "countOf": [
+            {
+              "name": "Missing"
+            }
+          ]
+        },
+        {
+          "countOf": [],
+          "cap": 0
+        },
+        {
+          "value": {
+            "name": "Flagged"
+          },
+          "atLeast": [
+            {
+              "when": {
+                "always": true
+              },
+              "value": 9
+            }
+          ],
+          "cap": 4
+        }
+      ],
+      "corpus": true
+    }
+  ]
+}

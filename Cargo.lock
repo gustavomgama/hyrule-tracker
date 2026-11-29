@@ -13,6 +13,11 @@ version = "0.0.0"
 [[package]]
 name = "gamedata"
 version = "0.0.0"
+dependencies = [
+ "model",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "itoa"

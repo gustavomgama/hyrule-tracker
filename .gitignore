@@ -3,6 +3,8 @@ fixtures/*
 !fixtures/golden/
 !fixtures/model/
 !fixtures/gamedata/
+!fixtures/mapping/
+!fixtures/saves/
 *.sav
 *.byml
 *.byml.zs

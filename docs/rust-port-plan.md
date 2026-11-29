@@ -382,9 +382,29 @@ because it is deferred by instruction rather than scoped.
 7. **Legacy rot.** Keeping four channels on an unchanged Electron tree while the Windows
    path moves on means the old tree can break unnoticed. Mitigation: the third CI job runs
    `npm test` and `npm run typecheck` from day one.
+8. **Behaviour the port refuses to copy.** Seven TypeScript edges stay behind on purpose, each
+   one a place where a shipped save could read differently: the `stable` string compare becomes
+   `PartialEq`, Node's per byte UTF-8 replacement differs from `from_utf8_lossy`, an out of
+   range numeric read raises `GameDataError` where Node raises `RangeError`, an invalid `b64`
+   string answers `No` instead of throwing, a rule with neither `name` nor `key` answers
+   `Unknown` instead of throwing, `rule_keys` dedupes `b64` by parsed value rather than by
+   source string, and a repeated hash keeps the first position. Mitigation: T9's corpus is read
+   by both trees and T19 runs the parity pass over every fixture, so a divergence surfaces as a
+   failing compare instead of a wrong number on screen.
 
 ## Change log
 
+- 2026-11-29: `crates/gamedata` takes its first dependencies for T4: `serde` with `derive`,
+  `serde_json` as a normal dependency because `saves.rs` reads launcher config files, and
+  `model` as a path dependency. The path dependency also carries `version = "0.0.0"`, because
+  `deny.toml` denies wildcards and cargo-deny counts a versionless path dependency as one:
+  `cargo deny check` failed with `error[wildcard] found 1 wildcard dependency for crate
+  'gamedata'` before the version was added. Nothing else in the workspace had an internal
+  dependency yet, so this is the first crate to pay that tax.
+- 2026-11-29: `.gitignore` gains `!fixtures/mapping/` and `!fixtures/saves/` for the same reason
+  as the two exemptions above: both are goldens generated from the TypeScript side and both are
+  committed. Save fixtures are `.bin` and their answers are `.txt`, so the `*.sav` guard still
+  keeps every real save out of the repository.
 - 2026-11-29: new `.gitattributes` with `fixtures/** -text`. The goldens are byte data, not
   source, and a Windows CI runner carries `core.autocrlf=true` in its system config, which
   turned every `.dump` and `.txt` golden into CRLF on checkout while the committed blob stayed
