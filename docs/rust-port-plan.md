@@ -408,6 +408,14 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-11-29: T22 makes `cargo xtask web` copy `assets/images/{items,reference}` into `dist/images`
+  after the vite build instead of running `scripts/fetch-item-images.mjs` and
+  `scripts/fetch-reference-images.mjs`, which is what a legacy operator does before `npm run build`.
+  Those scripts are frozen with the legacy tree and would download the same images twice, while T10
+  already fetched them for the Rust side. The copy is skipped when a folder is absent, because
+  `assets/` is ignored and a clone that never ran `cargo xtask assets` must still get a bundle. The
+  build itself stays Node's job, as decision 17 says, and the Electron main/preload half of
+  `npm run build` is left out because only the renderer is served by the bridge.
 - 2026-11-29: T21a moves from Phase 2 to Phase 6 rather than being done with the binary absent. The
   zip needs a Linux x86_64 build of `htbridge`, and this loop has neither a Linux target installed
   nor a running docker daemon, so it could produce the file but never run it. The packager also

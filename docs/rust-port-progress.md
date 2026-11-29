@@ -132,7 +132,7 @@ Phase 2, runtime.
 - [x] T19 End-to-end parity run over every fixture
 - [x] T20 `--serve`: axum, static `dist/` bundle, JSON and SSE parity with `lan.ts`
 - [x] T21 Decky launcher spawns the Rust binary instead of `decky-server`
-- [ ] T22 `xtask web`: build the bundle with vite through Node
+- [x] T22 `xtask web`: build the bundle with vite through Node
 - [ ] T23 NX2Saria tracker API: progress and place over `127.0.0.1:6545`
 - [ ] T24 Rekarina live tables at their fixed layout
 - [ ] T25 Follow the running game's saves: point the watcher at the folder it reports
@@ -746,6 +746,21 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   `every row matches`, and `cargo xtask upstream` prints `ahead 48 behind 0`, `missing 0`,
   `pending 0`, `upstream=level`. Playtest row 71 is live. Run 46278588534 on
   `gustavomgama/hyrule-tracker` reports `windows success`, `linux success`, `legacy success`.
+- T22, 2026-11-29. `cargo xtask web` rebuilds the renderer bundle the LAN and Decky channels serve:
+  it runs `scripts/ensure-atlas-images.mjs`, then vite through `node node_modules/vite/bin/vite.js
+  build`, then copies the fetched `assets/images/{items,reference}` folders into `dist/images` so the
+  bundle carries the icons T10 downloaded instead of downloading them a second time, and exits 1 with
+  the missing paths if `dist/index.html` or `dist/images/atlas` is absent. `xtask/src/web.rs` holds
+  `run`, `missing`, `copy` and `node`; `xtask/src/main.rs` gains `mod web;`, the `web` subcommand and
+  a usage line. Exit check, with the previous `dist` moved aside: `cargo +stable-x86_64-pc-windows-gnu
+  xtask web` exits 0 and prints `web ...\dist\index.html 861 bytes`; the new `dist/index.html` hashes
+  to `0510F11FCA475030DA14F9E2B18F8291ACA20AD7156B65015EABDAD08509F275`, the same hash the earlier
+  `npm run build` produced, and the non-image file list is identical while `dist/images` gains 417
+  atlas and 114 item images (`reference` stays empty because that fetch is still blocked). Full gate:
+  fmt 0, clippy 0, `nextest run --workspace` 122 passed, `advisories ok, bans ok, licenses ok,
+  sources ok`, `npm run typecheck` 0, `npm run test` 33 files 295 passed 11 skipped,
+  `node scripts/serve-parity.mjs` `every row matches`, `cargo xtask upstream` prints `ahead 51
+  behind 0`, `missing 0`, `pending 0`, `upstream=level`.
 
 
 ## Owner verification

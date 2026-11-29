@@ -1,4 +1,5 @@
 mod assets;
+mod web;
 
 use std::fs;
 use std::path::Path;
@@ -25,9 +26,10 @@ fn main() {
         Some("upstream") => upstream(&args[1..]),
         Some("golden") => golden(&args[1..]),
         Some("assets") => assets(&args[1..]),
+        Some("web") => web(),
         _ => {
             eprintln!(
-                "usage: cargo xtask upstream [--no-fetch]\n       cargo xtask golden\n       cargo xtask assets [atlas|items|reference]"
+                "usage: cargo xtask upstream [--no-fetch]\n       cargo xtask golden\n       cargo xtask assets [atlas|items|reference]\n       cargo xtask web"
             );
             2
         }
@@ -49,6 +51,21 @@ fn run_assets(args: &[String]) -> Result<i32, String> {
     let root = git(&["rev-parse", "--show-toplevel"])?;
     crate::assets::run(Path::new(&root), args)?;
     Ok(0)
+}
+
+fn web() -> i32 {
+    match run_web() {
+        Ok(()) => 0,
+        Err(err) => {
+            eprintln!("error {err}");
+            1
+        }
+    }
+}
+
+fn run_web() -> Result<(), String> {
+    let root = git(&["rev-parse", "--show-toplevel"])?;
+    crate::web::run(Path::new(&root), &Path::new(&root).join("dist"))
 }
 
 fn golden(_args: &[String]) -> i32 {
