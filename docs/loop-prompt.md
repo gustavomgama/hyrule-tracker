@@ -49,8 +49,8 @@ goal in `docs/rust-port-progress.md` is met with evidence. Nothing else.
    human step under Owner verification in the progress file, then tick. Never write that
    the human step happened.
 7. Record it in the same commit: tick the box `- [x]`, append one Done log line (ID, date,
-   what now works, the command run and its result, commit sha), update Playtest now when the
-   thing the owner can launch changed, add any human step under Owner verification.
+   what now works, the command run and its result), update Playtest now when the thing the
+   owner can launch changed, add any human step under Owner verification.
 8. `git add -A`, commit as `port: <ID> <what the task did>` with the evidence in the body,
    then `git push origin rust-port`. One task ID per commit, pushed the same turn, so the
    owner can fetch and playtest while the loop runs.
@@ -59,8 +59,9 @@ goal in `docs/rust-port-progress.md` is met with evidence. Nothing else.
    `- [ ]` line at the end of its phase, committed that turn. Never widen a box, never add
    options, refactors or ideas. The queue is empty only when a sweep finds nothing.
 10. When the sweep finds nothing and the last box is ticked, open the single pull request
-    with `gh pr create`, summarising every Done log line and anything blocked. That PR is the
-    end of the loop's authority.
+    with `gh pr create --repo gustavomgama/hyrule-tracker --base master --head rust-port --title
+    "port: Rust desktop application" --body-file <path>`, summarising every Done log line and
+    anything blocked. That PR is the end of the loop's authority.
 11. Answer in five lines maximum: task ID, paths changed, exit check result, next ID,
     anything blocked.
 
