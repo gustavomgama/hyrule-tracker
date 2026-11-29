@@ -1,0 +1,104 @@
+[
+  {
+    "name": "real",
+    "checklist": "real",
+    "mapping": "real",
+    "previous": "real-a.bin",
+    "current": "real-b.bin",
+    "manual": {
+      "heart_pieces.001": true,
+      "heart_pieces.003": true
+    }
+  },
+  {
+    "name": "synth-new",
+    "checklist": "synth/checklist.json",
+    "mapping": "synth/mapping.json",
+    "current": "synth-one.bin",
+    "manual": {
+      "s-lte": true
+    }
+  },
+  {
+    "name": "synth-pair",
+    "checklist": "synth/checklist.json",
+    "mapping": "synth/mapping.json",
+    "previous": "synth-empty.bin",
+    "current": "synth-full.bin",
+    "manual": {
+      "s-null": true,
+      "s-gte": true
+    },
+    "names": [
+      [
+        "Synth_Text",
+        "FriendshipName"
+      ],
+      [
+        "Synth_Camera_Speed",
+        "CameraSpeed"
+      ]
+    ],
+    "enumNames": [
+      [
+        "Complete",
+        "CMPL"
+      ]
+    ]
+  },
+  {
+    "name": "synth-learned",
+    "checklist": "synth/checklist.json",
+    "mapping": "synth/mapping.json",
+    "previous": "synth-empty.bin",
+    "current": "synth-full.bin",
+    "learned": [
+      {
+        "flags": [
+          "0x00000000000000A2"
+        ],
+        "items": [
+          "p1"
+        ]
+      },
+      {
+        "flags": [
+          "0x00000000000000A3",
+          "0x00000000000000A4"
+        ],
+        "items": [
+          "p2",
+          "p4"
+        ],
+        "at": "2026-01-02T03:04:05.678Z"
+      }
+    ],
+    "identHere": [
+      [],
+      [
+        "Fire Temple"
+      ],
+      [
+        "Water Temple"
+      ]
+    ]
+  },
+  {
+    "name": "synth-auto",
+    "checklist": "synth/checklist.json",
+    "mapping": "synth/mapping.json",
+    "previous": "synth-empty.bin",
+    "current": "synth-full.bin",
+    "learned": [
+      {
+        "flags": [
+          "0x00000000000000A1"
+        ],
+        "items": [
+          "b1",
+          "b2"
+        ]
+      }
+    ]
+  }
+]

@@ -198,7 +198,7 @@ fn js_number(value: &Value) -> f64 {
     }
 }
 
-fn js_min(a: f64, b: f64) -> f64 {
+pub fn js_min(a: f64, b: f64) -> f64 {
     if a.is_nan() || b.is_nan() {
         return f64::NAN;
     }
@@ -217,7 +217,7 @@ fn js_min(a: f64, b: f64) -> f64 {
     }
 }
 
-fn js_max(a: f64, b: f64) -> f64 {
+pub fn js_max(a: f64, b: f64) -> f64 {
     if a.is_nan() || b.is_nan() {
         return f64::NAN;
     }

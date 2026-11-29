@@ -1,0 +1,490 @@
+{
+  "entries": {
+    "p1": {
+      "label": "Pool A One",
+      "detect": {
+        "count": [
+          {
+            "b64": "0x00000000000000A2"
+          },
+          {
+            "b64": "0x00000000000000A3"
+          },
+          {
+            "b64": "0x00000000000000A4"
+          },
+          {
+            "b64": "0x00000000000000A5"
+          },
+          {
+            "b64": "0x00000000000000A6"
+          }
+        ],
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "p2": {
+      "label": "Pool A Two",
+      "detect": {
+        "count": [
+          {
+            "b64": "0x00000000000000A2"
+          },
+          {
+            "b64": "0x00000000000000A3"
+          },
+          {
+            "b64": "0x00000000000000A4"
+          },
+          {
+            "b64": "0x00000000000000A5"
+          },
+          {
+            "b64": "0x00000000000000A6"
+          }
+        ],
+        "gte": 2
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "p3": {
+      "label": "Pool A Three",
+      "detect": {
+        "count": [
+          {
+            "b64": "0x00000000000000A2"
+          },
+          {
+            "b64": "0x00000000000000A3"
+          },
+          {
+            "b64": "0x00000000000000A4"
+          },
+          {
+            "b64": "0x00000000000000A5"
+          },
+          {
+            "b64": "0x00000000000000A6"
+          }
+        ],
+        "gte": 3
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "p4": {
+      "label": "Pool A Four",
+      "detect": {
+        "count": [
+          {
+            "b64": "0x00000000000000A2"
+          },
+          {
+            "b64": "0x00000000000000A3"
+          },
+          {
+            "b64": "0x00000000000000A4"
+          },
+          {
+            "b64": "0x00000000000000A5"
+          },
+          {
+            "b64": "0x00000000000000A6"
+          }
+        ],
+        "gte": 4
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "p5": {
+      "label": "Pool A Five",
+      "detect": {
+        "count": [
+          {
+            "b64": "0x00000000000000A2"
+          },
+          {
+            "b64": "0x00000000000000A3"
+          },
+          {
+            "b64": "0x00000000000000A4"
+          },
+          {
+            "b64": "0x00000000000000A5"
+          },
+          {
+            "b64": "0x00000000000000A6"
+          }
+        ],
+        "gte": 5
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "b1": {
+      "label": "Pool B One",
+      "detect": {
+        "count": [
+          {
+            "b64": "0x00000000000000C1"
+          },
+          {
+            "b64": "0x00000000000000C2"
+          },
+          {
+            "b64": "0x00000000000000C3"
+          }
+        ],
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "b2": {
+      "label": "Pool B Two",
+      "detect": {
+        "count": [
+          {
+            "b64": "0x00000000000000C1"
+          },
+          {
+            "b64": "0x00000000000000C2"
+          },
+          {
+            "b64": "0x00000000000000C3"
+          }
+        ],
+        "gte": 2
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "b3": {
+      "label": "Pool B Three",
+      "detect": {
+        "count": [
+          {
+            "b64": "0x00000000000000C1"
+          },
+          {
+            "b64": "0x00000000000000C2"
+          },
+          {
+            "b64": "0x00000000000000C3"
+          }
+        ],
+        "gte": 3
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "s-b64": {
+      "label": "Solo Flag",
+      "detect": {
+        "b64": "0x00000000000000A1"
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "s-gte": {
+      "label": "Solo Gte",
+      "detect": {
+        "name": "Synth_Shared_Int",
+        "gte": 2
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "s-eq": {
+      "label": "Solo Eq",
+      "detect": {
+        "name": "Synth_Mode",
+        "eq": "Complete"
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "s-null": {
+      "label": "Solo Null",
+      "detect": null,
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "s-always": {
+      "label": "Solo Always",
+      "detect": {
+        "always": true
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "s-index": {
+      "label": "Solo Index",
+      "detect": {
+        "name": "Synth_List",
+        "index": 1,
+        "gte": 5
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "s-index-out": {
+      "label": "Solo Index Out",
+      "detect": {
+        "name": "Synth_List",
+        "index": 9,
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "s-tie": {
+      "label": "Solo Tie",
+      "detect": {
+        "name": "Synth_Tie_Float",
+        "gte": 0.1
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "s-sum": {
+      "label": "Solo Sum",
+      "detect": {
+        "sum": [
+          "Synth_Shared_Int",
+          "Synth_Sum_B"
+        ],
+        "gte": 12
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "s-any": {
+      "label": "Solo Any",
+      "detect": {
+        "any": [
+          {
+            "name": "Synth_Presence"
+          },
+          {
+            "b64": "0x00000000000000A2"
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "s-all": {
+      "label": "Solo All",
+      "detect": {
+        "all": [
+          {
+            "name": "Synth_Presence"
+          },
+          {
+            "name": "Synth_Shared_Int",
+            "gte": 2
+          }
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "s-count": {
+      "label": "Solo Count",
+      "detect": {
+        "count": [
+          {
+            "b64": "0x00000000000000A1"
+          },
+          {
+            "name": "Synth_Shared_Int",
+            "gte": 999
+          }
+        ],
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "s-in": {
+      "label": "Solo In",
+      "detect": {
+        "name": "Synth_Mode",
+        "in": [
+          "Complete",
+          "Empty"
+        ]
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "s-lte": {
+      "label": "Solo Lte",
+      "detect": {
+        "name": "Synth_Shared_Int",
+        "lte": 5
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "s-gone": {
+      "label": "Solo Gone",
+      "detect": {
+        "name": "Synth_Gone"
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "s-gone-text": {
+      "label": "Solo Gone Text",
+      "detect": {
+        "name": "Synth_Gone_Text"
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "s-new": {
+      "label": "Solo New",
+      "detect": {
+        "name": "Synth_NewOnly",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "s-key": {
+      "label": "Solo Key",
+      "detect": {
+        "key": "0x0000A5A5",
+        "eq": 2
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "r1": {
+      "label": "Adult's Wallet",
+      "detect": {
+        "name": "Synth_Missing_R1"
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "r2": {
+      "label": "Echo Gem",
+      "detect": {
+        "name": "Synth_Missing_R2"
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "r3": {
+      "label": "Giant's Wallet",
+      "detect": {
+        "always": true
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "hp1": {
+      "label": "Heart Piece One",
+      "detect": {
+        "name": "Synth_HP_One"
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "hp2": {
+      "label": "Heart Piece Two",
+      "detect": {
+        "name": "Synth_HP_Two",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "hc1": {
+      "label": "Heart Container One",
+      "detect": {
+        "name": "Synth_Container"
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "gs1": {
+      "label": "Gold Skulltula One",
+      "detect": {
+        "name": "Synth_Token_One"
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "gs2": {
+      "label": "Gold Skulltula Two",
+      "detect": {
+        "name": "Synth_Token_Two",
+        "gte": 1
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    }
+  },
+  "counters": {
+    "poes": {
+      "countOf": [
+        {
+          "b64": "0x00000000000000B1"
+        },
+        {
+          "b64": "0x00000000000000B2"
+        },
+        {
+          "b64": "0x00000000000000B3"
+        }
+      ],
+      "cap": 3,
+      "atLeast": [
+        {
+          "when": {
+            "b64": "0x00000000000000B4"
+          },
+          "value": 2
+        }
+      ],
+      "confidence": "likely",
+      "evidence": "fixture"
+    }
+  },
+  "derived": {
+    "maxHearts": {
+      "name": "Fixture_MaxLife",
+      "scale": 0.25
+    },
+    "heartPiecesHeld": {
+      "name": "Fixture_Pieces"
+    },
+    "goldSkulltulaTokens": {
+      "name": "Fixture_Tokens"
+    },
+    "skulltulaRewards": {
+      "list": [
+        [
+          10,
+          "Adult's Wallet"
+        ],
+        [
+          20,
+          "Echo Gem"
+        ],
+        [
+          30,
+          "Giant's Wallet"
+        ]
+      ]
+    }
+  }
+}

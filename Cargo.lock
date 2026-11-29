@@ -9,6 +9,12 @@ version = "0.0.0"
 [[package]]
 name = "core"
 version = "0.0.0"
+dependencies = [
+ "gamedata",
+ "model",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "gamedata"

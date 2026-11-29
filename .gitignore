@@ -5,6 +5,7 @@ fixtures/*
 !fixtures/gamedata/
 !fixtures/mapping/
 !fixtures/saves/
+!fixtures/tracker/
 *.sav
 *.byml
 *.byml.zs

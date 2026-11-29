@@ -108,7 +108,7 @@ Phase 1, data and logic.
 - [x] T2 `crates/model`: all types, serde round-trip
 - [x] T3 `gamedata`: murmur3, parser, diff
 - [x] T4 `gamedata`: mapping, save discovery, slot listing
-- [ ] T5 `crates/core`: tracker evaluation and percent math
+- [x] T5 `crates/core`: tracker evaluation and percent math
 - [ ] T6 `crates/core`: companion categories, minigames, chests, gossip stones
 - [ ] T7 `crates/core`: descriptions, logic, easter eggs
 - [ ] T8 `sav` binary: dump, diff, info, names
@@ -365,6 +365,34 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   `cargo xtask upstream` prints `ahead 13 behind 0`, `missing 0`, `pending 0`,
   `upstream=level`. `npm run typecheck` exits 0 and `npm run test` reports 33 files, 295
   passed, 11 skipped.
+- T5, 2026-11-29. `crates/core` now turns a parsed save plus a checklist into what the window
+  draws: every row's state, the percent and the four sums, the reward rows that are reachable
+  but unclaimed, the changes since the previous save, and the identifications the tracker asks
+  about. Four modules: `checklist` and `mapping` type the two shipped JSON files, `pools` finds
+  the learned groups and their keys, `tracker` is `Tracker::{new, set_learned, evaluate,
+  identifications, describe_changes}` over the whole of `src/core/tracker.ts` and
+  `src/core/pools.ts`. `MappingFile.counters` is a `HashMap<String, CounterEntry>` of an
+  explicit struct instead of a raw `Value` tree, and `number_of` lives here rather than in
+  `gamedata`, because `detect::js_number` answers `NaN` for a non numeric value and `0` or `1`
+  for a bool, and the percent math needs the difference. `scripts/tracker-fixtures.ts` writes
+  the corpus into `fixtures/tracker/`: five GameData files (the real 295 item checklist with
+  two real saves, plus a 19 item synthetic checklist with one save in three states, empty, one
+  and full), `synth/checklist.json` and `synth/mapping.json` for the shapes the real file never
+  carries, and `cases.json` naming the five replays. `answers.txt` holds all 1,237 golden lines,
+  generated through the TypeScript tracker: the `real` case alone is 22 categories, 323 items,
+  135 change rows and one claim line, and the synthetic cases cover pools, a counter, the reward
+  ladder, learned groups and an identification answered by name. `crates/core/tests/
+  tracker_golden.rs` replays each case and compares line by line, naming the first difference.
+  The golden found two real defects. `rule_text` rendered a leaf's `name` and `key` through the
+  text escaper while the TypeScript dumps them raw, and the generator wrote a `Bool64bitKey`
+  area in arbitrary order, which made a `BTreeSet` disagree with the TypeScript `Set`; real
+  files store that area ascending, so the generator now sorts its keys, which is the fix the
+  shipped data already satisfies. `cargo +stable-x86_64-pc-windows-gnu nextest run -p core`
+  reports 1 test run, 1 passed, on 1,237 identical lines. Full gate on the GNU toolchain:
+  `cargo fmt --all --check` exits 0, `cargo clippy --workspace --all-targets -- -D warnings`
+  exits 0, `cargo nextest run --workspace` reports 16 tests run, 16 passed across 11 binaries,
+  `cargo deny check` prints `advisories ok, bans ok, licenses ok, sources ok`.
+  `npm run typecheck` exits 0 and `npm run test` reports 33 files, 295 passed, 11 skipped.
 
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.
@@ -413,6 +441,13 @@ Filled as each task with a human step is ticked. Nothing here blocks the loop.
   plus a build that picked its own folder through the launcher config. Answer: does any of your
   installs sit somewhere none of the 19 known names, the launcher configs or the drive scan
   reaches, and are there slots it finds that the 2.0.7 app does not?
+
+- T5. The percent math is proven against goldens this loop generated from the TypeScript
+  tracker, not against your save. Once U3 and U4 draw the overview and the checklist, open a
+  save you have played and compare the 2.0.7 app and the Rust window side by side: the percent,
+  the four sums, the row states and the reward claims must agree on the same save. Answer: when
+  the two windows read the same slot at the same moment, does any number or any tick differ? A
+  slot the game is writing while both read it is the interesting case.
 
 ## Spike results
 

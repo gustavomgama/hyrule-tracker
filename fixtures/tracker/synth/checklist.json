@@ -1,0 +1,294 @@
+{
+  "categories": [
+    {
+      "id": "pool_a",
+      "label": "Pool A",
+      "part": "A",
+      "countsToward100": true,
+      "kind": "list",
+      "items": [
+        {
+          "id": "p1",
+          "number": 1,
+          "name": "Pool A One",
+          "chapter": "Fire Temple",
+          "iconId": "fixture"
+        },
+        {
+          "id": "p2",
+          "number": 2,
+          "name": "Pool A Two",
+          "chapter": "Fire Temple",
+          "iconId": "fixture"
+        },
+        {
+          "id": "p3",
+          "number": 3,
+          "name": "Pool A Three",
+          "chapter": "Fire Temple",
+          "iconId": "fixture"
+        },
+        {
+          "id": "p4",
+          "number": 4,
+          "name": "Pool A Four",
+          "chapter": "Water Temple",
+          "iconId": "fixture"
+        },
+        {
+          "id": "p5",
+          "number": 5,
+          "name": "Pool A Five",
+          "chapter": "Dodongo's Cavern",
+          "iconId": "fixture"
+        }
+      ]
+    },
+    {
+      "id": "pool_b",
+      "label": "Pool B",
+      "part": "A",
+      "countsToward100": true,
+      "kind": "list",
+      "items": [
+        {
+          "id": "b1",
+          "number": 1,
+          "name": "Pool B One",
+          "chapter": "Fire Temple",
+          "iconId": "fixture"
+        },
+        {
+          "id": "b2",
+          "number": 2,
+          "name": "Pool B Two",
+          "chapter": "Fire Temple",
+          "iconId": "fixture"
+        },
+        {
+          "id": "b3",
+          "number": 3,
+          "name": "Pool B Three",
+          "chapter": "Dodongo's Cavern",
+          "iconId": "fixture"
+        }
+      ]
+    },
+    {
+      "id": "solo",
+      "label": "Solo",
+      "part": "A",
+      "countsToward100": true,
+      "kind": "list",
+      "items": [
+        {
+          "id": "s-b64",
+          "number": 1,
+          "name": "Solo Flag",
+          "iconId": "fixture"
+        },
+        {
+          "id": "s-gte",
+          "number": 2,
+          "name": "Solo Gte",
+          "iconId": "fixture"
+        },
+        {
+          "id": "s-eq",
+          "number": 3,
+          "name": "Solo Eq",
+          "iconId": "fixture"
+        },
+        {
+          "id": "s-missing",
+          "number": 4,
+          "name": "Solo Missing",
+          "iconId": "fixture"
+        },
+        {
+          "id": "s-null",
+          "number": 5,
+          "name": "Solo Null",
+          "iconId": "fixture"
+        },
+        {
+          "id": "s-always",
+          "number": 6,
+          "name": "Solo Always",
+          "iconId": "fixture"
+        },
+        {
+          "id": "s-index",
+          "number": 7,
+          "name": "Solo Index",
+          "iconId": "fixture"
+        },
+        {
+          "id": "s-index-out",
+          "number": 8,
+          "name": "Solo Index Out",
+          "iconId": "fixture"
+        },
+        {
+          "id": "s-tie",
+          "number": 9,
+          "name": "Solo Tie",
+          "iconId": "fixture"
+        },
+        {
+          "id": "s-sum",
+          "number": 10,
+          "name": "Solo Sum",
+          "iconId": "fixture"
+        },
+        {
+          "id": "s-any",
+          "number": 11,
+          "name": "Solo Any",
+          "iconId": "fixture"
+        },
+        {
+          "id": "s-all",
+          "number": 12,
+          "name": "Solo All",
+          "iconId": "fixture"
+        },
+        {
+          "id": "s-count",
+          "number": 13,
+          "name": "Solo Count",
+          "iconId": "fixture"
+        },
+        {
+          "id": "s-in",
+          "number": 14,
+          "name": "Solo In",
+          "iconId": "fixture"
+        },
+        {
+          "id": "s-lte",
+          "number": 15,
+          "name": "Solo Lte",
+          "iconId": "fixture"
+        },
+        {
+          "id": "s-gone",
+          "number": 16,
+          "name": "Solo Gone",
+          "iconId": "fixture"
+        },
+        {
+          "id": "s-gone-text",
+          "number": 17,
+          "name": "Solo Gone Text",
+          "iconId": "fixture"
+        },
+        {
+          "id": "s-new",
+          "number": 18,
+          "name": "Solo New",
+          "iconId": "fixture"
+        },
+        {
+          "id": "s-key",
+          "number": 19,
+          "name": "Solo Key",
+          "iconId": "fixture"
+        }
+      ]
+    },
+    {
+      "id": "skulltula_rewards",
+      "label": "Skulltula Rewards",
+      "part": "B",
+      "countsToward100": false,
+      "kind": "list",
+      "items": [
+        {
+          "id": "r1",
+          "number": 1,
+          "name": "Adult's Wallet",
+          "iconId": "fixture"
+        },
+        {
+          "id": "r2",
+          "number": 2,
+          "name": "Echo Gem",
+          "iconId": "fixture"
+        },
+        {
+          "id": "r3",
+          "number": 3,
+          "name": "Giant's Wallet",
+          "iconId": "fixture"
+        }
+      ]
+    },
+    {
+      "id": "heart_pieces",
+      "label": "Heart Pieces",
+      "part": "A",
+      "countsToward100": true,
+      "kind": "list",
+      "items": [
+        {
+          "id": "hp1",
+          "number": 1,
+          "name": "Heart Piece One",
+          "iconId": "fixture"
+        },
+        {
+          "id": "hp2",
+          "number": 2,
+          "name": "Heart Piece Two",
+          "iconId": "fixture"
+        }
+      ]
+    },
+    {
+      "id": "heart_containers",
+      "label": "Heart Containers",
+      "part": "A",
+      "countsToward100": true,
+      "kind": "list",
+      "items": [
+        {
+          "id": "hc1",
+          "number": 1,
+          "name": "Heart Container One",
+          "iconId": "fixture"
+        }
+      ]
+    },
+    {
+      "id": "gold_skulltulas",
+      "label": "Gold Skulltulas",
+      "part": "A",
+      "countsToward100": true,
+      "kind": "list",
+      "items": [
+        {
+          "id": "gs1",
+          "number": 1,
+          "name": "Gold Skulltula One",
+          "iconId": "fixture"
+        },
+        {
+          "id": "gs2",
+          "number": 2,
+          "name": "Gold Skulltula Two",
+          "iconId": "fixture"
+        }
+      ]
+    },
+    {
+      "id": "poes",
+      "label": "Big Poes",
+      "part": "B",
+      "countsToward100": true,
+      "kind": "counter",
+      "max": 3,
+      "items": []
+    }
+  ]
+}

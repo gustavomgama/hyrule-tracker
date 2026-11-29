@@ -391,9 +391,24 @@ because it is deferred by instruction rather than scoped.
    source string, and a repeated hash keeps the first position. Mitigation: T9's corpus is read
    by both trees and T19 runs the parity pass over every fixture, so a divergence surfaces as a
    failing compare instead of a wrong number on screen.
+9. **Rust ordering and rounding where TypeScript is forgiving.** Three edges surfaced in T5 and
+   none of them is reachable from the shipped data, so none is worth code. A key touched by two
+   counters would order its changes by `HashMap` iteration, where TypeScript follows the file's
+   key order; `data/save-mapping.json` carries exactly one counter. A negative value rendered
+   through `toFixed(3)` can round the other way, because `Math.round` rounds ties up and
+   `f64::round` rounds ties away from zero; no display value is negative. A JSON `countOf` of
+   `null` collapses to "absent" in the counter struct, where TypeScript keeps the key present.
+   Mitigation: the T5 corpus is generated from the TypeScript tracker and replayed line by line,
+   so an edge that ever becomes reachable fails the golden instead of drifting quietly.
 
 ## Change log
 
+- 2026-11-29: `crates/core` takes `gamedata` and `model` as path dependencies plus `serde` with
+  `derive`, and `serde_json` as a dev-dependency for its golden test. The two path dependencies
+  carry `version = "0.0.0"` because `deny.toml` denies wildcards, the same tax T4 paid.
+- 2026-11-29: `.gitignore` gains `!fixtures/tracker/`. The T5 corpus is synthetic saves plus two
+  synthetic checklists and the TypeScript answers file, all committed like the four exemptions
+  above.
 - 2026-11-29: `crates/gamedata` takes its first dependencies for T4: `serde` with `derive`,
   `serde_json` as a normal dependency because `saves.rs` reads launcher config files, and
   `model` as a path dependency. The path dependency also carries `version = "0.0.0"`, because
