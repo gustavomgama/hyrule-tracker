@@ -359,7 +359,7 @@ question that a later planning round has to answer, so nothing is silently lost.
 | macOS | legacy Electron build, untouched | Port `procmem-mac.ts` to mach bindings and sign it, or keep Electron there? |
 | Linux | legacy Electron AppImage, untouched | Same choice, plus `x11.ts`, Wayland, the font list in decision 9, and live memory, which was task T14 and is deferred with the rest of this channel |
 | Phone and tablet over LAN | page served by the Rust `--serve` binary | Keep the browser page as the phone UI, or write a native one? |
-| Decky | panel served by the Rust `--serve` binary | Decky requires an HTML page, so is porting the backend enough? |
+| Decky | panel served by the Rust `--serve` binary | Decky requires an HTML page, so is porting the backend enough? Packaging is the other half: the zip still ships `bin/node`, and swapping it for a Linux `bin/htbridge` needs a Linux build plus the frozen `scripts/dist-decky.mjs` rewritten |
 | Screen readers | skipped | Out of scope until it is asked for |
 
 Estimates for one developer working full time: Phase 1 three weeks, Phase 2 four weeks,
@@ -408,6 +408,13 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-11-29: T21a moves from Phase 2 to Phase 6 rather than being done with the binary absent. The
+  zip needs a Linux x86_64 build of `htbridge`, and this loop has neither a Linux target installed
+  nor a running docker daemon, so it could produce the file but never run it. The packager also
+  accepts only `decky/` and the root data files, because `scripts/dist-decky.mjs` is frozen with the
+  legacy tree; writing its replacement is part of the Phase 6 packaging question. `decky/main.py`
+  already prefers `bin/htbridge` over `bin/node`, so staging is the whole change once that phase
+  builds the binary.
 - 2026-11-29: T21 adds `getrandom` 0.4 to `crates/app` for the Decky token. Node builds the base
   path from `randomBytes(24)` and the panel is useless without an unguessable one, so the crate that
   already sits in `Cargo.lock` as a build dependency of `cc` is cheaper than a hand-rolled entropy
