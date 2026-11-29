@@ -280,7 +280,11 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   exits 0, `cargo nextest run --workspace` reports 8 tests run, 8 passed across 7 binaries,
   `cargo deny check` prints `advisories ok, bans ok, licenses ok, sources ok`,
   `cargo xtask upstream --no-fetch` prints `pending 0`, `missing 0`, `upstream=level`.
-  `npm run typecheck` exits 0 and `npm run test` reports 33 files, 295 passed, 11 skipped.
+  `npm run typecheck` exits 0 and `npm run test` reports 33 files, 295 passed, 11 skipped. Run
+  46238457132 failed the two comparison tests on the Windows job alone, because that runner
+  carries `core.autocrlf=true` and turned the LF goldens into CRLF on checkout; `.gitattributes`
+  now marks `fixtures/**` as `-text` and run 46238600782 reports `windows success`, `linux
+  success`, `legacy success` on the same tree.
 - T3, 2026-11-29. `crates/gamedata` ports `src/gamedata/murmur3.ts`, `parser.ts` and
   `diff.ts` with no new dependencies, so every later task reads a GameData file and compares
   two of them through one Rust implementation. `murmur3` keeps the seed argument, the three
