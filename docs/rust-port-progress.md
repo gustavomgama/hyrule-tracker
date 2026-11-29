@@ -737,7 +737,8 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   `nextest run --workspace` 120 passed, `advisories ok, bans ok, licenses ok, sources ok`,
   `npm run typecheck` 0, `npm run test` 33 files 295 passed 11 skipped, `node scripts/serve-parity.mjs`
   `every row matches`, and `cargo xtask upstream` prints `ahead 48 behind 0`, `missing 0`,
-  `pending 0`, `upstream=level`. Playtest row 71 is live.
+  `pending 0`, `upstream=level`. Playtest row 71 is live. Run 46278588534 on
+  `gustavomgama/hyrule-tracker` reports `windows success`, `linux success`, `legacy success`.
 
 
 ## Owner verification
