@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use serde::{Deserialize, Serialize};
 
@@ -52,7 +52,7 @@ pub struct WorldProgress {
 #[serde(rename_all = "camelCase")]
 pub struct TotkHistoryEntry {
     pub at: f64,
-    pub counts: HashMap<WorldCategory, f64>,
+    pub counts: BTreeMap<WorldCategory, f64>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -132,6 +132,8 @@ pub struct IslandData {
 pub struct WorldItem {
     pub id: String,
     pub category: String,
+    #[serde(default)]
+    pub tracking: Option<String>,
     #[serde(default)]
     pub key: Option<HashKey>,
     #[serde(default)]

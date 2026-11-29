@@ -24,5 +24,8 @@ pub use mapping::{CounterEntry, Derived, MapEntry, MappingFile};
 pub use pools::{
     apply_learned, find_identifications, find_pools, Desc, Identifications, LearnedGroup, Pool,
 };
-pub use totk::{layer_from_height, read_botw_progress, read_totk_island, read_totk_world};
+pub use totk::{
+    is_world_location, is_world_manual, layer_from_height, read_botw_progress, read_totk_island,
+    read_totk_world, world_totals,
+};
 pub use tracker::{number_of, Evaluation, Tracker};

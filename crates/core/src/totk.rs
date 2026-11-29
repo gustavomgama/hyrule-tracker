@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use gamedata::crc32::crc32_str;
 use gamedata::murmur3::murmur3_str;
@@ -244,7 +244,11 @@ pub fn read_totk_island(data: &GameDataFile, island: &IslandData) -> Result<Totk
     if let Some(entry) = data.entry(murmur3_str("PlayerStatus.SavePos")) {
         if let Value::Vector3([x, y, z]) = entry.value {
             let [map_x, map_y] = island_map_point([f64::from(x), f64::from(z)], &island.bounds);
-            if (1300.0..2600.0).contains(&y) && map_x > 0.0 && map_x < 100.0 && map_y > 0.0 && map_y < 100.0
+            if (1300.0..2600.0).contains(&y)
+                && map_x > 0.0
+                && map_x < 100.0
+                && map_y > 0.0
+                && map_y < 100.0
             {
                 position = Some([f64::from(x), f64::from(z)]);
             }
@@ -281,6 +285,27 @@ fn world_map_point(point: [f64; 2]) -> [f64; 2] {
         (point[0] - WORLD_BOUNDS[0]) / (WORLD_BOUNDS[1] - WORLD_BOUNDS[0]) * 100.0,
         (point[1] - WORLD_BOUNDS[2]) / (WORLD_BOUNDS[3] - WORLD_BOUNDS[2]) * 100.0,
     ]
+}
+
+pub fn is_world_location(item: &WorldItem) -> bool {
+    item.tracking.as_deref() == Some("location") || item.category == "lynel"
+}
+
+pub fn is_world_manual(item: &WorldItem) -> bool {
+    item.key.is_none() && !is_world_location(item)
+}
+
+pub fn world_totals(
+    marks: &HashMap<String, IslandMark>,
+    items: &[WorldItem],
+) -> BTreeMap<String, f64> {
+    let mut totals: BTreeMap<String, f64> = BTreeMap::new();
+    for item in items {
+        if item.key.is_some() && marks.get(&item.id) == Some(&IslandMark::Done) {
+            *totals.entry(item.category.clone()).or_insert(0.0) += 1.0;
+        }
+    }
+    totals
 }
 
 pub fn layer_from_height(height: f64) -> WorldLayer {

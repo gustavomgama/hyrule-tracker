@@ -13,6 +13,9 @@ pub trait GameProcess: Mem + Send {
     fn pid(&self) -> u32;
     fn regions(&self) -> Vec<Region>;
     fn alive(&self) -> bool;
+    fn image_path(&self) -> Option<String> {
+        None
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -29,7 +32,8 @@ mod platform {
     use windows_sys::Win32::System::Diagnostics::Debug::ReadProcessMemory;
     use windows_sys::Win32::System::Memory::{VirtualQueryEx, MEMORY_BASIC_INFORMATION};
     use windows_sys::Win32::System::Threading::{
-        GetExitCodeProcess, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_VM_READ,
+        GetExitCodeProcess, OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32,
+        PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_VM_READ,
     };
 
     use super::{GameProcess, Mem, OpenError, Region};
@@ -134,6 +138,23 @@ mod platform {
         fn alive(&self) -> bool {
             let mut code = 0u32;
             (unsafe { GetExitCodeProcess(self.handle, &mut code) }) != 0 && code == STILL_ACTIVE
+        }
+
+        fn image_path(&self) -> Option<String> {
+            let mut buf = vec![0u16; 32768];
+            let mut size = buf.len() as u32;
+            let ok = unsafe {
+                QueryFullProcessImageNameW(
+                    self.handle,
+                    PROCESS_NAME_WIN32,
+                    buf.as_mut_ptr(),
+                    &mut size,
+                )
+            };
+            if ok == 0 {
+                return None;
+            }
+            String::from_utf16(buf.get(..size as usize)?).ok()
         }
     }
 
