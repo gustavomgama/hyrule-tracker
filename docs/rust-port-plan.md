@@ -1,0 +1,408 @@
+# Rust port plan
+
+Written November 2026 against 2.0.7, commit `9643ecf`. Every line count below was
+measured from this tree. Anything labelled estimate is a judgement call.
+
+Status: executable. No open questions inside the ported scope. Four channels are deferred
+by instruction to Phase 6 and are neither deleted nor decided there. This file is the
+source of truth for the port and the task list at the end is the work queue. Change a
+decision only by adding an entry to the Change log at the bottom, never by editing a
+decision in place.
+
+## Decisions
+
+1. **Target: iced 0.14**, MIT, retained widget tree. Chosen over Slint (licence plus a
+   second language), egui (immediate mode caps the visual ceiling) and gpui (unstable
+   API). Revisit only if S1 fails the visual comparison.
+2. **The four other channels stay.** Phone and tablet over LAN, the Decky plugin, macOS
+   and Linux are not dropped. They keep shipping from the current Electron tree, unchanged,
+   until a dedicated phase ports them. That phase is Phase 6 and is deferred by
+   instruction, so this file does not decide its outcome. Consequence: `src/renderer`,
+   `src/main/lan.ts`, `src/main/decky-server.ts`, the vite config and the packaging scripts
+   remain in the tree. The endpoint is not "no web tech anywhere", it is "no web tech in the
+   Windows desktop app".
+3. **Platforms.** Windows x64 is the only target of this port. macOS keeps
+   `dist:mac` and `scripts/build-mac.sh`, Linux keeps `dist:linux`, Decky keeps
+   `dist:decky`, and none of them may break at any phase. Breaking one is a failed task,
+   not a deferral.
+4. **Feature freeze on the fork only.** From the start of Phase 1 until Phase 5, the fork
+   adds no features of its own; the port is the whole queue. Upstream features are still
+   merged as they arrive and then ported, per decision 15.
+5. **No Node in the Windows runtime.** The Rust Windows build reads no Node, no npm, no
+   `package.json`. Node stays as the build tool for the web bundle the LAN and Decky
+   channels serve, and for the legacy desktop builds on macOS and Linux. Scripts that only
+   serve the port become `cargo xtask` subcommands as they are replaced; nothing is deleted
+   before its replacement exists.
+6. **Data and locales are embedded.** `data/*.json` and the 9 locale files go in with
+   `include_str!`. Images go in with `include_bytes!` through a generated manifest. If the
+   embedded total passes 20 MB, switch images to an asset directory beside the binary and
+   keep the same manifest API. Threshold decided now so the loop does not have to ask.
+7. **Workspace layout.** Five crates plus `xtask`: `model`, `gamedata`, `core`, `ui`,
+   `app`. Dependency direction is one way, `model` at the bottom, `app` at the top.
+   `ui` depends on `model` only, so a widget can never reach into I/O.
+8. **Language.** Identifiers, log lines, error strings and commits in English. All
+   player-facing text comes from the locale JSON. No string literals in widgets.
+9. **Fonts.** Windows keeps the current stack, Bahnschrift then Segoe UI. Linux uses the
+   distro's fonts with an explicit candidate list. No bundled fonts in v1, which means
+   ja-JP, ko-KR, zh-CN and zh-TW render tofu on a Linux box without Noto installed. That
+   is accepted and documented in the README.
+10. **Accessibility.** Full keyboard operation, focus order and focus restoration are
+    required, because the current app has them. Screen readers are skipped: no work, no
+    tests, no release-note commitment, one README line saying so.
+11. **Updater.** `self_replace` plus a `latest.json` manifest published to GitHub
+    Releases, containing version, url and sha256. Unsigned, same trust model as today.
+    No `electron-updater` compatibility layer.
+12. **Overlay.** Transparent, always on top, click-through, lock and unlock by hotkey.
+    Click-through is applied with `SetWindowLongPtrW` and `WS_EX_LAYERED |
+    WS_EX_TRANSPARENT` on the window handle found by title. If S2 shows that this does
+    not hold under the target Windows versions, the fallback is a locked overlay that
+    swallows clicks and the player unlocks it to interact. The overlay stays in scope
+    either way.
+13. **Parity is the correctness bar.** `crates/core` must emit byte-identical `AppState`
+    JSON for every fixture the TypeScript implementation can read. No rounding
+    tolerances, no "close enough".
+14. **Progress is a living document in the repo.** `docs/rust-port-progress.md` holds the
+    goal, the queue as one `- [ ]` line per task ID from the table below in queue order, a
+    Done log with one evidence line per ticked box, a Playtest section naming what the owner
+    can launch right now and how, and the human steps still owed. A task is ticked `- [x]`
+    in the same commit as its work, with its Done log line, its Playtest row if something
+    became runnable, and its Owner verification bullet if a human step is owed. The queue is
+    open-ended: a gap the goal needs that no box covers becomes a new `- [ ]` line in the
+    commit that finds it, so the list is complete only when a sweep of the goal finds
+    nothing. That, plus a green `npm run test`, is the loop's stop condition. Every commit
+    is pushed to `origin/rust-port` in the same turn, so the owner can fetch and playtest
+    while the loop runs. The loop never claims a human step happened.
+15. **Upstream sync is a gate, not a habit.** The fork tracks `jv-prado/hyrule-tracker`
+    through an `upstream` remote and stays one-to-one with it. `docs/upstream-sync.md`
+    records one row per upstream commit with its disposition. `cargo xtask upstream`
+    fetches, compares and exits non-zero while any upstream commit lacks a row.
+    `.github/workflows/upstream.yml` runs that command daily and on every pull request.
+    Every loop iteration starts with `cargo xtask upstream`.
+16. **Sync is semantic, not textual.** Once the desktop app is Rust, a file-for-file match
+    with upstream is impossible. The guarantee is narrower and checkable: no upstream
+    change is silently lost. Each upstream commit gets exactly one disposition:
+    `ported` with the Rust commit that carries it, `shared` for a file both channels use
+    (merged as-is: `src/renderer`, `data/`, locales, images), `legacy-only` for a channel
+    still on the Electron tree, or `pending`. No port task starts while a commit is
+    `pending`. The TypeScript tree merges cleanly because the fork stops editing it.
+17. **The Rust binary serves the web bundle; Node does not.** `crates/app --serve` listens
+    on a port, serves the prebuilt `dist/` bundle and answers the JSON and SSE API that
+    `src/renderer/webApi.ts` already speaks. Decky's Python starts that binary instead of
+    `node decky-server.js`. The bundle itself is built by `cargo xtask web`, which shells
+    out to vite. That keeps one backend for all channels and satisfies decision 2.
+
+## Goal
+
+Replace Electron, TypeScript and the browser renderer with a Rust desktop application on
+Windows. Behaviour, data and visual language stay. The implementation does not. The other
+four release channels keep running on the current stack until Phase 6.
+
+## Non-goals
+
+- Redesigning the interface. Palette, type scale, spacing, layout structure and motion
+  carry over as tokens. Pixel parity is not attempted.
+- Changing what the app tracks. `data/*.json`, the save formats and the memory offsets
+  stay.
+- Any web build of the desktop UI.
+- Deleting the legacy tree. It stays until every channel is either ported or retired, and
+  that decision is Phase 6, not this plan.
+- Deciding the fate of macOS, Linux, phone LAN or Decky. They keep working as they are.
+
+## What the code actually is
+
+| Area | Files | Lines | Notes |
+| --- | --- | --- | --- |
+| `src/core` | 18 | 2,815 | Pure logic, no I/O. |
+| `src/gamedata` | 21 | 2,682 | Save parsing, mapping, murmur3, name tables. |
+| `src/main` | 20 | 3,279 | Controller, live memory, LAN, updater, settings. |
+| `src/shared` | 1 | 279 | The `AppState` contract. |
+| `src/cli` | 1 | 180 | `sav` research tool. |
+| `src/preload` | 1 | 71 | 46 IPC channels, all deleted. |
+| `src/renderer` TS/TSX | 42 | 6,571 | 31 components, 11 modules. |
+| `src/renderer` CSS | 9 | 2,008 | 81 grid and flex rules, 37 media queries. |
+| `src/renderer` JSON | 33 | 97,895 | Locale data, carried over. |
+| `test` | 33 | 3,434 | 295 passing, 11 skipped without fixtures. |
+| `scripts` | 24 | 1,829 | Build and fetch tooling, becomes `xtask`. |
+
+Backend 9,306 lines, interface 8,579 lines plus locale data. Roughly half mechanical
+port, half new interface implementation.
+
+## What changes per channel
+
+| Channel | After the port | Phase |
+| --- | --- | --- |
+| Windows desktop | Rust and iced, no Node at runtime | 1 to 5 |
+| Phone and tablet over LAN | unchanged page, served by `crates/app --serve` | 6 verifies on Rust |
+| Decky plugin | unchanged panel, launcher spawns the Rust binary | 6 verifies on Rust |
+| macOS | unchanged, legacy Electron build keeps shipping | 6, undecided |
+| Linux AppImage | unchanged, legacy Electron build keeps shipping | 6, undecided |
+| Screen readers | skipped by instruction | none |
+| CSS and browser text layout | rebuilt as Rust tokens and layout, for the desktop only | 3 |
+
+## Resulting tree
+
+```
+Cargo.toml                 workspace
+Cargo.lock
+crates/model               serde types shared by everything
+crates/gamedata            save parsing, mapping, murmur3, names
+crates/core                tracker, companion, logic, percent math
+crates/ui                  iced widgets, theme, tokens, pages
+crates/app                 library plus binary: state, live, watcher, overlay
+xtask                      asset fetch, data builds, packaging, release
+data/                      catalogues, unchanged, embedded
+assets/                    fetched images, gitignored, embedded
+fixtures/golden/           parity corpus, committed
+docs/                      this plan, formats, progress checklist, upstream ledger
+dist/                      prebuilt web bundle for LAN and Decky, gitignored
+```
+
+Kept, not deleted, for the channels in Phase 6: `src/`, `test/`, `scripts/`,
+`package.json`, `package-lock.json`, `vite.config.ts`, `tsconfig.json` and the npm steps in
+CI. Nothing in that list disappears while `dist:mac`, `dist:linux`, `dist:decky` or the
+LAN server still reference it.
+
+## Port map
+
+| Today | Rust | Crates | Difficulty |
+| --- | --- | --- | --- |
+| `src/shared/types.ts` | `crates/model` | serde, serde_json | Low, mechanical. |
+| `src/gamedata` | `crates/gamedata` | serde_json | Low, bytes and structs. |
+| `src/core` | `crates/core` | serde_json | Low, pure and parity-tested. |
+| `src/cli/sav.ts` | `crates/gamedata/src/bin/sav.rs` | clap | Low. |
+| `procmem-win/linux/mac.ts` | `crates/app/src/live/` | `windows`, `libc` | Medium. `koffi` becomes real bindings. |
+| `live.ts` | `crates/app/src/live/` | `windows` | Medium, offsets unchanged. |
+| `controller.ts` | `crates/app/src/controller.rs` | tokio, notify | Medium, 46 channels become one state machine. |
+| `settings.ts`, `validate.ts`, `errorlog.ts`, `changelog.ts` | `crates/app` | serde | Low. |
+| `updater.ts` | `crates/app/src/update.rs` | `self_replace`, reqwest | Medium. |
+| `main.ts` shell | `crates/app/src/main.rs` | iced, `global-hotkey`, `tray-icon`, `rfd`, `open` | Medium. |
+| Overlay | `crates/app/src/overlay.rs` | iced, `windows` | High. |
+| `src/renderer` | `crates/ui` | iced, image, svg | High, the bulk of the work. The TSX stays as the web bundle for Phase 6. |
+| `src/main/lan.ts`, `decky-server.ts` | `crates/app/src/serve.rs` | axum, tower-http | Medium. Same bundle, same JSON and SSE API. |
+| `src/renderer/webApi.ts` | unchanged, it is the `--serve` contract | none | Low. |
+| `src/preload` | gone from the Windows path, kept for the legacy tree | none | None. |
+| `scripts/*.mjs` | `xtask` | reqwest, image | Low. |
+| `test/` | crate tests plus goldens | nextest, insta | Low, and it is the safety net. |
+
+Estimates after the port: backend 7,000 to 9,000 Rust lines, interface 12,000 to 15,000.
+The legacy tree stays at its present 19,000 lines until Phase 6 retires each channel.
+
+## Parity harness
+
+The TypeScript implementation is a working oracle. Keep it alive until the Rust one
+agrees with it.
+
+1. `xtask golden` runs the frozen TypeScript tracker over every fixture and writes
+   `fixtures/golden/<case>.json`.
+2. `crates/core` has a test per golden that compares byte for byte and prints the first
+   mismatching JSON path.
+3. The same for slot listing, save discovery and identification answers.
+4. Golden files are committed. The corpus grows only when a bug is found, and the golden
+   for that bug is added before the fix.
+
+Fixtures are gitignored and none were present when this plan was written, so the corpus
+cannot be harvested from the owner's saves in an unattended run. Policy instead: the corpus
+is generated. `xtask golden` builds save files with the TypeScript writer and the helpers
+the existing tests already use (`test/controller-slots.test.ts` writes `progress.sav` on
+demand), then runs the frozen TS reader over them. That gives real byte-for-byte parity on
+a reproducible corpus, committed with the goldens. Real saves are an addition the owner can
+drop into `fixtures/` later; they extend the corpus and never replace the generated one.
+
+## Execution model
+
+The port runs as a loop of small, independently verifiable tasks.
+
+- One task ID, one commit on the `rust-port` branch, pushed every turn, one green gate. One
+  pull request for the whole port, opened by the turn that ticks the last box.
+- A task starts with `cargo xtask upstream`. Any upstream commit not yet in the ledger is
+  triaged and recorded before port work begins, so drift never accumulates.
+- A task never changes a public type in `model` without a separate task for that change.
+- A task ends by ticking its box in `docs/rust-port-progress.md`, appending its Done log
+  line, updating Playtest now where the owner gained something to run, and pushing, all in
+  the same commit.
+- If the gate cannot be made green in three attempts, stop, write the obstacle into the
+  progress file under "blocked", and move to the next independent task.
+- A decision in this file outranks anything the loop infers from the code.
+- The TypeScript tree is off-limits for the loop's own edits. Upstream merges into it are
+  expected and are the one exception; they are recorded in the ledger like anything else.
+- Nothing in the legacy tree is deleted before Phase 6 decides that channel.
+
+Gate, run in full before every commit:
+
+```
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo nextest run --workspace
+cargo deny check
+```
+
+`cargo deny check` covers licence compatibility and bans duplicate crates. `cargo audit`
+runs weekly in CI, not per commit.
+
+CI matrix: `windows-latest` runs the full gate, `ubuntu-latest` runs `cargo check` and
+the test suite, and a third job runs `npm test` and `npm run typecheck` so the legacy
+channels cannot rot. All three are required.
+
+## Upstream sync
+
+The fork is currently level with `jv-prado/hyrule-tracker` at `9643ecf Release 2.0.7`
+(0 ahead, 0 behind). Keeping it that way is a per-commit obligation, not a periodic
+chore.
+
+1. `git remote add upstream https://github.com/jv-prado/hyrule-tracker.git` once. It
+   exists in this clone already.
+2. `cargo xtask upstream` fetches `upstream/master`, reads `docs/upstream-sync.md`, and
+   lists every upstream commit that has no row. Exit code 1 while that list is non-empty.
+3. `docs/upstream-sync.md` is append-only, one row per commit: sha, date, subject, area,
+   disposition (`ported`, `shared`, `legacy-only`, `pending`), and the Rust commit or
+   reason.
+4. `.github/workflows/upstream.yml` runs the command daily at 06:00 UTC and on every pull
+   request. Issues are disabled on this fork, so drift is reported by the failing job and
+   its step summary, which emails the owner. That is the alarm.
+5. Triage rules: a renderer, locale, `data/` or image commit is `shared` and needs no
+   port. A commit touching only `scripts/`, packaging or CI is `legacy-only` until Phase 6.
+   Anything under `src/core`, `src/gamedata`, `src/main` or `src/shared` is `ported`:
+   the Rust side gets the change and a golden if behaviour moved. If it cannot be ported
+   in the same cycle it is `pending`, and `pending` blocks new port tasks.
+
+## Tasks
+
+Phase 0 exists to remove the unknowns that would sink the port. Each spike ends with one
+paragraph appended to `docs/rust-port-progress.md` under Spike results.
+
+| ID | Task | Exit check |
+| --- | --- | --- |
+| S1 | iced shell: sidebar, checklist page, tokens, Bahnschrift and Segoe UI | Screenshot beside the current app, passed by the owner |
+| S2 | Overlay window: transparent, on top, click-through, lock hotkey | Manual pass on Windows 11 and 10 |
+| S3 | `gamedata` save read for one OoT slot | Same bytes as the TS parser on the same file |
+| S4 | Live memory for one emulator | Same player position as the TS reader |
+| S5 | `self_replace` against a scratch GitHub release | Update applies and the app relaunches |
+
+Phase 1, data and logic. No UI.
+
+| ID | Task | Exit check |
+| --- | --- | --- |
+| T0 | `upstream` remote, `docs/upstream-sync.md` ledger, `cargo xtask upstream`, daily workflow | Fork level with upstream at `9643ecf`, ledger row for every upstream commit, gate fails on a planted drift |
+| T1 | Workspace, five crates, `xtask`, gate, CI | Gate green on both runners |
+| T2 | `crates/model`: all types, serde round-trip | Round-trip of every golden |
+| T3 | `gamedata`: murmur3, parser, diff | Golden parity |
+| T4 | `gamedata`: mapping, save discovery, slot listing | Golden parity |
+| T5 | `crates/core`: tracker evaluation and percent math | All 295 cases golden-equal |
+| T6 | `crates/core`: companion categories, minigames, chests, gossip stones | Golden parity |
+| T7 | `crates/core`: descriptions, logic, easter eggs | Golden parity |
+| T8 | `sav` binary: dump, diff, info, names | Output matches for the same inputs |
+| T9 | `xtask golden`: dump corpus from the TS tree | Files committed, reproducible |
+| T10 | `xtask assets`: port the three fetch scripts | `assets/` populated from a clean clone |
+
+Phase 2, runtime. The Electron UI keeps shipping through a temporary stdio bridge, and the
+web bundle's server moves from Node to Rust.
+
+| ID | Task | Exit check |
+| --- | --- | --- |
+| T11 | Settings, validation, error log, changelog | Unit tests |
+| T12 | Save watcher and refresh loop | State updates on file change |
+| T13 | Live memory on Windows | S4 parity holds in the app |
+| T15 | Controller state machine: folders, slots, pins, manual ticks | Parity against the bridge |
+| T16 | Identifications: ask, answer, skip, forget, export | Parity |
+| T17 | ToTK and BotW trackers | Parity |
+| T18 | stdio bridge so the frozen Electron UI runs against the Rust controller | The 2.0.7 UI works end to end |
+| T19 | End-to-end parity run over every fixture | Empty diff |
+| T20 | `--serve`: axum, static `dist/` bundle, JSON and SSE parity with `lan.ts` | A phone loads the tracker from the Rust binary, responses equal to the Node server |
+| T21 | Decky launcher spawns the Rust binary instead of `decky-server.js` | Plugin panel loads on a Decky dev setup |
+| T22 | `xtask web`: build the bundle with vite through Node | `dist/` reproduced from a clean clone |
+
+Phase 3, interface. One page per task, tokens first.
+
+| ID | Task | Exit check |
+| --- | --- | --- |
+| U1 | Tokens, theme, type scale, spacing, colours, motion constants | Rendered swatch page |
+| U2 | Shell: sidebar, rail, bottom nav, routing, focus order | Screenshot plus keyboard walkthrough |
+| U3 | Overview page | Screenshot snapshot |
+| U4 | Checklist page: rows, filters, masonry, group icons | Snapshot plus scroll performance note |
+| U5 | Companion pages | Snapshot |
+| U6 | Journal and overview pages | Snapshot |
+| U7 | Map: zoom, pan, markers, island chart | Snapshot plus interaction note |
+| U8 | Walkthrough | Snapshot |
+| U9 | Settings and update dialog | Snapshot |
+| U10 | Skeletons, page fade with 8 px rise, reduced motion | Snapshot pair with and without motion |
+| U11 | Locale switching and per-locale screenshot test | 9 locales render, tofu list documented |
+| U12 | Overlay surface reusing U1 to U4 widgets | Snapshot |
+
+Phase 4, desktop integration.
+
+| ID | Task | Exit check |
+| --- | --- | --- |
+| P1 | Tray, hotkeys, folder dialogs, open log and snapshot folders | Manual pass |
+| P2 | Updater: manifest, download, verify, replace, relaunch | S5 flow against a real release |
+| P3 | Packaging: Windows portable plus installer, Linux AppImage | Installs and runs from a clean user profile |
+| P4 | Overlay styles, lock and unlock, opacity and mode | Manual pass |
+| P5 | Release workflow publishing `latest.json` and checksums | Dry run on a pre-release tag |
+
+Phase 5, Windows retirement. The legacy tree stays; only the Windows desktop path retires.
+
+| ID | Task | Exit check |
+| --- | --- | --- |
+| C1 | Remove the Windows Electron entry points the Rust app replaced, and nothing else | `dist:mac`, `dist:linux` and `dist:decky` still resolve every file they reference |
+| C2 | Rewrite README and DESIGN.md for two channels, one per platform family | Docs match shipped behaviour, README carries the one-line screen reader note |
+| C3 | Full gate, manual pass on Windows, tag 3.0.0 | Windows release published, legacy 2.x still buildable |
+
+Phase 6, deferred. Not executed here, not deleted, not decided. Each channel names the
+question that a later planning round has to answer, so nothing is silently lost.
+
+| Channel | State it is left in | Question for that later round |
+| --- | --- | --- |
+| macOS | legacy Electron build, untouched | Port `procmem-mac.ts` to mach bindings and sign it, or keep Electron there? |
+| Linux | legacy Electron AppImage, untouched | Same choice, plus `x11.ts`, Wayland, the font list in decision 9, and live memory, which was task T14 and is deferred with the rest of this channel |
+| Phone and tablet over LAN | page served by the Rust `--serve` binary | Keep the browser page as the phone UI, or write a native one? |
+| Decky | panel served by the Rust `--serve` binary | Decky requires an HTML page, so is porting the backend enough? |
+| Screen readers | skipped | Out of scope until it is asked for |
+
+Estimates for one developer working full time: Phase 1 three weeks, Phase 2 four weeks,
+Phase 3 six to ten weeks, Phase 4 two weeks, Phase 5 one week. Phase 6 is not estimated,
+because it is deferred by instruction rather than scoped.
+
+## Risks that remain
+
+1. **Interface feel.** The likely failure is screens that are structurally right and
+   wrong in feel. Mitigation: S1 before Phase 1, then one page per pull request with a
+   snapshot in the description.
+2. **Overlay styles.** Click-through depends on undocumented window handling. Mitigation:
+   S2 early, fallback already decided in decision 12.
+3. **Text shaping across 9 locales.** Missing glyphs appear only on language switch.
+   Mitigation: U11 renders every locale and writes the tofu list into the README.
+4. **Two implementations.** The bridge in T18 keeps the old UI usable, but every bug
+   fixed in one tree must be checked against the other. Mitigation: the freeze in
+   decision 4, and the ledger in decision 16.
+5. **Loop drift.** An unattended loop will invent scope. Mitigation: the task table is
+   the queue, the gate is the arbiter, and the progress file is the record.
+6. **Upstream drift.** Upstream ships TypeScript features that then have to be ported by
+   hand, so the same work is done twice. A rewrite cannot be one-to-one at file level.
+   Mitigation: T0 before any port work, the daily workflow as the alarm, `pending` blocking
+   new port tasks, and the triage rules in the Upstream sync section.
+7. **Legacy rot.** Keeping four channels on an unchanged Electron tree while the Windows
+   path moves on means the old tree can break unnoticed. Mitigation: the third CI job runs
+   `npm test` and `npm run typecheck` from day one.
+
+## Change log
+
+- 2026-11-29: progress file widened after owner review. It now carries the goal, a Done log
+  with one evidence line per ticked box, a Playtest section that says what the owner can run
+  while the loop works, and an open queue that grows a box for every gap the goal needs.
+  Commits are pushed to `origin/rust-port` every turn instead of once at the end, so the
+  owner can pull and playtest mid-port. Decision 14 and the execution model follow.
+- 2026-11-29: T14 removed from Phase 2 and folded into the Phase 6 Linux question. It
+  contradicted decision 1 (Windows x64 only) and could never close on this machine, which
+  would have left the checklist permanently short of complete.
+- 2026-11-29: the unattended loop is `/loop`, not goal mode. Progress became a GFM checkbox
+  list because the loop stops when the checklist is complete and the verify command passes;
+  decision 14, the execution model and the tree line follow that format. Human-only exit
+  checks no longer block a task; they move to the progress file's Owner verification
+  section. The installed runtime refuses goal jobs, so nothing in this plan depends on
+  `opencode_loop_goal_*` tools or `/loop-goal`.
+- 2026-11-29: parity corpus policy fixed. No fixtures exist in this clone, so goldens come
+  from a generated save corpus instead of the owner's saves.
+- 2026-11-29: revision after owner review. Channels kept instead of dropped, so
+  decisions 2, 3, 4, 5 and 10 reversed or narrowed; 15, 16 and 17 added for upstream sync
+  and for serving the web bundle from Rust; Phase 6 added; Phase 5 reduced to the Windows
+  path; tasks T0, T20, T21, T22 added; risks 4, 6 and 7 updated.
+- 2026-11-29: initial plan, all decisions taken, task table published.

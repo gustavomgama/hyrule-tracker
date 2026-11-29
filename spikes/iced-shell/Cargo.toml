@@ -1,0 +1,14 @@
+[package]
+name = "iced-shell"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+iced = { version = "0.14", features = ["advanced"] }
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2

@@ -1,0 +1,192 @@
+# Rust port progress
+
+Companion to `docs/rust-port-plan.md`. That file holds the decisions, the task definitions
+and each exit check. This file holds the goal, the queue, the record of what is done, and
+what the owner can run right now.
+
+## Goal
+
+Replace Electron, TypeScript and the browser renderer with a Rust desktop application on
+Windows, using iced, with the behaviour, data and visual design of 2.0.7 intact. No web
+technology at runtime in that app. macOS, Linux, the phone LAN tracker and the Decky plugin
+keep shipping from the unchanged Electron tree; they are Phase 6 and are not deleted, not
+decided and not broken. Screen readers stay out of scope; keyboard operation, focus order
+and focus restoration are in scope.
+
+The port is done when every box in the queue is ticked with evidence, `npm run test` passes,
+the pull request is open, and the Owner verification steps are the only work left. The queue
+is open-ended: anything the goal still needs that no box covers becomes a new box.
+
+## Rules
+
+1. First unchecked box, top to bottom. No reordering, no skipping ahead.
+2. `git fetch upstream` first. Before T0 exists, read `docs/upstream-sync.md` by hand and add
+   a row for any upstream commit missing from it. After T0, run `cargo xtask upstream` and
+   triage every commit it names. A `pending` row stops port work for that turn.
+3. S1 to S5 are throwaway cargo projects in `spikes/`. T1 creates the real workspace and
+   ports whatever survives. A spike never waits for the workspace.
+4. Tick a box only when its exit check in the plan passes on this machine.
+5. When the exit check needs a human (an approved screenshot, Windows 10 as well as 11, a
+   clean profile, hardware, a release tag), do and prove the machine part, add the human
+   step under Owner verification, then tick. Never claim the human step happened.
+6. Three failed attempts on one exit check: leave the box unchecked, write the obstacle
+   under Blocked, move to the next box.
+7. Every ticked box gets one line in the Done log in the same commit, naming the command run
+   and its result. A tick without a Done log line is invalid.
+8. The queue is open-ended. A gap the goal needs that no box covers gets a new `- [ ]` line
+   at the end of the phase it belongs to, in the commit that found it. Never widen an
+   existing box, never add options, refactors or ideas, only gaps that block the goal or a
+   broken exit check.
+9. Before ticking the last unchecked box, sweep the goal against the tree: run the app, run
+   the gate, compare against `DESIGN.md` and the plan's channel table. Anything missing
+   becomes a box and the sweep continues next turn.
+10. Every commit is pushed to `origin/rust-port` in the same turn, so the owner can fetch and
+    playtest at any time.
+11. No fabricated evidence. A task with no command and no output is not ticked.
+
+## Playtest now
+
+What the owner can run while the loop works. Update it in the same commit as the work that
+changes it. Play from a second checkout so the loop never fights your build:
+
+```
+git clone -b rust-port https://github.com/gustavomgama/hyrule-tracker.git ../hyrule-play
+git -C ../hyrule-play pull
+```
+
+| Surface | Command | Look at |
+| --- | --- | --- |
+| Legacy Electron app, unchanged baseline | `npm run start` | Today's behaviour and visual language, for comparison |
+| Rust prototype shell (after S1) | `cargo run --manifest-path spikes/iced-shell/Cargo.toml` | Sidebar, checklist rows, Bahnschrift and Segoe UI, token parity against the baseline |
+| Rust desktop app (after U2) | `cargo run -p app` | Navigation, focus order, page transitions |
+| Rust desktop app, feature complete (after P1) | `cargo run -p app` | Tray, hotkeys, folder dialogs, overlay |
+| LAN page on the Rust binary (after T20) | `cargo run -p app -- --serve` | The same tracker page on your phone, answered by Rust |
+
+Exact binary and manifest names above are what the plan creates; a task that changes one
+fixes this table in the same commit.
+
+This machine has no MSVC build tools, and installing them needs admin. Local builds use the
+GNU host toolchain with the MSYS2 gcc:
+
+```
+$env:PATH = "C:\msys64\mingw64\bin;" + $env:PATH
+cargo +stable-x86_64-pc-windows-gnu build --release --manifest-path spikes/iced-shell/Cargo.toml
+.\spikes\iced-shell\target\release\iced-shell.exe
+```
+
+MSVC stays the shipping target and the CI target. The toolchain choice changes nothing the
+player sees.
+
+## Queue
+
+Phase 0, spikes.
+
+- [x] S1 iced shell: sidebar, checklist page, tokens, Bahnschrift and Segoe UI
+- [ ] S2 Overlay window: transparent, on top, click-through, lock hotkey
+- [ ] S3 `gamedata` save read for one OoT slot
+- [ ] S4 Live memory for one emulator
+- [ ] S5 `self_replace` against a scratch GitHub release
+
+Phase 1, data and logic.
+
+- [ ] T0 `upstream` remote, `docs/upstream-sync.md` ledger, `cargo xtask upstream`, daily workflow
+- [ ] T1 Workspace, five crates, `xtask`, gate, CI
+- [ ] T2 `crates/model`: all types, serde round-trip
+- [ ] T3 `gamedata`: murmur3, parser, diff
+- [ ] T4 `gamedata`: mapping, save discovery, slot listing
+- [ ] T5 `crates/core`: tracker evaluation and percent math
+- [ ] T6 `crates/core`: companion categories, minigames, chests, gossip stones
+- [ ] T7 `crates/core`: descriptions, logic, easter eggs
+- [ ] T8 `sav` binary: dump, diff, info, names
+- [ ] T9 `xtask golden`: dump corpus from the TS tree
+- [ ] T10 `xtask assets`: port the three fetch scripts
+
+Phase 2, runtime.
+
+- [ ] T11 Settings, validation, error log, changelog
+- [ ] T12 Save watcher and refresh loop
+- [ ] T13 Live memory on Windows
+- [ ] T15 Controller state machine: folders, slots, pins, manual ticks
+- [ ] T16 Identifications: ask, answer, skip, forget, export
+- [ ] T17 ToTK and BotW trackers
+- [ ] T18 stdio bridge so the frozen Electron UI runs against the Rust controller
+- [ ] T19 End-to-end parity run over every fixture
+- [ ] T20 `--serve`: axum, static `dist/` bundle, JSON and SSE parity with `lan.ts`
+- [ ] T21 Decky launcher spawns the Rust binary instead of `decky-server`
+- [ ] T22 `xtask web`: build the bundle with vite through Node
+
+Phase 3, interface.
+
+- [ ] U1 Tokens, theme, type scale, spacing, colours, motion constants
+- [ ] U2 Shell: sidebar, rail, bottom nav, routing, focus order
+- [ ] U3 Overview page
+- [ ] U4 Checklist page: rows, filters, masonry, group icons
+- [ ] U5 Companion pages
+- [ ] U6 Journal and overview pages
+- [ ] U7 Map: zoom, pan, markers, island chart
+- [ ] U8 Walkthrough
+- [ ] U9 Settings and update dialog
+- [ ] U10 Skeletons, page fade with 8 px rise, reduced motion
+- [ ] U11 Locale switching and per-locale screenshot test
+- [ ] U12 Overlay surface reusing U1 to U4 widgets
+
+Phase 4, desktop integration.
+
+- [ ] P1 Tray, hotkeys, folder dialogs, open log and snapshot folders
+- [ ] P2 Updater: manifest, download, verify, replace, relaunch
+- [ ] P3 Packaging: Windows portable plus installer, Linux AppImage
+- [ ] P4 Overlay styles, lock and unlock, opacity and mode
+- [ ] P5 Release workflow publishing `latest.json` and checksums
+
+Phase 5, Windows retirement.
+
+- [ ] C1 Remove the Windows Electron entry points the Rust app replaced, and nothing else
+- [ ] C2 Rewrite README and DESIGN.md for two channels, one per platform family
+- [ ] C3 Full gate, manual pass on Windows, tag 3.0.0
+
+## Done log
+
+Newest at the bottom. One line per ticked box: ID, date, what now works, the command run and
+its result. The commit subject carries the ID, so `git log --grep` finds the evidence again.
+
+- S1, 2026-11-29. A 1280x820 iced 0.14 window renders the sidebar (224 px, brand mark, source
+  card, ten nav entries, two groups) and the Checklist 100% page (header, summary card, gold
+  62,4% bar, hearts and masks counters, filter chips, available panel, grouped rows with
+  working tick toggles) in Bahnschrift and Segoe UI, from the `--hyrule-*` tokens in
+  `companion.css`. `cargo +stable-x86_64-pc-windows-gnu build --release` finishes in 3.85 s;
+  `spikes/iced-shell/capture.ps1` writes 1296x859 `docs/evidence/S1-iced-shell.png` with 108
+  distinct sampled colours. Gold bar measured on the image: track x 274 to 978, fill 274 to
+  713, which is 62.4 percent.
+
+## Owner verification
+
+Filled as each task with a human step is ticked. Nothing here blocks the loop.
+
+- S1. Open `docs/evidence/S1-iced-shell.png` beside the installed 2.0.7 app on the Checklist
+  100% page at the same window size. Confirm the sidebar width, the palette, the type sizes,
+  the row rhythm and the progress bar read the same, and answer: does the iced shell look like
+  the app it replaces? The nav icon slots are 14 px rounded placeholders; the real SVG set
+  arrives in U4.
+
+## Spike results
+
+Appended by S1 to S5 as they complete. One paragraph each, dated.
+
+- S1, 2026-11-29. iced 0.14.0 holds the design: a 1280x820 window with the real palette and
+  type from `companion.css` reads as the same product as the Electron build, and the tick
+  toggles work from a plain `Vec<Objective>`. Four things cost time and are now known.
+  `iced::application(boot, update, view)` wants `boot` to return the state and a task, and a
+  `.theme` closure must be a function taking `&App`, otherwise the borrow checker rejects the
+  whole runner with "implementation of FnOnce is not general enough". `scrollable` lays its
+  content out at the full viewport width and draws the scrollbar over the last 14 px, so the
+  scrolled column carries a 14 px right padding or card borders and right aligned labels are
+  clipped. Text glyphs used as icons fall back to tofu boxes in Bahnschrift and Segoe UI;
+  14 px styled containers read as intentional icon slots until U4 ports the SVG set.
+  This machine has no MSVC build tools and installing them needs admin, so the spike builds
+  with the GNU host toolchain and the MSYS2 gcc at `C:\msys64\mingw64\bin`; adding the GNU
+  target alone is not enough, because build scripts still compile for the MSVC host and fail
+  in `link.exe`. MSVC remains the shipping and CI target.
+
+## Blocked
+
+Empty.
