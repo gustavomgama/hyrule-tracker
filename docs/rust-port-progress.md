@@ -657,6 +657,8 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   `localeCompare` versus byte ordering of the available list, and alias regions the checklist does not
   contain. The first CI run failed on identical content because the Windows checkout turned
   `answers.txt` into CRLF while the script writes LF, so the comparison now normalizes line endings.
+  Run 46273874372 on `gustavomgama/hyrule-tracker` reports `windows success`, `linux success`,
+  `legacy success`.
 - T18, 2026-11-29. The shipped 2.0.7 renderer, preload and CSS run unmodified against `htbridge`.
   `scripts/bridge-main.cjs` registers the 38 invoke channels and the three no-op update channels,
   forwards the bridge's state events, fakes the roots for a fixture case and clears localStorage so
