@@ -7,6 +7,7 @@ pub mod dataset;
 pub mod errorlog;
 pub mod live;
 pub mod savagewind;
+pub mod serve;
 pub mod settings;
 pub mod state;
 pub mod totk;

@@ -119,6 +119,10 @@ impl Backend {
         )
     }
 
+    pub fn poll_delay_ms(&self) -> u64 {
+        self.controller.poll_delay_ms()
+    }
+
     pub fn refresh(&mut self) -> Value {
         self.last = Some(self.controller.refresh(true, false));
         json!(self.state())

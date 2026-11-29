@@ -2,14 +2,18 @@ use std::env;
 use std::io::{self, BufReader};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::sync::{Arc, Mutex};
+use std::thread;
+use std::time::Duration;
 
-use app::bridge::{serve, Backend};
+use app::bridge::{serve as pipe_serve, Backend};
+use app::serve;
 use app::settings::SettingsStore;
 use app::{Controller, Dataset};
 use htcore::Tracker;
+use serde_json::Value;
 
-const USAGE: &str =
-    "usage: htbridge --settings <settings.json> [--data <app dir>] [--version <text>]";
+const USAGE: &str = "usage: htbridge --settings <settings.json> [--data <app dir>] [--version <text>] [--serve] [--port <n>]";
 
 fn arg(args: &[String], name: &str) -> Option<String> {
     let at = args.iter().position(|value| value == name)?;
@@ -32,6 +36,7 @@ fn run() -> Result<(), String> {
         .join("logs");
     let dataset = Dataset::load(&app_dir)?;
     let settings = SettingsStore::load(&settings_file);
+    let port = port_of(&args, &settings);
     let tracker = Tracker::new(dataset.checklist, dataset.mapping, &[]);
     let mut backend = Backend::new(
         Controller::new(settings, tracker),
@@ -39,10 +44,64 @@ fn run() -> Result<(), String> {
         &version,
         &log_dir.to_string_lossy(),
     );
+    if args.iter().any(|value| value == "--serve") {
+        return listen(&app_dir, port, backend);
+    }
     let stdin = io::stdin();
     let stdout = io::stdout();
     let mut out = stdout.lock();
-    serve(&mut backend, BufReader::new(stdin.lock()), &mut out).map_err(|error| error.to_string())
+    pipe_serve(&mut backend, BufReader::new(stdin.lock()), &mut out)
+        .map_err(|error| error.to_string())
+}
+
+fn listen(app_dir: &Path, port: u16, backend: Backend) -> Result<(), String> {
+    let shared = Arc::new(Mutex::new(backend));
+    let root = app_dir.join("dist");
+    let mut options = serve::Options::new(root.clone(), serve::tracker_rpc(Arc::clone(&shared)));
+    options.port = port;
+    options.on_request = Some(Arc::new(|line: &str| println!("{line}")));
+    let server = Arc::new(serve::start(options).map_err(|error| error.to_string())?);
+    println!("serving {} on port {}", root.display(), server.port());
+    let watcher = Arc::clone(&server);
+    let handle = thread::spawn(move || watch(&shared, &watcher));
+    let _ = handle.join();
+    Ok(())
+}
+
+fn watch(shared: &Mutex<Backend>, server: &serve::Server) {
+    let mut last = String::new();
+    loop {
+        let delay = lock(shared).poll_delay_ms();
+        thread::sleep(Duration::from_millis(delay));
+        let state = lock(shared).refresh();
+        let text = state.to_string();
+        if text == last {
+            continue;
+        }
+        last = text;
+        server.broadcast("state", &state);
+        server.broadcast("player", state.get("player").unwrap_or(&Value::Null));
+    }
+}
+
+fn lock(shared: &Mutex<Backend>) -> std::sync::MutexGuard<'_, Backend> {
+    shared.lock().unwrap_or_else(|error| error.into_inner())
+}
+
+fn port_of(args: &[String], settings: &SettingsStore) -> u16 {
+    if let Some(text) = arg(args, "--port") {
+        return text
+            .parse::<u16>()
+            .ok()
+            .filter(|port| *port == 0 || *port >= 1024)
+            .unwrap_or(serve::DEFAULT_PORT);
+    }
+    let port = settings.data.lan.port;
+    if port.fract() == 0.0 && (1024.0..=65535.0).contains(&port) {
+        port as u16
+    } else {
+        serve::DEFAULT_PORT
+    }
 }
 
 fn main() -> ExitCode {

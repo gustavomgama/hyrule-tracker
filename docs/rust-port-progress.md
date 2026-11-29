@@ -67,7 +67,7 @@ git -C ../hyrule-play pull
 | Rust desktop app (after U2) | `cargo run -p app` | Navigation, focus order, page transitions |
 | Frozen 2.0.7 UI on the Rust controller (after T18) | `npx tsx scripts/saves-fixtures.ts`, then `npx electron scripts/bridge-main.cjs --fixture local/saves-fixture/discover` | The shipped renderer driven by `htbridge`: game picker, sidebar, checklist, prefs and a live state event |
 | Rust desktop app, feature complete (after P1) | `cargo run -p app` | Tray, hotkeys, folder dialogs, overlay |
-| LAN page on the Rust binary (after T20) | `cargo run -p app -- --serve` | The same tracker page on your phone, answered by Rust |
+| LAN page on the Rust binary (after T20) | `npm run build`, then `cargo run -p app --bin htbridge -- --settings "$env:APPDATA\hyrule-tracker\settings.json" --data . --serve` | The same tracker page on your phone at `http://<this machine>:5184/`, answered by Rust |
 
 Exact binary and manifest names above are what the plan creates; a task that changes one
 fixes this table in the same commit.
@@ -129,7 +129,7 @@ Phase 2, runtime.
 - [x] T18a Rust `AppState` assembly so the frozen UI shows the checklist, prefs and summary
 - [x] T18 stdio bridge so the frozen Electron UI runs against the Rust controller
 - [x] T19 End-to-end parity run over every fixture
-- [ ] T20 `--serve`: axum, static `dist/` bundle, JSON and SSE parity with `lan.ts`
+- [x] T20 `--serve`: axum, static `dist/` bundle, JSON and SSE parity with `lan.ts`
 - [ ] T21 Decky launcher spawns the Rust binary instead of `decky-server`
 - [ ] T22 `xtask web`: build the bundle with vite through Node
 - [ ] T23 NX2Saria tracker API: progress and place over `127.0.0.1:6545`
@@ -693,10 +693,38 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   prints `ahead 43 behind 0`, `missing 0`, `pending 0`, `upstream=level`. Nothing player visible
   changed, so the Playtest table is unchanged. Run 46274760776 on
   `gustavomgama/hyrule-tracker` reports `windows success`, `linux success`, `legacy success`.
+- T20, 2026-11-29. `htbridge --serve` answers the built page and the bridge API over HTTP, so a
+  phone on the same network runs the same tracker against the Rust controller. `crates/app/src/serve.rs`
+  is transport only: an injectable `Rpc` closure, `Options {root, port, host, base_path, rpc,
+  on_request}`, `Server::{port, clients, broadcast, close}`, and `tracker_rpc` mapping the eleven
+  `trackerRpc` names onto bridge channels so `getState` and the rest never touch a handler table.
+  `--serve` and `--port` in `crates/app/src/bin/htbridge.rs` start it, and a watcher thread sleeps
+  `Backend::poll_delay_ms()`, refreshes, then broadcasts `state` and `player` only when the
+  serialized state string changed, which is what `src/main/main.ts` does. Parity is proven by
+  `scripts/serve-parity.mjs`: it runs `startLanServer` from `src/main/lan.ts` under Node and the
+  Rust binary over the same `dist/`, then compares status, content type, cache control, nosniff
+  and body on the sixteen rows neither server answers through a handler, and prints `every row
+  matches` for `ok page 200`, `ok host refused 421`, `ok rpc not json 415`, `ok rpc foreign origin
+  403`, `ok events retry 200`, `ok script 200` and the rest. The rows that need a handler live in
+  `crates/app/tests/serve.rs`, five tests over a raw socket. Full gate: fmt 0, clippy 0,
+  `nextest run --workspace` 117 passed, `advisories ok, bans ok, licenses ok, sources ok`,
+  `npm run typecheck` 0, `npm run test` 33 files 295 passed 11 skipped, and `cargo xtask upstream`
+  prints `ahead 45 behind 0`, `missing 0`, `pending 0`, `upstream=level`. Playtest row 70 is live.
 
 
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.
+
+- T20. The machine part is proven here: `scripts/serve-parity.mjs` compares both servers row by row
+  and `crates/app/tests/serve.rs` drives the handler rows over a raw socket, so the page, the
+  refusals and the event stream are checked without a browser. What is not proven is a real phone on
+  a real network, and `lanUrls` plus `findPublicNetworks` are still missing, so the app cannot print
+  the address yet; that waits for U9. Take the playtest checkout, run `npm run build`, then
+  `cargo run -p app --bin htbridge -- --settings "$env:APPDATA\hyrule-tracker\settings.json" --data . --serve`,
+  and open `http://<your machine>:5184/` on a phone on the same network. Answer: does the checklist
+  render, do the ticks and the filters round trip, does the game picker follow the desktop, does the
+  page keep updating while the desktop changes state, and does it survive the phone sleeping and
+  waking?
 
 - T10. The atlas and item fetch are proven here: 417 atlas images and 114 item icons land in
   `assets/`. The reference scrape is not, because `https://zelda.mtwildwood.net/en-gb/enemies/`

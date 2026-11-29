@@ -85,7 +85,7 @@ decision in place.
     (merged as-is: `src/renderer`, `data/`, locales, images), `legacy-only` for a channel
     still on the Electron tree, or `pending`. No port task starts while a commit is
     `pending`. The TypeScript tree merges cleanly because the fork stops editing it.
-17. **The Rust binary serves the web bundle; Node does not.** `crates/app --serve` listens
+17. **The Rust binary serves the web bundle; Node does not.** `htbridge --serve` listens
     on a port, serves the prebuilt `dist/` bundle and answers the JSON and SSE API that
     `src/renderer/webApi.ts` already speaks. Decky's Python starts that binary instead of
     `node decky-server.js`. The bundle itself is built by `cargo xtask web`, which shells
@@ -132,7 +132,7 @@ port, half new interface implementation.
 | Channel | After the port | Phase |
 | --- | --- | --- |
 | Windows desktop | Rust and iced, no Node at runtime | 1 to 5 |
-| Phone and tablet over LAN | unchanged page, served by `crates/app --serve` | 6 verifies on Rust |
+| Phone and tablet over LAN | unchanged page, served by `htbridge --serve` | 6 verifies on Rust |
 | Decky plugin | unchanged panel, launcher spawns the Rust binary | 6 verifies on Rust |
 | macOS | unchanged, legacy Electron build keeps shipping | 6, undecided |
 | Linux AppImage | unchanged, legacy Electron build keeps shipping | 6, undecided |
@@ -179,7 +179,7 @@ LAN server still reference it.
 | `main.ts` shell | `crates/app/src/main.rs` | iced, `global-hotkey`, `tray-icon`, `rfd`, `open` | Medium. |
 | Overlay | `crates/app/src/overlay.rs` | iced, `windows` | High. |
 | `src/renderer` | `crates/ui` | iced, image, svg | High, the bulk of the work. The TSX stays as the web bundle for Phase 6. |
-| `src/main/lan.ts`, `decky-server.ts` | `crates/app/src/serve.rs` | axum, tower-http | Medium. Same bundle, same JSON and SSE API. |
+| `src/main/lan.ts`, `decky-server.ts` | `crates/app/src/serve.rs` | axum, tokio | Medium. Same bundle, same JSON and SSE API. |
 | `src/renderer/webApi.ts` | unchanged, it is the `--serve` contract | none | Low. |
 | `src/preload` | gone from the Windows path, kept for the legacy tree | none | None. |
 | `scripts/*.mjs` | `xtask` | curl, image, md5 | Low. |
@@ -407,6 +407,24 @@ because it is deferred by instruction rather than scoped.
    so an edge that ever becomes reachable fails the golden instead of drifting quietly.
 
 ## Change log
+
+- 2026-11-29: T20 adds `axum` 0.8.9, `tokio` and `tokio-stream` to `crates/app` rather than a
+  hand-rolled HTTP server, because the Node oracle relies on chunked framing, keep-alive, SSE and
+  header parsing that a thread and a `TcpStream` would only reimplement worse. `tower-http` is
+  skipped: every response is built by hand already. `crates/app/src/serve.rs` stays transport only.
+  It takes a `Rpc` closure instead of reaching into the controller, so `tracker_rpc` owns the map
+  from the eleven `trackerRpc` names to bridge channels and the tests own a synthetic table.
+- 2026-11-29: T20 records four known divergences from `lan.ts`, all of them invisible to the page.
+  Node answers fixed bodies with `Transfer-Encoding: chunked` and lowercase chunk sizes where
+  hyper answers `Content-Length` and uppercase sizes, so the parity harness de-chunks before
+  comparing and the Rust answer keeps `Content-Length`. `new URL()` in Node clamps `..` and
+  `%2e%2e` segments, so `/../secret` becomes `/secret` and answers 404, while the Rust resolver
+  pops a segment and answers 403; both refuse the file, so those rows stay out of the parity table
+  and `tests/serve.rs` asserts the 403. The ToTK and BotW island methods still answer 404
+  `Unknown method` because `AppState.totk` and `AppState.botw` are `None` until their pages land,
+  and `lanUrls` plus `findPublicNetworks` wait for U9, so `--serve` binds the default port without
+  printing an address. An oversized RPC body answers 400 where Node destroys the socket, and the
+  event stream carries `Referrer-Policy: no-referrer` that Node omits.
 
 - 2026-11-29: T19 makes `cargo xtask golden` regenerate every committed corpus. The runner covered
   the nine `fixtures/` areas and skipped `test-fixtures/state`, which T18a added, so a drift there
