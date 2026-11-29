@@ -120,7 +120,7 @@ Phase 1, data and logic.
 Phase 2, runtime.
 
 - [x] T11 Settings, validation, error log, changelog
-- [ ] T12 Save watcher and refresh loop
+- [x] T12 Save watcher and refresh loop
 - [ ] T13 Live memory on Windows
 - [ ] T15 Controller state machine: folders, slots, pins, manual ticks
 - [ ] T16 Identifications: ask, answer, skip, forget, export
@@ -545,6 +545,24 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   limits count characters where `String.length` counts UTF-16 units. Nothing player visible yet, so
   the Playtest table is unchanged. Run 46255941121 on `gustavomgama/hyrule-tracker` reports
   `windows success`, `linux success`, `legacy success`.
+
+- T12, 2026-11-29. `crates/app/src/watcher.rs` ports `src/main/watcher.ts` as a polling watcher.
+  `signature` joins `name:mtimeMs:savedAtMs` per slot over `gamedata::saves::list_slots`, exactly
+  the string the TypeScript side compares, `SaveWatcher::{new, start, signature, poll_once}` reads
+  it at the poll cadence (3000 ms), arms on a difference and reports one fire 750 ms later, and
+  `spawn` runs that loop on a std thread behind a `WatchHandle::stop` that sets the flag and joins.
+  Rust has no recursive file watch in the standard library, so the polling half that the TypeScript
+  comment calls the reliable path on Windows is the whole port and `app` takes `gamedata` and no new
+  dependency; native events wait for the controller task, whose port map row already names `notify`.
+  `spawn` also returns only after the first signature is read, so a save written during startup is
+  reported instead of becoming the baseline. Exit check: state updates on file change, proven by
+  `a_write_on_disk_reaches_the_callback`, which writes `progress.sav` inside a watched folder, waits
+  for the callback and reads the new mtime back from `list_slots`.
+  `cargo +stable-x86_64-pc-windows-gnu nextest run -p app --test watcher` exits 0 with 4 passed.
+  Full gate: fmt 0, clippy 0, `nextest run --workspace` 61 passed, `advisories ok, bans ok,
+  licenses ok, sources ok`, `npm run typecheck` 0, `npm run test` 33 files 295 passed 11 skipped,
+  and `cargo xtask upstream` prints `ahead 28 behind 0`, `missing 0`, `pending 0`, `upstream=level`.
+  Nothing player visible yet, so the Playtest table is unchanged.
 
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.

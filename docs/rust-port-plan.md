@@ -173,6 +173,7 @@ LAN server still reference it.
 | `procmem-win/linux/mac.ts` | `crates/app/src/live/` | `windows`, `libc` | Medium. `koffi` becomes real bindings. |
 | `live.ts` | `crates/app/src/live/` | `windows` | Medium, offsets unchanged. |
 | `controller.ts` | `crates/app/src/controller.rs` | tokio, notify | Medium, 46 channels become one state machine. |
+| `src/main/watcher.ts` | `crates/app/src/watcher.rs` | `gamedata`, std threads | Low, polling only, see the Change log. |
 | `settings.ts`, `validate.ts`, `errorlog.ts`, `changelog.ts` | `crates/app` | serde, serde_json, `model`, `core` | Low. |
 | `updater.ts` | `crates/app/src/update.rs` | `self_replace`, reqwest | Medium. |
 | `main.ts` shell | `crates/app/src/main.rs` | iced, `global-hotkey`, `tray-icon`, `rfd`, `open` | Medium. |
@@ -402,6 +403,18 @@ because it is deferred by instruction rather than scoped.
    so an edge that ever becomes reachable fails the golden instead of drifting quietly.
 
 ## Change log
+
+- 2026-11-29: `watcher.ts` lands as `crates/app/src/watcher.rs` with polling only. The standard
+  library has no recursive file watch, and the TypeScript file already keeps a 3 second poll
+  because Windows file events can be missed, so the port keeps the half that is reliable there and
+  takes no new dependency. Native events wait for the controller task, whose port map row already
+  names `notify`. Two consequences: `app` now depends on `gamedata` for `list_slots`, and the
+  signature is read at the poll cadence, so a write that lands during the quiet period does not
+  extend it. The fire re-reads the signature and the caller re-reads the save, so the state the
+  player sees is the current one either way.
+- 2026-11-29: `spawn` returns only after the loop has read its first signature, which the
+  TypeScript `start()` gets for free by running on the caller's thread. Without it a save written
+  between the spawn and the first read is part of the baseline and never reported.
 
 - 2026-11-29: the four settings side modules land in `crates/app` as `settings`, `validate`,
   `errorlog` and `changelog`, plus a new `clock` module. No date crate is in the workspace, so
