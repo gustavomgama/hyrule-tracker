@@ -119,7 +119,7 @@ Phase 1, data and logic.
 
 Phase 2, runtime.
 
-- [ ] T11 Settings, validation, error log, changelog
+- [x] T11 Settings, validation, error log, changelog
 - [ ] T12 Save watcher and refresh loop
 - [ ] T13 Live memory on Windows
 - [ ] T15 Controller state machine: folders, slots, pins, manual ticks
@@ -523,6 +523,27 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   `gustavomgama/hyrule-tracker` reports `windows success`, `linux success`, `legacy success`,
   which also proves the workspace builds without `assets/`, since the directory is gitignored and
   nothing embeds it yet.
+
+- T11, 2026-11-29. `crates/app` reads and writes `settings.json` with the same defaults and the
+  same camel case keys the TypeScript store writes, merges a partial file over them, patches the
+  legacy `easterEggs` array-or-per-save-object into one deduped list, drops an unknown
+  `overlay.mode` and any `mainBounds` or `overlay.bounds` that a display would not show, rewrites
+  the eight old item id shapes to their current form and saves atomically through a temp file and a
+  rename. `validate` answers the IPC questions the renderer asks, `errorlog` appends
+  `[<iso8601>] <context>: <detail>` to `error.log` and echoes it to stderr, `changelog` writes one
+  JSON object per line into `changes-YYYY-MM.jsonl` capped at 150 unknown keys per entry, and the
+  new `clock` module formats both strings from epoch milliseconds. Exit check:
+  `cargo +stable-x86_64-pc-windows-gnu nextest run -p app` exits 0 with 23 tests across five
+  binaries, covering defaults, a partial file, a save and reload round trip, key names, bad bounds
+  and mode, the easter egg collapse, the id rewrite and its no-op, the corrupt backup, per-slot
+  ticks, both log formats and the cap. Full gate: fmt 0, clippy 0, `nextest run --workspace` 57
+  passed, `advisories ok, bans ok, licenses ok, sources ok`, `npm run typecheck` 0,
+  `npm run test` 33 files 295 passed 11 skipped, and `cargo xtask upstream` prints `ahead 26 behind
+  0`, `missing 0`, `pending 0`, `upstream=level`. Three divergences from the TypeScript side, all
+  in the plan change log: an unparsable file is copied to `settings.json.corrupt` instead of being
+  dropped, `migrate_ids` is a prefix and three digit check instead of a regex, and the string length
+  limits count characters where `String.length` counts UTF-16 units. Nothing player visible yet, so
+  the Playtest table is unchanged.
 
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.

@@ -20,6 +20,12 @@ dependencies = [
 [[package]]
 name = "app"
 version = "0.0.0"
+dependencies = [
+ "core",
+ "model",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "autocfg"

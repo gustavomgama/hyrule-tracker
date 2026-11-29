@@ -173,7 +173,7 @@ LAN server still reference it.
 | `procmem-win/linux/mac.ts` | `crates/app/src/live/` | `windows`, `libc` | Medium. `koffi` becomes real bindings. |
 | `live.ts` | `crates/app/src/live/` | `windows` | Medium, offsets unchanged. |
 | `controller.ts` | `crates/app/src/controller.rs` | tokio, notify | Medium, 46 channels become one state machine. |
-| `settings.ts`, `validate.ts`, `errorlog.ts`, `changelog.ts` | `crates/app` | serde | Low. |
+| `settings.ts`, `validate.ts`, `errorlog.ts`, `changelog.ts` | `crates/app` | serde, serde_json, `model`, `core` | Low. |
 | `updater.ts` | `crates/app/src/update.rs` | `self_replace`, reqwest | Medium. |
 | `main.ts` shell | `crates/app/src/main.rs` | iced, `global-hotkey`, `tray-icon`, `rfd`, `open` | Medium. |
 | Overlay | `crates/app/src/overlay.rs` | iced, `windows` | High. |
@@ -403,6 +403,24 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-11-29: the four settings side modules land in `crates/app` as `settings`, `validate`,
+  `errorlog` and `changelog`, plus a new `clock` module. No date crate is in the workspace, so
+  ISO 8601 and the year and month a log file is named after are computed from epoch milliseconds
+  through civil-from-days instead of adding a dependency for two format strings. `serde` gained
+  `Serialize` on `htcore::pools::LearnedGroup` so the learned groups round-trip through
+  `settings.json` the way the TypeScript type does; no other public type changed and `app`
+  declares `htcore = { package = "core" }` so both crates keep their names.
+- 2026-11-29: loading an unparsable `settings.json` copies it to `settings.json.corrupt` before
+  defaults are used. The TypeScript side drops the bad file silently, which loses every manual
+  tick in it with nothing left to recover from; the copy costs one file and keeps the old bytes
+  for a hand repair.
+- 2026-11-29: `migrate_ids` is written without `regex`. The rewrite only matches a prefix, three
+  digits and an underscore, so the check is a prefix compare plus a three byte digit run, which
+  is the whole of what the pattern did. Behaviour is otherwise identical, including leaving
+  `gold_skulltulas.05` and `gold_skulltulas.x55_Token` alone.
+- 2026-11-29: the settings writer keeps `easterEggs` in the order the marks were first seen and
+  the map keys sorted. The TypeScript side inherits object insertion order; a JSON reader cannot
+  tell the difference, and a stable order keeps a diff of two settings files readable.
 - 2026-11-29: `xtask assets` writes to `assets/`, the gitignored build time directory the tree
   section above already lists, not to `src/renderer/public/images/`. The Electron app keeps
   reading its own copies until Phase 6, so the Rust side never writes into the legacy tree. Beside

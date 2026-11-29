@@ -2,11 +2,11 @@ use std::collections::{BTreeSet, HashMap};
 
 use gamedata::detect::{CountRule, Rule};
 use model::state::{IdentifyCandidate, IdentifyRequest};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::mapping::MapEntry;
 
-#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 pub struct LearnedGroup {
     pub flags: Vec<String>,
     pub items: Vec<String>,
