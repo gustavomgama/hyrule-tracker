@@ -64,13 +64,22 @@ fn run_upstream(fetch: bool) -> Result<i32, String> {
     ])?);
     let missing = ledger.uncovered(&commits);
 
-    let counts = git(&["rev-list", "--left-right", "--count", &format!("{up}...HEAD")])?;
+    let counts = git(&[
+        "rev-list",
+        "--left-right",
+        "--count",
+        &format!("{up}...HEAD"),
+    ])?;
     let mut parts = counts.split_whitespace();
     let behind = parts.next().unwrap_or("0");
     let ahead = parts.next().unwrap_or("0");
 
     println!("upstream master {upstream_sha} {}", subject(&upstream_sha)?);
-    println!("baseline {} {}", ledger.baseline, subject(&ledger.baseline)?);
+    println!(
+        "baseline {} {}",
+        ledger.baseline,
+        subject(&ledger.baseline)?
+    );
     println!("branch {branch}");
     println!("after baseline {}", commits.len());
     println!("ledger rows {}", ledger.rows.len());
@@ -99,7 +108,9 @@ fn exit_code(missing: &[Commit]) -> i32 {
 
 fn git(args: &[&str]) -> Result<String, String> {
     match Command::new("git").args(args).output() {
-        Ok(out) if out.status.success() => Ok(String::from_utf8_lossy(&out.stdout).trim().to_string()),
+        Ok(out) if out.status.success() => {
+            Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+        }
         Ok(out) => Err(format!(
             "git {} failed: {}",
             args.join(" "),

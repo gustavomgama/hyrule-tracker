@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/model",
+  "crates/gamedata",
+  "crates/core",
+  "crates/ui",
+  "crates/app",
+  "xtask",
+]
+exclude = [
+  "spikes/gamedata",
+  "spikes/iced-shell",
+  "spikes/live",
+  "spikes/overlay",
+  "spikes/update",
+]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
