@@ -181,7 +181,7 @@ LAN server still reference it.
 | `src/main/lan.ts`, `decky-server.ts` | `crates/app/src/serve.rs` | axum, tower-http | Medium. Same bundle, same JSON and SSE API. |
 | `src/renderer/webApi.ts` | unchanged, it is the `--serve` contract | none | Low. |
 | `src/preload` | gone from the Windows path, kept for the legacy tree | none | None. |
-| `scripts/*.mjs` | `xtask` | reqwest, image | Low. |
+| `scripts/*.mjs` | `xtask` | curl, image, md5 | Low. |
 | `test/` | crate tests plus goldens | nextest, insta | Low, and it is the safety net. |
 
 Estimates after the port: backend 7,000 to 9,000 Rust lines, interface 12,000 to 15,000.
@@ -292,7 +292,7 @@ Phase 1, data and logic. No UI.
 | T7 | `crates/core`: descriptions, logic, easter eggs | Golden parity |
 | T8 | `sav` binary: dump, diff, info, names | Output matches for the same inputs |
 | T9 | `xtask golden`: dump corpus from the TS tree | Files committed, reproducible |
-| T10 | `xtask assets`: port the three fetch scripts | `assets/` populated from a clean clone |
+| T10 | `xtask assets`: fetch atlas, item and reference images | `assets/` populated from a clean clone |
 
 Phase 2, runtime. The Electron UI keeps shipping through a temporary stdio bridge, and the
 web bundle's server moves from Node to Rust.
@@ -403,6 +403,41 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-11-29: `xtask assets` writes to `assets/`, the gitignored build time directory the tree
+  section above already lists, not to `src/renderer/public/images/`. The Electron app keeps
+  reading its own copies until Phase 6, so the Rust side never writes into the legacy tree. Beside
+  the images the command writes `assets/item-images.json` and `assets/reference-images.json`, both
+  keyed by id with `file` and `source`, and `.gitignore` gains `assets/`, so
+  `cargo xtask assets atlas items` is the one extra command a fresh clone runs before a first
+  build.
+- 2026-11-29: the atlas catalogue is not ported. `scripts/fetch-atlas.mjs` derives
+  `data/atlas.json`, that file is committed and both apps read it, so the Rust side only fetches
+  the 417 images the catalogue names, `maps/` first and `media/` second, skipping files already on
+  disk. Moving the derivation would give a committed file a second source without changing what
+  the player sees.
+- 2026-11-29: `xtask` reaches the network through the platform `curl` binary instead of `reqwest`,
+  so the port map row above lists a dependency the crate does not take. Downloading a file and
+  reading a status code is the whole job, where `reqwest` pulled hyper, tokio, rustls and webpki
+  roots, three duplicate crate versions and a licence outside the allow list. The trade is one
+  external process per request, paid once per clean clone. A missing `curl` fails with its name in
+  the message.
+- 2026-11-29: `deny.toml` gains one `[bans] skip` entry, `miniz_oxide@0.8.9`, because `png` 0.18
+  depends on 0.8 directly while the `flate2` it also uses resolves 0.9, and no manifest here can
+  collapse a duplicate inside one crate's own graph. Advisories, licences and sources are
+  unchanged.
+- 2026-11-29: T10 diverges from the TypeScript item fetch in one place. A candidate icon that
+  answers with a non-404 status is skipped with a warning instead of aborting the run, because
+  `zelda.mtwildwood.net` answers 403 to this machine and `scripts/fetch-item-images.mjs` throws on
+  the first one, which would leave the item set empty. Four icons are absolute
+  `zelda.mtwildwood.net` URLs and are the ones the skip covers today: `young_link`, `young_zelda`,
+  `wake_up_cucco` and `pocket_egg`.
+- 2026-11-29: the reference manifest records the detail page as `source`, matching
+  `scripts/fetch-reference-images.mjs`, not the image URL, and keys by `group-slug`, the same key
+  the file name uses.
+- 2026-11-29: `xtask` takes `image` and `md5` on top of the `regex` and `serde_json` T9 added. The
+  first decodes PNG and WebP and fits icons to 128 px, the second builds the wiki URL, whose path
+  comes from the md5 of the file name. Files already on disk are left alone, so a second run is a
+  no-op.
 - 2026-11-29: `xtask golden` regenerates the per-area corpora in place under `fixtures/<area>/`
   instead of writing the parallel `fixtures/golden/<case>.json` tree the Parity harness section
   above describes. T2 to T8 already committed the TypeScript oracle output per area, `cases.json`,

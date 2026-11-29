@@ -21,6 +21,9 @@ allow = [
 [bans]
 multiple-versions = "deny"
 wildcards = "deny"
+skip = [
+  { crate = "miniz_oxide@0.8.9", reason = "png 0.18 pins 0.8 directly while the flate2 it also uses resolves 0.9" },
+]
 
 [sources]
 unknown-registry = "deny"

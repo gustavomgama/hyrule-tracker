@@ -1,3 +1,5 @@
+mod assets;
+
 use std::fs;
 use std::path::Path;
 use std::process::{exit, Command};
@@ -20,12 +22,31 @@ fn main() {
     let code = match args.first().map(String::as_str) {
         Some("upstream") => upstream(&args[1..]),
         Some("golden") => golden(&args[1..]),
+        Some("assets") => assets(&args[1..]),
         _ => {
-            eprintln!("usage: cargo xtask upstream [--no-fetch]\n       cargo xtask golden");
+            eprintln!(
+                "usage: cargo xtask upstream [--no-fetch]\n       cargo xtask golden\n       cargo xtask assets [atlas|items|reference]"
+            );
             2
         }
     };
     exit(code)
+}
+
+fn assets(args: &[String]) -> i32 {
+    match run_assets(args) {
+        Ok(code) => code,
+        Err(err) => {
+            eprintln!("error {err}");
+            1
+        }
+    }
+}
+
+fn run_assets(args: &[String]) -> Result<i32, String> {
+    let root = git(&["rev-parse", "--show-toplevel"])?;
+    crate::assets::run(Path::new(&root), args)?;
+    Ok(0)
 }
 
 fn golden(_args: &[String]) -> i32 {

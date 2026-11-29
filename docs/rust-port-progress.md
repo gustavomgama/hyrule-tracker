@@ -62,6 +62,7 @@ git -C ../hyrule-play pull
 | Rust overlay spike (after S2) | `.\spikes\overlay\target\release\overlay.exe`, then Ctrl+Alt+L to unlock | Rounded translucent panel over the game, click-through while locked, clicks and a Lock button when unlocked |
 | Rust save reader (after S3) | `.\spikes\gamedata\target\release\gamedata.exe "<save root>\slot_00\progress.sav"` | The entry list for one slot, every value decoded by the Rust parser |
 | Rust live reader (after S4) | `.\spikes\live\target\release\live.exe`, with the game in game | Link's position and scene read from the running game's memory, as the tracker will read them |
+| Fetched image set (after T10) | `cargo +stable-x86_64-pc-windows-gnu xtask assets atlas items` | 417 map images and 114 item icons under `assets/images`, the SVGs recoloured to the app palette |
 | Rust save CLI (after T8) | `cargo run -p gamedata --bin sav -- dump "<save>"`, also `info`, `diff a b`, `names <romfs>` | The same dump, diff and info text the TypeScript tool prints, plus `--json`, `--type`, `--grep` and `--nondefault` |
 | Rust desktop app (after U2) | `cargo run -p app` | Navigation, focus order, page transitions |
 | Rust desktop app, feature complete (after P1) | `cargo run -p app` | Tray, hotkeys, folder dialogs, overlay |
@@ -114,7 +115,7 @@ Phase 1, data and logic.
 - [x] T7 `crates/core`: descriptions, logic, easter eggs
 - [x] T8 `sav` binary: dump, diff, info, names
 - [x] T9 `xtask golden`: dump corpus from the TS tree
-- [ ] T10 `xtask assets`: port the three fetch scripts
+- [x] T10 `xtask assets`: fetch atlas, item and reference images
 
 Phase 2, runtime.
 
@@ -499,8 +500,38 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   11 skipped. Run 46253730108 on `gustavomgama/hyrule-tracker` reports `windows success`, `linux
   success`, `legacy success`.
 
+- T10, 2026-11-29. The three fetch scripts have a Rust home. `xtask/src/assets.rs` fetches the 417
+  atlas images the committed catalogue names, `maps/` first and `media/` second, recolours the 60
+  SVGs off the app palette, fetches the 118 wiki item icons by md5 URL into 128 px lossless WebP,
+  and scrapes the four reference groups with the card regex `scripts/fetch-reference-images.mjs`
+  uses. Output lands in `assets/` with `assets/item-images.json` and
+  `assets/reference-images.json` beside it. HTTP goes through the platform `curl` binary instead of
+  `reqwest`, which removes three of the four duplicate crate versions the tree reported and the
+  licence outside the allow list; one `[bans] skip` for `miniz_oxide@0.8.9` stays because `png`
+  0.18 pins 0.8 next to the 0.9 its own `flate2` resolves. An item candidate answering with a
+  non-404 status is skipped with a warning instead of aborting the run, since
+  `zelda.mtwildwood.net` answers 403 from here and the TypeScript script throws on the first one.
+  The reference scrape cannot be run from this machine for the same reason, so its parsing is
+  proven by `parse_cards_keeps_only_own_group_links_with_images` and the live run is recorded under
+  Owner verification and Blocked. Exit check: `cargo xtask assets atlas items` exits 0 printing
+  `atlas 417 images, 417 fetched` and `items 114 icons, 4 missing`, leaving 60 `.svg` and 357
+  `.webp` under `assets/images/atlas`, 114 under `assets/images/items`, no zero byte file and no
+  palette colour left in the SVGs, and a second run prints `atlas 417 images, 0 fetched`. Full
+  gate: fmt 0, clippy 0, 34 tests passed, `advisories ok, bans ok, licenses ok, sources ok`,
+  `npm run typecheck` 0, `npm run test` 33 files 295 passed 11 skipped, and `cargo xtask upstream`
+  prints `ahead 24 behind 0`, `missing 0`, `pending 0`, `upstream=level`.
+
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.
+
+- T10. The atlas and item fetch are proven here: 417 atlas images and 114 item icons land in
+  `assets/`. The reference scrape is not, because `https://zelda.mtwildwood.net/en-gb/enemies/`
+  answers 403 to this machine even with full browser headers, so `scripts/fetch-reference-images.mjs`
+  fails there too and the parsing is proven by
+  `parse_cards_keeps_only_own_group_links_with_images` instead. From a network the site answers,
+  run `cargo xtask assets reference` on the playtest checkout and answer: do
+  `assets/images/reference` and `assets/reference-images.json` fill with enemies, bosses, places
+  and dungeons cards, and does every file open?
 
 - T6. The companion rows are proven against goldens the loop generated from the TypeScript
   oracle, not against your `data/companion.json`. Once U3 and U4 draw the companion page, pair
@@ -657,4 +688,8 @@ Appended by S1 to S5 as they complete. One paragraph each, dated.
 
 ## Blocked
 
-Empty.
+- T10 reference images. `cargo xtask assets reference` exits 1 with
+  `error 403 https://zelda.mtwildwood.net/en-gb/enemies/` from this machine, and the TypeScript
+  script that defines the behaviour throws on the same response, so the site is what refuses, not
+  the port. Nothing in code to fix: the parsing stays covered by its unit test and the owner step
+  above reruns the live scrape from a network the site serves.

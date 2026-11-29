@@ -40,6 +40,9 @@ data/checklist.local.json
 src/renderer/public/images/*
 !src/renderer/public/images/atlas/
 src/renderer/public/images/atlas/*
+
+# Rust assets: fetched locally via cargo xtask assets, embedded at build time
+assets/
 .playwright-mcp/
 
 # Local agent state
