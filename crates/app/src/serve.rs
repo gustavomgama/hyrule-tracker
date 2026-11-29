@@ -584,13 +584,10 @@ mod tests {
 
     #[test]
     fn a_traversal_out_of_the_root_is_refused() {
-        let root = std::path::Path::new("C:\\app\\dist");
-        assert_eq!(
-            resolve(root, "/index.html"),
-            Some(std::path::PathBuf::from("C:\\app\\dist\\index.html"))
-        );
-        assert!(resolve(root, "/../secret").is_none());
-        assert!(resolve(root, "/a/../../secret").is_none());
+        let root = std::env::temp_dir().join("ht-serve-root");
+        assert_eq!(resolve(&root, "/index.html"), Some(root.join("index.html")));
+        assert!(resolve(&root, "/../secret").is_none());
+        assert!(resolve(&root, "/a/../../secret").is_none());
     }
 
     #[test]
