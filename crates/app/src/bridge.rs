@@ -219,6 +219,19 @@ impl Backend {
                     .map_err(internal)?;
                 Ok(json!(true))
             }
+            "folder:pick" => {
+                let dir = args
+                    .first()
+                    .and_then(Value::as_str)
+                    .filter(|dir| !dir.is_empty() && dir.len() <= 4096);
+                if let Some(dir) = dir {
+                    let path = std::path::Path::new(dir);
+                    if path.is_absolute() {
+                        self.controller.pick_folder(path).map_err(internal)?;
+                    }
+                }
+                Ok(json!(self.state()))
+            }
             "folder:find" => Ok(json!(self.controller.find_save_folders())),
             "folder:select" => {
                 let dir = text_arg(args, 0, "folder")?;

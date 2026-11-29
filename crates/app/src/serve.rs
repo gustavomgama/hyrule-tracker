@@ -391,20 +391,23 @@ async fn handle(State(app): State<Arc<App>>, request: Request) -> Response {
 }
 
 pub fn tracker_rpc(backend: Arc<Mutex<Backend>>) -> Rpc {
+    rpc(backend, false)
+}
+
+pub fn decky_rpc(backend: Arc<Mutex<Backend>>) -> Rpc {
+    rpc(backend, true)
+}
+
+pub fn decky_token() -> Result<String, String> {
+    let mut bytes = [0u8; 24];
+    getrandom::fill(&mut bytes).map_err(|error| format!("no random source: {error}"))?;
+    Ok(bytes.iter().map(|byte| format!("{byte:02x}")).collect())
+}
+
+fn rpc(backend: Arc<Mutex<Backend>>, decky: bool) -> Rpc {
     Arc::new(move |method, args| {
-        let channel = match method {
-            "getState" => "state:get",
-            "getPrefs" => "prefs:get",
-            "pinSlot" => "slot:pin",
-            "selectProfile" => "profile:select",
-            "toggleManual" => "manual:toggle",
-            "setEasterEggFound" => "easter-eggs:set",
-            "answerIdentify" => "identify:answer",
-            "skipIdentify" => "identify:skip",
-            "forgetIdentification" => "identify:forget",
-            "refreshProgress" => "progress:refresh",
-            "scanFolders" => "folder:scan",
-            _ => return Err(RpcError::Unknown),
+        let Some(channel) = channel(decky, method) else {
+            return Err(RpcError::Unknown);
         };
         let mut backend = lock(&backend);
         match backend.call(channel, args) {
@@ -412,6 +415,28 @@ pub fn tracker_rpc(backend: Arc<Mutex<Backend>>) -> Rpc {
             Err(Failure::BadRequest(_)) => Ok(Value::Null),
             Err(_) => Err(RpcError::Failed),
         }
+    })
+}
+
+fn channel(decky: bool, method: &str) -> Option<&'static str> {
+    Some(match method {
+        "getState" => "state:get",
+        "getPrefs" => "prefs:get",
+        "pinSlot" => "slot:pin",
+        "selectProfile" => "profile:select",
+        "toggleManual" => "manual:toggle",
+        "setEasterEggFound" => "easter-eggs:set",
+        "answerIdentify" => "identify:answer",
+        "skipIdentify" => "identify:skip",
+        "forgetIdentification" => "identify:forget",
+        "refreshProgress" => "progress:refresh",
+        "scanFolders" => "folder:scan",
+        "findSaveFolders" if decky => "folder:find",
+        "selectSaveFolder" if decky => "folder:select",
+        "pickSaveFolder" if decky => "folder:pick",
+        "setPrefs" if decky => "prefs:set",
+        "setLanguage" if decky => "locale:set",
+        _ => return None,
     })
 }
 
@@ -550,7 +575,7 @@ fn mime(extension: &str) -> &'static str {
 
 #[cfg(test)]
 mod tests {
-    use super::{allowed_host, percent_decode, resolve};
+    use super::{allowed_host, channel, decky_token, percent_decode, resolve};
 
     #[test]
     fn a_private_address_is_an_allowed_host() {
@@ -595,5 +620,47 @@ mod tests {
         assert_eq!(percent_decode("/a%20b").as_deref(), Some("/a b"));
         assert_eq!(percent_decode("/%zz"), None);
         assert_eq!(percent_decode("/%2"), None);
+    }
+
+    #[test]
+    fn the_decky_methods_are_extra_and_the_shared_ones_stay() {
+        for method in [
+            "getState",
+            "getPrefs",
+            "pinSlot",
+            "selectProfile",
+            "toggleManual",
+            "setEasterEggFound",
+            "answerIdentify",
+            "skipIdentify",
+            "forgetIdentification",
+            "refreshProgress",
+            "scanFolders",
+        ] {
+            assert!(channel(false, method).is_some(), "{method} should map");
+            assert!(channel(true, method).is_some(), "{method} should map");
+        }
+        for (method, target) in [
+            ("findSaveFolders", "folder:find"),
+            ("selectSaveFolder", "folder:select"),
+            ("pickSaveFolder", "folder:pick"),
+            ("setPrefs", "prefs:set"),
+            ("setLanguage", "locale:set"),
+        ] {
+            assert_eq!(channel(false, method), None, "{method} is decky only");
+            assert_eq!(channel(true, method), Some(target));
+        }
+        assert_eq!(channel(true, "dropTables"), None);
+    }
+
+    #[test]
+    fn a_decky_token_is_forty_eight_lowercase_hex_digits_and_fresh() {
+        let first = decky_token().expect("token");
+        let second = decky_token().expect("token");
+        assert_eq!(first.len(), 48);
+        assert!(first
+            .chars()
+            .all(|value| matches!(value, '0'..='9' | 'a'..='f')));
+        assert_ne!(first, second);
     }
 }

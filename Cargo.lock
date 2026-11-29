@@ -24,6 +24,7 @@ dependencies = [
  "axum",
  "core",
  "gamedata",
+ "getrandom",
  "model",
  "serde",
  "serde_json",

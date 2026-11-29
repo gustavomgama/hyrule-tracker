@@ -151,6 +151,22 @@ fn bad_arguments_are_rejected_without_touching_settings() {
 }
 
 #[test]
+fn picking_a_folder_answers_with_state_and_ignores_a_bad_argument() {
+    let dir = TempDir::new("bridge-pick");
+    let mut backend = backend(&dir, "2.0.7");
+    for args in [vec![], vec![json!("relative/dir")], vec![json!(5)]] {
+        let state = backend.call("folder:pick", &args).expect("state");
+        assert!(state.is_object(), "{args:?} should answer with state");
+    }
+    let empty = dir.path().join("no-saves");
+    fs::create_dir_all(&empty).expect("mkdir");
+    let state = backend
+        .call("folder:pick", &[json!(empty.to_string_lossy())])
+        .expect("picked");
+    assert!(state.is_object());
+}
+
+#[test]
 fn the_locale_is_written_to_settings() {
     let dir = TempDir::new("bridge-locale");
     let mut backend = backend(&dir, "2.0.7");

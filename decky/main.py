@@ -17,6 +17,25 @@ class Plugin:
     def _log_file(self):
         return Path(decky.DECKY_PLUGIN_LOG_DIR) / "tracker.log"
 
+    def _binary(self, root):
+        for name in ("htbridge", "htbridge.exe"):
+            candidate = root / "bin" / name
+            if candidate.exists():
+                return candidate
+        return None
+
+    def _command(self, root, runtime, version):
+        binary = self._binary(root)
+        if binary is not None:
+            return [
+                str(binary),
+                "--data", str(root),
+                "--settings", str(runtime / "settings.json"),
+                "--version", version,
+                "--serve", "--decky",
+            ]
+        return [str(root / "bin" / "node"), str(root / "server.mjs"), str(root), str(runtime), version]
+
     async def get_tracker(self):
         async with self._lock:
             if self._process is not None and self._process.returncode is None and self._url:
@@ -31,8 +50,7 @@ class Plugin:
                 log.write(f"Starting Hyrule Tracker {version}\n".encode())
                 log.flush()
                 self._process = await asyncio.create_subprocess_exec(
-                    str(root / "bin" / "node"), str(root / "server.mjs"),
-                    str(root), str(runtime), version,
+                    *self._command(root, runtime, version),
                     stdout=asyncio.subprocess.PIPE, stderr=log,
                 )
             try:
@@ -49,7 +67,7 @@ class Plugin:
             except BaseException:
                 await self._stop()
                 raise
-            # Node writes its stdout to a pipe synchronously on Linux: a pipe nobody reads fills up and stops the
+            # The tracker writes its stdout to a pipe synchronously on Linux: a pipe nobody reads fills up and stops the
             # tracker. Everything after the address goes to the log.
             self._drain = asyncio.create_task(self._copy_output(self._process))
             return {"url": self._url, "home": decky.DECKY_USER_HOME}

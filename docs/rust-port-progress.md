@@ -68,6 +68,7 @@ git -C ../hyrule-play pull
 | Frozen 2.0.7 UI on the Rust controller (after T18) | `npx tsx scripts/saves-fixtures.ts`, then `npx electron scripts/bridge-main.cjs --fixture local/saves-fixture/discover` | The shipped renderer driven by `htbridge`: game picker, sidebar, checklist, prefs and a live state event |
 | Rust desktop app, feature complete (after P1) | `cargo run -p app` | Tray, hotkeys, folder dialogs, overlay |
 | LAN page on the Rust binary (after T20) | `npm run build`, then `cargo run -p app --bin htbridge -- --settings "$env:APPDATA\hyrule-tracker\settings.json" --data . --serve` | The same tracker page on your phone at `http://<this machine>:5184/`, answered by Rust |
+| Decky panel on the Rust binary (after T21) | `npm run build`, then `cargo run -p app --bin htbridge -- --settings "$env:TEMP\decky-settings.json" --data . --serve --decky` | The one line address it prints, opened in a browser with `?decky=1`, serves the panel from Rust |
 
 Exact binary and manifest names above are what the plan creates; a task that changes one
 fixes this table in the same commit.
@@ -130,7 +131,8 @@ Phase 2, runtime.
 - [x] T18 stdio bridge so the frozen Electron UI runs against the Rust controller
 - [x] T19 End-to-end parity run over every fixture
 - [x] T20 `--serve`: axum, static `dist/` bundle, JSON and SSE parity with `lan.ts`
-- [ ] T21 Decky launcher spawns the Rust binary instead of `decky-server`
+- [x] T21 Decky launcher spawns the Rust binary instead of `decky-server`
+- [ ] T21a Stage the Linux binary into the Decky zip so `bin/htbridge` exists
 - [ ] T22 `xtask web`: build the bundle with vite through Node
 - [ ] T23 NX2Saria tracker API: progress and place over `127.0.0.1:6545`
 - [ ] T24 Rekarina live tables at their fixed layout
@@ -713,11 +715,44 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   CI caught one portability bug: the traversal unit test pinned a Windows root, so it passed here
   and failed on Linux; it now builds the root from `std::env::temp_dir`. Run 46277059659 on
   `gustavomgama/hyrule-tracker` reports `windows success`, `linux success`, `legacy success`.
+- T21, 2026-11-29. The Decky panel is served by the Rust bridge. `htbridge --decky` binds port 0 on
+  127.0.0.1 with root `<app dir>/ui` and an unguessable `/<48 hex>/` base path, prints
+  `{"url": "http://127.0.0.1:<port>/<token>/?decky=1[&locale=xx]"}` as its only startup line, then
+  logs every request as `<iso8601> <line>`, which is what `src/main/decky-server.ts` does.
+  `serve::decky_rpc` adds `findSaveFolders`, `selectSaveFolder`, `pickSaveFolder`, `setPrefs` and
+  `setLanguage` on top of the eleven shared names, and `folder:pick` is the new bridge channel behind
+  `pickSaveFolder`. `decky/main.py` now prefers `bin/htbridge` (or `bin/htbridge.exe`) with
+  `--data <root> --settings <runtime>/settings.json --version <ver> --serve --decky` and keeps the
+  `bin/node server.mjs` fallback, so the shipped zip behaves as before until T21a stages the Linux
+  binary. Parity is proven by `scripts/decky-parity.mjs`, which starts the real TypeScript server
+  through `tsx` and the Rust binary over the same bundle and prints `every row matches` for ten rows:
+  `ok page under token 200`, `ok page with the decky query 200`, `ok page without a token 404`,
+  `ok wrong token 404`, `ok rpc over get 405`, and the five Decky methods, all from one settings file
+  carrying `{"locale":"pt-BR"}`, so both addresses end in `&locale=pt-BR`. The launcher itself is
+  proven by `scripts/decky-launch.py`: it stages a plugin directory with `bin/htbridge.exe`, `ui` and
+  `data` junctions and a stand-in `decky` module, imports `decky/main.py`, and `get_tracker()`
+  returns `http://127.0.0.1:63678/<48 hex>/?decky=1`, the page answers 200, `findSaveFolders`
+  answers 9 folders, the log names the port, a second call reuses the server, `_unload` stops it and
+  the node argv comes back when the binary is absent. Full gate: fmt 0, clippy 0,
+  `nextest run --workspace` 120 passed, `advisories ok, bans ok, licenses ok, sources ok`,
+  `npm run typecheck` 0, `npm run test` 33 files 295 passed 11 skipped, `node scripts/serve-parity.mjs`
+  `every row matches`, and `cargo xtask upstream` prints `ahead 48 behind 0`, `missing 0`,
+  `pending 0`, `upstream=level`. Playtest row 71 is live.
 
 
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.
 
+- T21. The machine part is proven here: `scripts/decky-parity.mjs` runs the real
+  `src/main/decky-server.ts` beside the Rust binary and `scripts/decky-launch.py` runs `decky/main.py`
+  end to end, so the address line, the token base path, the refusals and the Decky methods are
+  checked without a Deck. What is not proven is Decky Loader itself. On a Steam Deck with Decky
+  Loader, enable developer mode, run `npm run build`, then `npm run dist:decky` and copy the plugin
+  into `~/homebrew/plugins/hyrule-tracker` (or install the zip through the Decky CLI), restart the
+  plugin host and open the panel. Answer: does the panel load the tracker page, are the ticks and
+  the save folder round trips working, does `get_log` show the `Tracker listening on port` line, and
+  does the panel come back after a plugin reload? Until T21a stages the binary the zip still ships
+  `bin/node`, so the plugin runs the Node server and the same questions apply to it.
 - T20. The machine part is proven here: `scripts/serve-parity.mjs` compares both servers row by row
   and `crates/app/tests/serve.rs` drives the handler rows over a raw socket, so the page, the
   refusals and the event stream are checked without a browser. What is not proven is a real phone on

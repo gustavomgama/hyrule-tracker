@@ -408,6 +408,20 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-11-29: T21 adds `getrandom` 0.4 to `crates/app` for the Decky token. Node builds the base
+  path from `randomBytes(24)` and the panel is useless without an unguessable one, so the crate that
+  already sits in `Cargo.lock` as a build dependency of `cc` is cheaper than a hand-rolled entropy
+  read per platform. `serve::decky_token` hex-encodes 24 bytes, the same 48 lowercase digits.
+- 2026-11-29: T21 adds one bridge channel, `folder:pick`, because `decky-server.ts` exposes
+  `pickSaveFolder` and no existing channel opens a folder without scanning first. `serve.rs` keeps
+  the name map in `channel(decky, method)`, so `tracker_rpc` still carries the eleven `trackerRpc`
+  names and phone LAN parity with `lan.ts` cannot drift, while `decky_rpc` adds the five Decky names.
+- 2026-11-29: T21 runs the Decky panel on the same `--serve` backend rather than a second server, so
+  `htbridge --serve --decky` differs only in root, port, host, base path and RPC table. Two known
+  divergences from `decky-server.ts`, both invisible to the panel: Node passes `noLive: true`, so the
+  Rust bridge keeps refreshing on its own poll delay, and Node writes snapshots under
+  `<userData>/snapshots` where the Rust side writes none yet, because snapshots are still a pending
+  task in the plan.
 - 2026-11-29: T20 adds `axum` 0.8.9, `tokio` and `tokio-stream` to `crates/app` rather than a
   hand-rolled HTTP server, because the Node oracle relies on chunked framing, keep-alive, SSE and
   header parsing that a thread and a `TcpStream` would only reimplement worse. `tower-http` is
