@@ -655,7 +655,8 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   saves live in `test-fixtures/` because `test/parser.test.ts` reads every `.sav` under `fixtures/` as
   a real save. Three risks are named in the plan: NFKD versus ASCII normalization of region names,
   `localeCompare` versus byte ordering of the available list, and alias regions the checklist does not
-  contain.
+  contain. The first CI run failed on identical content because the Windows checkout turned
+  `answers.txt` into CRLF while the script writes LF, so the comparison now normalizes line endings.
 - T18, 2026-11-29. The shipped 2.0.7 renderer, preload and CSS run unmodified against `htbridge`.
   `scripts/bridge-main.cjs` registers the 38 invoke channels and the three no-op update channels,
   forwards the bridge's state events, fakes the roots for a fixture case and clears localStorage so

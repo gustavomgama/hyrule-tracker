@@ -152,5 +152,5 @@ fn the_state_matches_the_typescript_bridge_for_fixture_saves() {
         lines.extend(lines_of(&state, case));
         controller.stop();
     }
-    assert_eq!(lines.join("\n") + "\n", golden);
+    assert_eq!(lines.join("\n") + "\n", golden.replace("\r\n", "\n"));
 }

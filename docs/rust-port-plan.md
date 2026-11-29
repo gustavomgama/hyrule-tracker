@@ -449,6 +449,9 @@ because it is deferred by instruction rather than scoped.
   difference would not be caught. An alias region such as `hyrulecastle` names regions the checklist
   may not contain, and both trees return the alias without filtering, which is parity but looks like a
   bug.
+- 2026-11-29: the AppState golden is read with `\r\n` normalized to `\n` before the comparison. The
+  Windows CI checkout turns the line endings of `test-fixtures/state/answers.txt` into CRLF while the
+  TypeScript script writes LF, which failed the first CI run on identical content.
 - 2026-11-29: T18 leaves five surfaces empty in the state it builds: `SlotSummary.area`,
   `can_be_adult`, `available`, `area_regions`, the companion and atlas payloads, the placements
   and world markers, the play log, `lan`, the overlay visibility, the snapshots, toasts and
