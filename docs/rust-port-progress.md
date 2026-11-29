@@ -21,8 +21,9 @@ is open-ended: anything the goal still needs that no box covers becomes a new bo
 
 1. First unchecked box, top to bottom. No reordering, no skipping ahead.
 2. `git fetch upstream` first. Before T0 exists, read `docs/upstream-sync.md` by hand and add
-   a row for any upstream commit missing from it. After T0, run `cargo xtask upstream` and
-   triage every commit it names. A `pending` row stops port work for that turn.
+   a row for any upstream commit missing from it. After T0, run
+   `cargo +stable-x86_64-pc-windows-gnu xtask upstream` and triage every commit it names. A
+   `pending` row stops port work for that turn.
 3. S1 to S5 are throwaway cargo projects in `spikes/`. T1 creates the real workspace and
    ports whatever survives. A spike never waits for the workspace.
 4. Tick a box only when its exit check in the plan passes on this machine.
@@ -102,7 +103,7 @@ Phase 0, spikes.
 
 Phase 1, data and logic.
 
-- [ ] T0 `upstream` remote, `docs/upstream-sync.md` ledger, `cargo xtask upstream`, daily workflow
+- [x] T0 `upstream` remote, `docs/upstream-sync.md` ledger, `cargo xtask upstream`, daily workflow
 - [ ] T1 Workspace, five crates, `xtask`, gate, CI
 - [ ] T2 `crates/model`: all types, serde round-trip
 - [ ] T3 `gamedata`: murmur3, parser, diff
@@ -217,6 +218,22 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   executable byte-identical afterwards, so the verification actually gates the replace rather
   than logging over it. `cargo +stable-x86_64-pc-windows-gnu build --release` finishes in 37.00 s
   from cold, reqwest and tokio included.
+- T0, 2026-11-29. The fork now has a gate that cannot silently miss upstream work. The
+  `upstream` remote and the `docs/upstream-sync.md` ledger were already in the tree; `xtask`
+  is a standalone crate (`xtask/`, its own empty `[workspace]`, folded into the real workspace
+  by T1) reached through the `.cargo/config.toml` alias, and its `upstream` subcommand reads
+  the ledger table, takes the row with area `baseline` as the sync point, lists `git log`
+  commits from `baseline..upstream/master` and prints the verdict.
+  `cargo +stable-x86_64-pc-windows-gnu xtask upstream` prints `upstream master 9643ecf
+  Release 2.0.7`, `baseline 9643ecf`, `after baseline 0`, `ledger rows 1`, `pending 0`,
+  `ahead 5 behind 0`, `missing 0`, `upstream=level`, exit 0. Moving the baseline row to
+  `5009098`, the parent of the release commit, plants real drift: the gate names `9643ecf`
+  with its date and subject, prints `missing 1` and `upstream=drift`, exit 1, and returns to
+  exit 0 once the row is restored. `cargo test --manifest-path xtask/Cargo.toml` passes 6 of
+  6, including `planted_drift_fails_the_gate`, the rejected baseline and the rejected
+  disposition. `.github/workflows/upstream.yml` runs the gate daily at 06:00 UTC, on every
+  pull request and on demand, with full history, the `upstream` remote added, and the output
+  piped into the step summary under `set -o pipefail` so a drift fails the job.
 
 ## Owner verification
 

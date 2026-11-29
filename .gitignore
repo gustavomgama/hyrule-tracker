@@ -15,6 +15,7 @@ data/local/
 
 # Build output
 node_modules/
+target/
 dist/
 dist-electron/
 release/

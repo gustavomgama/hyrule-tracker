@@ -1,0 +1,20 @@
+name: upstream
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+  pull_request:
+
+jobs:
+  ledger:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Gate
+        run: |
+          set -euo pipefail
+          git remote add upstream https://github.com/jv-prado/hyrule-tracker.git
+          cargo xtask upstream | tee -a "$GITHUB_STEP_SUMMARY"

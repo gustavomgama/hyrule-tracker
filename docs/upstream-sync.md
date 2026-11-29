@@ -25,9 +25,16 @@ cargo xtask upstream
 ```
 
 Fetches `upstream/master`, reads this file, prints every upstream commit after the baseline
-that has no row, exits 1 if that list is non-empty. `.github/workflows/upstream.yml` runs it
-daily at 06:00 UTC and on every pull request. Issues are disabled on this fork, so the alarm
-is a failing scheduled job plus its step summary, which emails the owner.
+that has no row, exits 1 if that list is non-empty. `--no-fetch` uses the refs already on
+disk. The last two lines are the verdict: `missing <n>` and `upstream=level` or
+`upstream=drift`. It also exits 1 when there is no row with area `baseline`, when a
+disposition is outside the four above, and when the baseline is not an ancestor of both
+`upstream/master` and `HEAD`. `.github/workflows/upstream.yml` runs it daily at 06:00 UTC, on
+every pull request and on demand. Issues are disabled on this fork, so the alarm is a failing
+job plus its step summary, which emails the owner.
+
+On this machine the default toolchain is MSVC without build tools, so the local form is
+`cargo +stable-x86_64-pc-windows-gnu xtask upstream`.
 
 Every loop iteration starts with that command. Triage order when it reports commits:
 
