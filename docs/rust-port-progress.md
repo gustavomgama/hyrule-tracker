@@ -562,7 +562,9 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   Full gate: fmt 0, clippy 0, `nextest run --workspace` 61 passed, `advisories ok, bans ok,
   licenses ok, sources ok`, `npm run typecheck` 0, `npm run test` 33 files 295 passed 11 skipped,
   and `cargo xtask upstream` prints `ahead 28 behind 0`, `missing 0`, `pending 0`, `upstream=level`.
-  Nothing player visible yet, so the Playtest table is unchanged.
+  Run 46256504030 on `gustavomgama/hyrule-tracker` reports `windows success`, `linux success`,
+  `legacy success`. Nothing player visible yet, so the Playtest table is unchanged.
+
 
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.
