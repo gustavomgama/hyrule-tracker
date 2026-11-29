@@ -578,7 +578,9 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   Full gate: fmt 0, clippy 0, `nextest run --workspace` 71 passed, `advisories ok, bans ok,
   licenses ok, sources ok`, `npm run typecheck` 0, `npm run test` 33 files 295 passed 11 skipped, and
   `cargo xtask upstream` prints `ahead 30 behind 0`, `missing 0`, `pending 0`, `upstream=level`.
-  Nothing shows in the iced window yet, so the Playtest table is unchanged.
+  Nothing shows in the iced window yet, so the Playtest table is unchanged. Run 46261749927 on
+  `gustavomgama/hyrule-tracker` reports `windows success`, `linux success`, `legacy success`; the
+  linux job builds and tests `crates/app` without the Windows code, which proves the stub path.
 
 
 ## Owner verification
