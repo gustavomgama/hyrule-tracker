@@ -65,6 +65,7 @@ git -C ../hyrule-play pull
 | Fetched image set (after T10) | `cargo +stable-x86_64-pc-windows-gnu xtask assets atlas items` | 417 map images and 114 item icons under `assets/images`, the SVGs recoloured to the app palette |
 | Rust save CLI (after T8) | `cargo run -p gamedata --bin sav -- dump "<save>"`, also `info`, `diff a b`, `names <romfs>` | The same dump, diff and info text the TypeScript tool prints, plus `--json`, `--type`, `--grep` and `--nondefault` |
 | Rust desktop app (after U2) | `cargo run -p app` | Navigation, focus order, page transitions |
+| Frozen 2.0.7 UI on the Rust controller (after T18) | `npx tsx scripts/saves-fixtures.ts`, then `npx electron scripts/bridge-main.cjs --fixture local/saves-fixture/discover` | The shipped renderer driven by `htbridge`: game picker, sidebar, checklist, prefs and a live state event |
 | Rust desktop app, feature complete (after P1) | `cargo run -p app` | Tray, hotkeys, folder dialogs, overlay |
 | LAN page on the Rust binary (after T20) | `cargo run -p app -- --serve` | The same tracker page on your phone, answered by Rust |
 
@@ -125,6 +126,7 @@ Phase 2, runtime.
 - [x] T15 Controller state machine: folders, slots, pins, manual ticks
 - [x] T16 Identifications: ask, answer, skip, forget, export
 - [x] T17 ToTK and BotW trackers
+- [ ] T18a Rust `AppState` assembly so the frozen UI shows the checklist, prefs and summary
 - [ ] T18 stdio bridge so the frozen Electron UI runs against the Rust controller
 - [ ] T19 End-to-end parity run over every fixture
 - [ ] T20 `--serve`: axum, static `dist/` bundle, JSON and SSE parity with `lan.ts`

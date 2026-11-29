@@ -1,3 +1,4 @@
+pub mod bridge;
 pub mod changelog;
 pub mod clock;
 pub mod controller;
@@ -5,6 +6,7 @@ pub mod errorlog;
 pub mod live;
 pub mod savagewind;
 pub mod settings;
+pub mod state;
 pub mod totk;
 pub mod validate;
 pub mod watcher;

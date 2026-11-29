@@ -306,6 +306,7 @@ web bundle's server moves from Node to Rust.
 | T15 | Controller state machine: folders, slots, pins, manual ticks | Parity against the bridge |
 | T16 | Identifications: ask, answer, skip, forget, export | Parity |
 | T17 | ToTK and BotW trackers | Parity |
+| T18a | Rust `AppState` assembly for the frozen UI | The checklist, prefs, summary and status equal the TypeScript bridge for a fixture save |
 | T18 | stdio bridge so the frozen Electron UI runs against the Rust controller | The 2.0.7 UI works end to end |
 | T19 | End-to-end parity run over every fixture | Empty diff |
 | T20 | `--serve`: axum, static `dist/` bundle, JSON and SSE parity with `lan.ts` | A phone loads the tracker from the Rust binary, responses equal to the Node server |
@@ -406,6 +407,34 @@ because it is deferred by instruction rather than scoped.
    so an edge that ever becomes reachable fails the golden instead of drifting quietly.
 
 ## Change log
+
+- 2026-11-29: T18 found that no Rust `AppState` assembly exists for the frozen renderer. The
+  TypeScript side builds that object in `src/main/state.ts` from the controller, the checklist,
+  the prefs and the save, and the bridge can only forward what it is handed, so the exit check
+  "The 2.0.7 UI works end to end" cannot pass from a bridge alone. Rule 8 adds T18a for the
+  assembly in the same commit that found the gap.
+- 2026-11-29: T18 adds `scripts/bridge-main.cjs`, a plain CommonJS Electron harness that runs the
+  shipped preload and renderer against `htbridge` instead of the Node controller. It registers
+  the 38 invoke channels and the three no-op update channels, forwards the bridge's state events
+  with `webContents.send`, fakes the roots for a fixture case, and clears the renderer's
+  localStorage so every run starts on the game picker. `--smoke` proves the round trip:
+  `npx electron scripts/bridge-main.cjs --smoke --expect-status ok --fixture
+  local/saves-fixture/discover` prints `bridge smoke ok` and exits 0 with status `ok`, two
+  slots, 22 categories, prefs round-tripped, a manual toggle and a state event, then clicks into
+  Ocarina of Time and into the checklist and finds 3285 characters of rendered tracker.
+- 2026-11-29: `scripts/saves-fixtures.ts` gains a `discover` case and a `strictSave` helper. The
+  existing `port-save` case keeps the versioned Port layout, which neither tree detects because
+  `subdirsToScan` drops `stable` before `v3.2.0`; the golden answers confirm it, so the fixture
+  is a picked-folder case, not a scan case. `discover` is a `home/Games/Triforce` install with
+  two strict saves, which both trees find by name, and it is what the harness boots against.
+  Goldens are appends only: `fixtures/saves/answers.txt` plus eight lines and
+  `fixtures/saves/manifest.txt` plus fifteen.
+- 2026-11-29: T18 leaves five surfaces empty in the state it builds: `SlotSummary.area`,
+  `can_be_adult`, `available`, `area_regions`, the companion and atlas payloads, the placements
+  and world markers, the play log, `lan`, the overlay visibility, the snapshots, toasts and
+  activity feed. `folder:find` also skips the NX2navi auto-detect side effect, and the harness
+  polls `progress:refresh` on a fixed eight seconds instead of the 8, 30 and 60 second backoff.
+  Each is a named gap for T18a and T19, not a silent simplification.
 
 - 2026-11-29: T16 puts identification in the controller, replacing the `collectIdentifications`,
   `answerIdentify`, `skipIdentify`, `forgetIdentification` and `exportLearned` half of

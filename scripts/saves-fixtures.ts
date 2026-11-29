@@ -294,13 +294,17 @@ const ACC_B = 'fedcba9876543210fedcba9876543210';
 const TITLE = '0400486024DEC000';
 const ONE_BYTE = Buffer.from([0]);
 
+function strictSave(): Buffer {
+  return new Save().int('total_rupees', 42).bool('got_map', true).flags([0x3f93_661d_8e17_c1d0n]).build();
+}
+
 function portSave(): void {
   begin('port-save');
   const build = 'home/Games/Port/stable/v3.2.0';
   const save = `${build}/user/save`;
   file(`${build}/Longshot.exe`, ONE_BYTE);
 
-  const strict = new Save().int('total_rupees', 42).bool('got_map', true).flags([0x3f93_661d_8e17_c1d0n]).build();
+  const strict = strictSave();
   dir(`${save}/${UID_A}/slot_00`);
   file(`${save}/${UID_A}/slot_00/progress.sav`, strict);
   file(`${save}/${UID_A}/slot_00/caption.sav`, caption([2005, 6, 7, 8, 9, 10]));
@@ -464,10 +468,31 @@ function noSlots(): void {
   q('stable', 'home/missing.sav');
 }
 
+function discover(): void {
+  begin('discover');
+  const user = `home/Games/Triforce/user/save/${UID_A}`;
+  const slots: [string, number][] = [
+    ['slot_00', 1117000000],
+    ['slot_01', 1323000000],
+  ];
+  for (const [slot, seconds] of slots) {
+    dir(`${user}/${slot}`);
+    file(`${user}/${slot}/progress.sav`, strictSave());
+    file(`${user}/${slot}/caption.sav`, caption([2011, 12, 13, 14, 15, 16]));
+    mtime(`${user}/${slot}/progress.sav`, seconds);
+  }
+  q('resolve', 'home/Games/Triforce');
+  q('slots', user);
+  q('most', user);
+  q('label', user);
+  q('programs', '-', 1, 'home/Games/Triforce');
+  q('profileid', user);
+}
+
 async function main(): Promise<void> {
   rmSync(work, { recursive: true, force: true });
   mkdirSync(golden, { recursive: true });
-  const cases = [portSave, emulatorNand, layouts, captions, noSlots];
+  const cases = [portSave, emulatorNand, layouts, captions, noSlots, discover];
   const manifest: string[] = [];
   for (const build of cases) {
     build();

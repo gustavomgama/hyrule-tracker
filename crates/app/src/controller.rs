@@ -119,6 +119,10 @@ impl Controller {
         &self.settings
     }
 
+    pub fn settings_mut(&mut self) -> &mut SettingsStore {
+        &mut self.settings
+    }
+
     pub fn user_dir(&self) -> Option<&Path> {
         self.user_dir.as_deref()
     }
@@ -142,6 +146,10 @@ impl Controller {
     pub fn save(&self) -> Option<&GameDataFile> {
         let slot = self.active_slot.as_ref()?;
         self.cache.get(slot).map(|(_, data)| data)
+    }
+
+    pub fn tracker(&self) -> &Tracker {
+        &self.tracker
     }
 
     pub fn start(&mut self) -> io::Result<FolderOutcome> {

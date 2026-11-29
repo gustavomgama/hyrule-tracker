@@ -204,3 +204,11 @@ time home/tiny.bin -
 time home/missing.sav -
 stable home/tiny.bin error
 stable home/missing.sav error
+case discover
+resolve home/Games/Triforce home/Games/Triforce/user/save/5a3c9e1f0b7d24680000000000000001
+slot slot_00 home/Games/Triforce/user/save/5a3c9e1f0b7d24680000000000000001/slot_00/progress.sav home/Games/Triforce/user/save/5a3c9e1f0b7d24680000000000000001/slot_00/caption.sav 2011-12-13T14:15:16
+slot slot_01 home/Games/Triforce/user/save/5a3c9e1f0b7d24680000000000000001/slot_01/progress.sav home/Games/Triforce/user/save/5a3c9e1f0b7d24680000000000000001/slot_01/caption.sav 2011-12-13T14:15:16
+most home/Games/Triforce/user/save/5a3c9e1f0b7d24680000000000000001 slot_01
+label home/Games/Triforce/user/save/5a3c9e1f0b7d24680000000000000001 Triforce
+programof Triforce home/Games/Triforce/user/save/5a3c9e1f0b7d24680000000000000001
+profileid home/Games/Triforce/user/save/5a3c9e1f0b7d24680000000000000001 5A3C9E1F0B7D24680000000000000001
