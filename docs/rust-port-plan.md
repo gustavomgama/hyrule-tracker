@@ -407,6 +407,20 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-11-29: T16 puts identification in the controller, replacing the `collectIdentifications`,
+  `answerIdentify`, `skipIdentify`, `forgetIdentification` and `exportLearned` half of
+  `src/main/controller.ts`. `Controller` now owns a `htcore::Tracker`, `refresh` keeps the last shown
+  save and the last shown save per slot so only a watcher tick compares two playthroughs, and a save
+  that lost more than three flags counts as another playthrough. Five tests in
+  `crates/app/tests/controller.rs` cover the ask, the skip, the dedupe, the auto learn, the gate and
+  the export. The plan exit check, parity, cannot run before T18 exists, so this turn proves the
+  rules against synthetic saves and T19 owns the parity run.
+- 2026-11-29: T16 leaves two halves of the TypeScript path for later. The identify log entries need a
+  `ChangeLog`, which needs the app data directory the controller does not hold yet, so they land with
+  the wiring task. Toasts are the interface half and land with U1 to U4. `answerIdentify`,
+  `skipIdentify` and `forgetIdentification` do not refresh themselves: the TypeScript caller awaits a
+  refresh and the Rust caller does the same.
+
 - 2026-11-29: T15 puts the folder, slot, pin and manual tick state machine in
   `crates/app/src/controller.rs`, replacing the selection half of `src/main/controller.ts`:
   `start`, `scanFolders`, `findSaveFolders`, `selectSaveFolder`, `useFolder`, `refresh`,

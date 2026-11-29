@@ -1,4 +1,5 @@
 use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver};
@@ -11,9 +12,13 @@ use gamedata::saves::{
     profile_id_of, read_save_stable, resolve_picked_folder, resolve_user_folders, ProfileInfo,
     Roots, SaveError, SlotInfo,
 };
-use model::state::{AppStatus, SlotMode};
+use htcore::pools::{Identifications, LearnedGroup};
+use htcore::Tracker;
+use model::state::{AppStatus, IdentifyRequest, SlotMode};
 use model::tracker::SaveFolderChoice;
+use serde_json::{json, Value};
 
+use crate::clock;
 use crate::settings::SettingsStore;
 use crate::watcher::{spawn, WatchHandle, DEBOUNCE_MS, POLL_MS};
 
@@ -64,11 +69,14 @@ pub struct Refresh {
     pub manual: BTreeMap<String, bool>,
     pub reread: bool,
     pub error: Option<SaveError>,
+    pub identify: Vec<IdentifyRequest>,
+    pub learned_count: usize,
 }
 
 pub struct Controller {
     settings: SettingsStore,
     roots: Roots,
+    tracker: Tracker,
     user_dir: Option<PathBuf>,
     source_label: Option<String>,
     profiles: Vec<ProfileInfo>,
@@ -77,18 +85,22 @@ pub struct Controller {
     poll_delay_ms: u64,
     watch: Option<(WatchHandle, Receiver<()>)>,
     cache: BTreeMap<String, (f64, GameDataFile)>,
+    shown: Option<(String, f64, GameDataFile)>,
+    shown_by_slot: BTreeMap<String, (f64, GameDataFile)>,
     detected: BTreeSet<String>,
 }
 
 impl Controller {
-    pub fn new(settings: SettingsStore) -> Self {
-        Self::with_roots(settings, Roots::from_env())
+    pub fn new(settings: SettingsStore, tracker: Tracker) -> Self {
+        Self::with_roots(settings, Roots::from_env(), tracker)
     }
 
-    pub fn with_roots(settings: SettingsStore, roots: Roots) -> Self {
+    pub fn with_roots(settings: SettingsStore, roots: Roots, mut tracker: Tracker) -> Self {
+        tracker.set_learned(&settings.data.learned);
         Self {
             settings,
             roots,
+            tracker,
             user_dir: None,
             source_label: None,
             profiles: Vec::new(),
@@ -97,6 +109,8 @@ impl Controller {
             poll_delay_ms: POLL_FIRST_MS,
             watch: None,
             cache: BTreeMap::new(),
+            shown: None,
+            shown_by_slot: BTreeMap::new(),
             detected: BTreeSet::new(),
         }
     }
@@ -254,7 +268,7 @@ impl Controller {
         self.use_folder(Some(&dir), manual)
     }
 
-    pub fn refresh(&mut self, force: bool) -> Refresh {
+    pub fn refresh(&mut self, from_watcher: bool, force: bool) -> Refresh {
         let Some(user) = self.user_dir.clone() else {
             return self.idle(AppStatus::NoFolder);
         };
@@ -273,6 +287,13 @@ impl Controller {
             return self.idle(AppStatus::NoSlots);
         };
 
+        let previous = if pinned.is_some() {
+            self.shown_by_slot.get(&slot.name).cloned()
+        } else {
+            self.shown
+                .as_ref()
+                .map(|(_, mtime, data)| (*mtime, data.clone()))
+        };
         let mut reread = false;
         let mut error = None;
         let known = self.cache.get(&slot.name).map(|(mtime, _)| *mtime);
@@ -285,6 +306,21 @@ impl Controller {
                 }
                 Err(failure) => error = Some(failure),
             }
+        }
+        if let Some(data) = self.cache.get(&slot.name).map(|(_, data)| data.clone()) {
+            if let Some((shown_ms, shown_data)) = &previous {
+                let lost = shown_data
+                    .bool64
+                    .iter()
+                    .filter(|flag| !data.bool64.contains(*flag))
+                    .count();
+                if from_watcher && slot.mtime_ms > *shown_ms && lost <= 3 {
+                    self.collect_identifications(shown_data, &data);
+                }
+            }
+            self.shown_by_slot
+                .insert(slot.name.clone(), (slot.mtime_ms, data.clone()));
+            self.shown = Some((slot.name.clone(), slot.mtime_ms, data));
         }
 
         self.active_slot = Some(slot.name.clone());
@@ -329,6 +365,8 @@ impl Controller {
             manual,
             reread,
             error,
+            identify: self.settings.data.pending_identify.clone(),
+            learned_count: self.settings.data.learned.len(),
         }
     }
 
@@ -402,6 +440,126 @@ impl Controller {
         Ok(ticked)
     }
 
+    pub fn answer_identify(&mut self, request_id: &str, item_ids: &[String]) -> io::Result<bool> {
+        let Some(question) = self
+            .settings
+            .data
+            .pending_identify
+            .iter()
+            .find(|request| request.id == request_id)
+            .cloned()
+        else {
+            return Ok(false);
+        };
+        if item_ids.len() as f64 != question.pick {
+            return Ok(false);
+        }
+        let at = clock::iso8601(clock::now_ms());
+        self.settings.update(|settings| {
+            settings.learned.push(LearnedGroup {
+                flags: question.flags.clone(),
+                items: item_ids.to_vec(),
+                at: Some(at),
+                area: None,
+            });
+            settings
+                .pending_identify
+                .retain(|request| request.id != request_id);
+            for request in &mut settings.pending_identify {
+                request
+                    .candidates
+                    .retain(|candidate| !item_ids.contains(&candidate.id));
+                if let Some(others) = request.others.as_mut() {
+                    others.retain(|candidate| !item_ids.contains(&candidate.id));
+                }
+            }
+        })?;
+        self.tracker.set_learned(&self.settings.data.learned);
+        Ok(true)
+    }
+
+    pub fn skip_identify(&mut self, request_id: &str) -> io::Result<()> {
+        self.settings.update(|settings| {
+            settings
+                .pending_identify
+                .retain(|request| request.id != request_id);
+        })
+    }
+
+    pub fn forget_identification(&mut self, item_id: &str) -> io::Result<()> {
+        self.settings.update(|settings| {
+            settings
+                .learned
+                .retain(|group| !group.items.iter().any(|id| id == item_id));
+        })?;
+        self.tracker.set_learned(&self.settings.data.learned);
+        Ok(())
+    }
+
+    pub fn export_learned(&self, app_dir: &Path) -> io::Result<String> {
+        let file = app_dir.join("data").join("save-mapping.json");
+        let mut mapping: Value =
+            serde_json::from_str(&fs::read_to_string(&file)?).map_err(io::Error::other)?;
+        let entries = mapping
+            .get_mut("entries")
+            .and_then(Value::as_object_mut)
+            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "no mapping entries"))?;
+        let mut written = 0usize;
+        for group in &self.settings.data.learned {
+            let [item_id] = group.items.as_slice() else {
+                continue;
+            };
+            let Some(flag) = group.flags.first() else {
+                continue;
+            };
+            let label = entries
+                .get(item_id)
+                .and_then(|entry| entry.get("label"))
+                .and_then(Value::as_str)
+                .unwrap_or(item_id)
+                .to_string();
+            let since = group
+                .at
+                .as_deref()
+                .map(|at| format!(" on {}", at.chars().take(10).collect::<String>()))
+                .unwrap_or_default();
+            let area = group.area.as_deref().filter(|area| !area.is_empty());
+            let (confidence, evidence) = match area {
+                Some(area) => (
+                    "likely",
+                    format!(
+                        "Recognised in the tracker from the area ({area}){since}: collecting it set 64-bit flag {flag}"
+                    ),
+                ),
+                None => (
+                    "confirmed",
+                    format!(
+                        "Identified in the tracker{since}: collecting it set 64-bit flag {flag}"
+                    ),
+                ),
+            };
+            entries.insert(
+                item_id.clone(),
+                json!({
+                    "label": label,
+                    "detect": { "b64": flag },
+                    "confidence": confidence,
+                    "evidence": evidence,
+                }),
+            );
+            written += 1;
+        }
+        let text = format!(
+            "{}\n",
+            serde_json::to_string_pretty(&mapping).map_err(io::Error::other)?
+        );
+        fs::write(&file, text)?;
+        Ok(format!(
+            "Wrote {written} identified spot{} into data/save-mapping.json",
+            if written == 1 { "" } else { "s" }
+        ))
+    }
+
     pub fn next_folder_check(&mut self) -> Option<u64> {
         if self.user_dir.is_some() {
             self.poll_delay_ms = POLL_FIRST_MS;
@@ -436,6 +594,37 @@ impl Controller {
         }
     }
 
+    fn collect_identifications(&mut self, before: &GameDataFile, after: &GameDataFile) {
+        let Identifications { ask, auto } = self.tracker.identifications(before, after, None);
+        if ask.is_empty() && auto.is_empty() {
+            return;
+        }
+        let at = clock::iso8601(clock::now_ms());
+        let _ = self.settings.update(|settings| {
+            for group in &auto {
+                settings.learned.push(LearnedGroup {
+                    at: Some(at.clone()),
+                    ..group.clone()
+                });
+            }
+            for question in &ask {
+                if !settings
+                    .pending_identify
+                    .iter()
+                    .any(|pending| pending.id == question.id)
+                {
+                    settings.pending_identify.push(IdentifyRequest {
+                        at: Some(at.clone()),
+                        ..question.clone()
+                    });
+                }
+            }
+        });
+        if !auto.is_empty() {
+            self.tracker.set_learned(&self.settings.data.learned);
+        }
+    }
+
     fn idle(&self, status: AppStatus) -> Refresh {
         Refresh {
             status,
@@ -456,6 +645,8 @@ impl Controller {
             manual: BTreeMap::new(),
             reread: false,
             error: None,
+            identify: self.settings.data.pending_identify.clone(),
+            learned_count: self.settings.data.learned.len(),
         }
     }
 
@@ -479,6 +670,8 @@ impl Controller {
     fn clear(&mut self) {
         self.stop();
         self.cache.clear();
+        self.shown = None;
+        self.shown_by_slot.clear();
         self.user_dir = None;
         self.source_label = None;
         self.profiles.clear();

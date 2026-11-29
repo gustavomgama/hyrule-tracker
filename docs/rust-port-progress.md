@@ -123,7 +123,7 @@ Phase 2, runtime.
 - [x] T12 Save watcher and refresh loop
 - [x] T13 Live memory on Windows
 - [x] T15 Controller state machine: folders, slots, pins, manual ticks
-- [ ] T16 Identifications: ask, answer, skip, forget, export
+- [x] T16 Identifications: ask, answer, skip, forget, export
 - [ ] T17 ToTK and BotW trackers
 - [ ] T18 stdio bridge so the frozen Electron UI runs against the Rust controller
 - [ ] T19 End-to-end parity run over every fixture
@@ -597,6 +597,21 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   unchanged. The plan exit check, parity against the bridge, cannot run before T18 exists and
   lands with the T19 parity run. Run 46263098935 on `gustavomgama/hyrule-tracker` reports
   `windows success`, `linux success`, `legacy success`.
+- T16, 2026-11-29. Identification works in `crates/app/src/controller.rs`. The controller owns a
+  `Tracker` and keeps the last shown save plus the last shown save per slot, so a flag that appears
+  while the watcher is the reader asks which spot of its group was collected, the answer narrows the
+  other open questions and is learned, a whole group learns without asking, a skip and a forget
+  undo either side, and the mapping file takes the exact answers back as `b64` rules. A manual
+  refresh and a save that lost more than three flags are not compared, which is how another
+  playthrough stays out of the learned set. Five tests in `crates/app/tests/controller.rs` cover the
+  ask and its pick, the dedupe and the narrowing, the auto learn and the forget, the two gates and
+  the export text; `cargo +stable-x86_64-pc-windows-gnu nextest run -p app --test controller` exits
+  0 with 13 passed. Full gate: fmt 0, clippy 0, `nextest run --workspace` 84 passed,
+  `advisories ok, bans ok, licenses ok, sources ok`, `npm run typecheck` 0, `npm run test` 33 files
+  295 passed 11 skipped, and `cargo xtask upstream` prints `ahead 34 behind 0`, `missing 0`,
+  `pending 0`, `upstream=level`. Nothing shows in the iced window yet, so the Playtest table is
+  unchanged. The plan exit check, parity, cannot run before T18 exists and lands with the T19
+  parity run.
 
 
 ## Owner verification
