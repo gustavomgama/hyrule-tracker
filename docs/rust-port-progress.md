@@ -691,7 +691,8 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   `nextest run --workspace` 108 passed, `advisories ok, bans ok, licenses ok, sources ok`,
   `npm run typecheck` 0, `npm run test` 33 files 295 passed 11 skipped, and `cargo xtask upstream`
   prints `ahead 43 behind 0`, `missing 0`, `pending 0`, `upstream=level`. Nothing player visible
-  changed, so the Playtest table is unchanged.
+  changed, so the Playtest table is unchanged. Run 46274760776 on
+  `gustavomgama/hyrule-tracker` reports `windows success`, `linux success`, `legacy success`.
 
 
 ## Owner verification
