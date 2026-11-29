@@ -1,8 +1,12 @@
 [graph]
 all-features = true
+targets = ["x86_64-pc-windows-msvc"]
 
 [advisories]
 yanked = "deny"
+ignore = [
+  { id = "RUSTSEC-2026-0192", reason = "ttf-parser is pulled in by cosmic-text's fontdb and no safe upgrade exists; it only parses the bundled and system fonts" },
+]
 
 [licenses]
 confidence-threshold = 0.9
@@ -13,6 +17,8 @@ allow = [
   "Apache-2.0 WITH LLVM-exception",
   "BSD-2-Clause",
   "BSD-3-Clause",
+  "BSL-1.0",
+  "CC0-1.0",
   "ISC",
   "Unicode-3.0",
   "Zlib",
@@ -23,6 +29,17 @@ multiple-versions = "deny"
 wildcards = "deny"
 skip = [
   { crate = "miniz_oxide@0.8.9", reason = "png 0.18 pins 0.8 directly while the flate2 it also uses resolves 0.9" },
+  { crate = "foldhash@0.1.5", reason = "wgpu-hal reaches hashbrown 0.15 while naga takes hashbrown 0.16, both inside wgpu 27" },
+  { crate = "hashbrown@0.15.5", reason = "gpu-descriptor and wgpu-hal still link 0.15" },
+  { crate = "hashbrown@0.16.1", reason = "naga links 0.16 while 0.17 arrives with the newer trie map" },
+  { crate = "font-types@0.10.1", reason = "harfrust reads fonts through read-fonts 0.35 while cosmic-text shaper uses 0.41" },
+  { crate = "read-fonts@0.35.0", reason = "harfrust 0.3 pins the older read-fonts" },
+  { crate = "skrifa@0.37.0", reason = "cosmic-text 0.15 links skrifa 0.37 next to swash's 0.44" },
+  { crate = "rustc-hash@1.1.0", reason = "wgpu-core and naga still use the 1.x hasher" },
+  { crate = "syn@2.0.119", reason = "iced's derive macros moved to syn 3 while older proc macro crates stay on 2" },
+  { crate = "thiserror@1.0.69", reason = "gpu-allocator and wgpu-hal still return 1.x errors" },
+  { crate = "thiserror-impl@1.0.69", reason = "matches thiserror 1 inside the wgpu stack" },
+  { crate = "windows-sys@0.52.0", reason = "winit 0.30 pins 0.52 while the async stack resolves 0.61" },
 ]
 
 [sources]

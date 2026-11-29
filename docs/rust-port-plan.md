@@ -298,7 +298,7 @@ Phase 1, data and logic. No UI.
 Phase 2, runtime. The Electron UI keeps shipping through a temporary stdio bridge, and the
 web bundle's server moves from Node to Rust.
 
-| ID | Task | Exit check |
+| ID | Task | Exit check | 
 | --- | --- | --- |
 | T11 | Settings, validation, error log, changelog | Unit tests |
 | T12 | Save watcher and refresh loop | State updates on file change |
@@ -408,6 +408,21 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-11-29: U1 adds `iced = { version = "0.14", features = ["advanced"] }` to `crates/ui` only.
+  `ui` may not depend on `app`, `gamedata` or `core`, so the theme has to come from the toolkit the
+  pages draw with, and `advanced` is what exposes `Theme::custom` and the widget style closures the
+  pages need next.
+- 2026-11-29: U1 takes every token value from the `--hyrule-*` properties in
+  `src/renderer/companion.css`, which is what the shipped app paints with. The `LEGACY_*` and
+  `REMAKE` groups that only appear in `styles.css`, and the unused `TRACK` entry, stay out: no iced
+  page reads them, and a token nothing consumes claims a match that was never made.
+- 2026-11-29: U1 filters `deny.toml` to `targets = ["x86_64-pc-windows-msvc"]` and allows
+  `BSL-1.0` and `CC0-1.0`. iced resolves a cross-platform tree; the desktop app ships x64 Windows
+  only, so that target is the honest graph and drops the Linux, macOS and Android halves the other
+  channels keep on the Electron side until Phase 6.
+- 2026-11-29: U1 ignores `RUSTSEC-2026-0192` and skips twelve duplicate crates in `deny.toml`. All
+  of them sit inside the iced, wgpu and cosmic-text stack that iced pins itself; `ttf-parser` has
+  no safe upgrade and only parses the bundled and system fonts.
 - 2026-11-29: T25 puts `follow_game` on `Controller` with `(exe, save_dir)` and drops the `appData`
   argument `followGame` takes. `appData` only overrides the roaming folder on macOS, which the live
   port already left to the Phase 6 channels, and `user_folder_for_exe` falls back to

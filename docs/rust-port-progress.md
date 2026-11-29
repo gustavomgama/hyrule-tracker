@@ -139,7 +139,7 @@ Phase 2, runtime.
 
 Phase 3, interface.
 
-- [ ] U1 Tokens, theme, type scale, spacing, colours, motion constants
+- [x] U1 Tokens, theme, type scale, spacing, colours, motion constants
 - [ ] U2 Shell: sidebar, rail, bottom nav, routing, focus order
 - [ ] U3 Overview page
 - [ ] U4 Checklist page: rows, filters, masonry, group icons
@@ -809,11 +809,26 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   0 skipped, `cargo deny` `advisories ok, bans ok, licenses ok, sources ok`, `npm run typecheck` 0,
   `npm run test` 33 files 295 passed 11 skipped, `cargo xtask upstream` prints `ahead 54 behind 0`,
   `missing 0`, `pending 0`, `upstream=level`.
+- U1, 2026-11-29. `crates/ui/src/tokens.rs` now holds the palette, spacing, radii, type scale and
+  motion every later page reads, taken from the `--hyrule-*` properties in `companion.css`, and
+  `crates/ui/src/theme.rs` turns them into an iced theme and font stack (`Bahnschrift`, `Segoe UI`).
+  `crates/ui/examples/swatches.rs` draws 30 colour swatches, the eight type sizes, the spacing and
+  radius bars and the motion durations to compare beside the legacy app. Five tests in
+  `crates/ui/tests/tokens.rs` check contrast on every surface, scale order and the motion
+  invariants. `LEGACY_*`, `REMAKE` and `TRACK` stay out because nothing in iced consumes them. Exit
+  check, machine part: `build -p ui --examples` 0, `fmt --all --check` 0, `clippy --all-targets` 0,
+  `nextest run --workspace` 152 passed 0 skipped, `cargo deny` `advisories ok, bans ok, licenses
+  ok, sources ok`, and the swatches window opened and stayed up for 6 s.
 
 
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.
 
+- U1. The machine part is proven here: `cargo run -p ui --example swatches` builds, the window stays
+  open, and `crates/ui/tests/tokens.rs` checks text contrast on every surface, the type, spacing and
+  radius order and the motion invariants. What is not proven is that the tokens look like the legacy
+  app by eye. With the shipped app open beside the swatch page, compare the same greys, the green
+  accent, the gold counters and the Bahnschrift headings, and flag any swatch that reads wrong.
 - T25. The machine part is proven here: `crates/app/tests/controller.rs` builds two save folders and
   checks that the reported one is opened, loaded and remembered, that a pinned slot and a hand picked
   folder stop the follow, and that a folder without saves is ignored. What is not proven is the
