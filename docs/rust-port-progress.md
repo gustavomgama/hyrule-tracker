@@ -519,7 +519,10 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   palette colour left in the SVGs, and a second run prints `atlas 417 images, 0 fetched`. Full
   gate: fmt 0, clippy 0, 34 tests passed, `advisories ok, bans ok, licenses ok, sources ok`,
   `npm run typecheck` 0, `npm run test` 33 files 295 passed 11 skipped, and `cargo xtask upstream`
-  prints `ahead 24 behind 0`, `missing 0`, `pending 0`, `upstream=level`.
+  prints `ahead 24 behind 0`, `missing 0`, `pending 0`, `upstream=level`. Run 46254894039 on
+  `gustavomgama/hyrule-tracker` reports `windows success`, `linux success`, `legacy success`,
+  which also proves the workspace builds without `assets/`, since the directory is gitignored and
+  nothing embeds it yet.
 
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.
