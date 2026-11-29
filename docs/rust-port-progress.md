@@ -104,7 +104,7 @@ Phase 0, spikes.
 Phase 1, data and logic.
 
 - [x] T0 `upstream` remote, `docs/upstream-sync.md` ledger, `cargo xtask upstream`, daily workflow
-- [ ] T1 Workspace, five crates, `xtask`, gate, CI
+- [x] T1 Workspace, five crates, `xtask`, gate, CI
 - [ ] T2 `crates/model`: all types, serde round-trip
 - [ ] T3 `gamedata`: murmur3, parser, diff
 - [ ] T4 `gamedata`: mapping, save discovery, slot listing
@@ -234,6 +234,26 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   disposition. `.github/workflows/upstream.yml` runs the gate daily at 06:00 UTC, on every
   pull request and on demand, with full history, the `upstream` remote added, and the output
   piped into the step summary under `set -o pipefail` so a drift fails the job.
+- T1, 2026-11-29. The real workspace exists: root `Cargo.toml` with resolver 2, members
+  `crates/model`, `crates/gamedata`, `crates/core`, `crates/ui`, `crates/app` and `xtask`,
+  `spikes/*` excluded so the throwaway projects keep building on their own, version, edition
+  2021, MIT licence and `publish = false` inherited by all six members, and a committed root
+  `Cargo.lock`. `xtask` is no longer a standalone crate: `.cargo/config.toml` is now
+  `xtask = "run --quiet -p xtask --"` and `xtask/Cargo.lock` is gone. `crates/core` keeps its
+  package name and takes the library target `htcore`, because a dependency named `core`
+  shadows the sysroot crate in every dependent. `deny.toml` denies yanked advisories,
+  duplicate versions, wildcards and unknown registries or git sources.
+  `.github/workflows/ci.yml` runs the full gate on `windows-latest`, `cargo check` plus the
+  tests on `ubuntu-latest`, and `npm ci`, `npm test` and `npm run typecheck` in a third job,
+  on every push to `rust-port` and `master` and on every pull request. Gate on this machine,
+  GNU host toolchain: `cargo fmt --all --check` exits 0 after reformatting `xtask/src/main.rs`,
+  which had never been through rustfmt, `cargo clippy --workspace --all-targets -D warnings`
+  exits 0, `cargo nextest run --workspace` reports 6 tests run, 6 passed across 6 binaries (the
+  xtask tests; the five new crates carry no tests yet), `cargo deny check` prints `advisories
+  ok, bans ok, licenses ok, sources ok`, and `cargo xtask upstream` prints `missing 0`,
+  `upstream=level`, exit 0. Run 46236427918 on `gustavomgama/hyrule-tracker` reports `windows
+  completed success`, `linux completed success`, `legacy completed success`, so the exit check
+  holds on both runners.
 
 ## Owner verification
 

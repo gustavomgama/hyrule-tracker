@@ -385,6 +385,11 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-11-29: `crates/core` keeps its directory and package name but its library target is
+  `htcore`. A dependency named `core` reaches every dependent as an `extern crate core` that
+  shadows the sysroot crate, so `core::mem` stops resolving in any crate that depends on it.
+  T1 reproduced that failure in a scratch workspace, then renamed only the library target,
+  which keeps `cargo -p core` working and the tree as decision 7 wrote it.
 - 2026-11-29: progress file widened after owner review. It now carries the goal, a Done log
   with one evidence line per ticked box, a Playtest section that says what the owner can run
   while the loop works, and an open queue that grows a box for every gap the goal needs.

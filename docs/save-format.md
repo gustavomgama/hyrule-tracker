@@ -13,7 +13,7 @@ decode with zero warnings.
 | 0x00 | u32 | 0x01020304 | magic |
 | 0x04 | u32 | 0x002D80EB | format version |
 | 0x08 | u32 | 0x000175D8 | end of record table = start of data area. Matches `MetaData.SaveDataOffsetPos[0]` (95704) in the game's GameDataList |
-| 0x0C–0x27 | — | 0 | unused |
+| 0x0C to 0x27 | none | 0 | unused |
 
 ## Record table (0x28 → data start)
 
@@ -51,14 +51,14 @@ decode with zero warnings.
 | 23 | Int64Array | (none) |
 | 24 | UInt64 | offset → u64 |
 | 25 | UInt64Array | offset → count + u64s |
-| 26–31 | WString16/32/64 (+Array) | UTF-16LE, 32/64/128 bytes per string |
+| 26 to 31 | WString16/32/64 (+Array) | UTF-16LE, 32/64/128 bytes per string |
 | 32 | Bool64bitKey | single record; offset → sorted list of u64 keys to end of file. **Only keys that are set are stored.** Offset 0 = none. A trailing 0 key is padding. |
 
 ## Counts (identical in all six progress.sav files)
 
 11,925 keys: 10,212 Bool, 1,144 Int, 155 IntArray, 101 Enum, 87 UInt, 76 Float, …
 These match the GameDataList entries with `SaveFileIndex = 0` exactly.
-104–109 Bool64bitKey flags are set, depending on the slot.
+104 to 109 Bool64bitKey flags are set, depending on the slot.
 
 ## caption.sav
 

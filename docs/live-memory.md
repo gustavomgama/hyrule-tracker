@@ -153,7 +153,7 @@ gitignored `local/probe/`).
 Code: `src/gamedata/player.ts` (reading), `src/core/position.ts` (projection onto the atlas maps), both
 ported from [Ocarina Atlas](https://github.com/antonioalvromero/Ocarina-Atlas) (MIT).
 
-- **Main module.** The tracker searches the code window (guest `0x0800_0000`–`0x2_0000_0000`, nearest
+- **Main module.** The tracker searches the code window (guest `0x0800_0000` to `0x2_0000_0000`, nearest
   `0x8000_0000` first, at most 64 MB per tick) for the main module's `MOD0` header (or `Owl.nss\0MOD0`).
   The module base is the hit minus `0x03C4705C`, confirmed by its header (`u32 1`, then `0x03C4705C`).
 - **Player.** A singleton pointer at main + `0x04E6C7A8` (or `0x04E6C938`) → its parent object at
