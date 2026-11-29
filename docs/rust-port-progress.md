@@ -710,6 +710,9 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   `nextest run --workspace` 117 passed, `advisories ok, bans ok, licenses ok, sources ok`,
   `npm run typecheck` 0, `npm run test` 33 files 295 passed 11 skipped, and `cargo xtask upstream`
   prints `ahead 45 behind 0`, `missing 0`, `pending 0`, `upstream=level`. Playtest row 70 is live.
+  CI caught one portability bug: the traversal unit test pinned a Windows root, so it passed here
+  and failed on Linux; it now builds the root from `std::env::temp_dir`. Run 46277059659 on
+  `gustavomgama/hyrule-tracker` reports `windows success`, `linux success`, `legacy success`.
 
 
 ## Owner verification
