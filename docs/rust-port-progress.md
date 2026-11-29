@@ -106,7 +106,7 @@ Phase 1, data and logic.
 - [x] T0 `upstream` remote, `docs/upstream-sync.md` ledger, `cargo xtask upstream`, daily workflow
 - [x] T1 Workspace, five crates, `xtask`, gate, CI
 - [x] T2 `crates/model`: all types, serde round-trip
-- [ ] T3 `gamedata`: murmur3, parser, diff
+- [x] T3 `gamedata`: murmur3, parser, diff
 - [ ] T4 `gamedata`: mapping, save discovery, slot listing
 - [ ] T5 `crates/core`: tracker evaluation and percent math
 - [ ] T6 `crates/core`: companion categories, minigames, chests, gossip stones
@@ -281,6 +281,39 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   `cargo deny check` prints `advisories ok, bans ok, licenses ok, sources ok`,
   `cargo xtask upstream --no-fetch` prints `pending 0`, `missing 0`, `upstream=level`.
   `npm run typecheck` exits 0 and `npm run test` reports 33 files, 295 passed, 11 skipped.
+- T3, 2026-11-29. `crates/gamedata` ports `src/gamedata/murmur3.ts`, `parser.ts` and
+  `diff.ts` with no new dependencies, so every later task reads a GameData file and compares
+  two of them through one Rust implementation. `murmur3` keeps the seed argument, the three
+  tail branches and the finalizer of the TypeScript file, and `murmur.txt` pins it with 33
+  vectors generated from that file: inputs of every length class modulo four, an empty input,
+  two multi-byte strings, 101 bytes, seeds 12345 and 4294967295, the game's own
+  `AttackByWeapon = 0xB58C29C3`, and the two hex helpers at their boundaries. `parser` keeps
+  the 33 type ids, the inline payload for `Bool`, `Int`, `Float`, `Enum` and `UInt`, the
+  `Bool64bitKey` area that runs from its record to the end of the file, the ascending-offset,
+  data-area and alignment warnings, and the exact error and warning strings, because a save
+  the TypeScript app accepts must parse here with the same words. Entries live in a `Vec` plus
+  a `HashMap<u32, usize>`, so a repeated hash replaces the value and keeps the first position
+  the way TypeScript `Map` does, and `bool64` is a `BTreeSet<u64>` for the same reason.
+  `diff` compares with `PartialEq` instead of the TypeScript string trick, which is why the
+  corpus carries NaN, `-0`, both infinities and a denormal: structural equality has to agree
+  with the string form on every double it will meet. The TypeScript string quirk is kept
+  verbatim, a slot whose first byte is zero renders as a literal `\0` followed by the text
+  after it, and the `strings` fixture pins it. `scripts/gamedata-fixtures.ts` writes 16
+  GameData files plus `diff.txt` and `murmur.txt` into `fixtures/gamedata/`: one file for the
+  type families, one each for strings, floats, `Bool64bitKey`, ordering and the tail, four
+  parse failures, a `Bool64bitKey` area that swallows what follows it, and a two file diff in
+  both directions. Every golden comes from the TypeScript parser, so a Rust only reading of
+  the format cannot quietly disagree. `crates/gamedata/tests/golden.rs` renders the same dump
+  grammar, compares line by line and names the first differing line; a second test diffs the
+  two files both ways; a third asserts all 33 type ids appear in the corpus and that no `.bin`
+  lacks a `.dump` or the reverse; a fourth replays `murmur.txt`. `cargo
+  +stable-x86_64-pc-windows-gnu nextest run -p gamedata` reports 4 tests run, 4 passed, and
+  the 70 entry lines and 106 dump lines match. Full gate on the GNU toolchain:
+  `cargo fmt --all --check` exits 0, `cargo clippy --workspace --all-targets -- -D warnings`
+  exits 0, `cargo nextest run --workspace` reports 12 tests run, 12 passed across 8 binaries,
+  `cargo deny check` prints `advisories ok, bans ok, licenses ok, sources ok`,
+  `cargo xtask upstream` prints `pending 0`, `missing 0`, `upstream=level`. `npm run
+  typecheck` exits 0 and `npm run test` reports 33 files, 295 passed, 11 skipped.
 
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.

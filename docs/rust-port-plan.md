@@ -389,6 +389,9 @@ because it is deferred by instruction rather than scoped.
   and `!fixtures/model/`. The plan commits both corpora, and the old rule would have dropped
   them from every clone and every CI run without a word. Saves, extracted game files and the
   rest of `fixtures/` stay ignored.
+- 2026-11-29: T3 added `!fixtures/gamedata/` for the same reason: the parser goldens are
+  committed `.bin` plus `.dump` pairs generated from the TS side. Fixture binaries are named
+  `.bin`, never `.sav`, so the save guard above keeps its teeth.
 - 2026-11-29: `crates/core` keeps its directory and package name but its library target is
   `htcore`. A dependency named `core` reaches every dependent as an `extern crate core` that
   shadows the sysroot crate, so `core::mem` stops resolving in any crate that depends on it.

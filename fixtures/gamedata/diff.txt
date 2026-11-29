@@ -1,0 +1,14 @@
+diff diff-a.bin diff-b.bin
+change hash:00000901 Bool b:0 b:1 -
+change hash:00000903 IntArray i:[1,2,3,4] i:[1,9,3,4,5] [1,4]
+change hash:00000904 String16 s:69,67,75,61,6c none -
+change hash:00000906 String32 none s:6e,6f,76,6f -
+change b64:0x000000000000000B Bool64bitKey b:1 b:0 -
+change b64:0x000000000000000C Bool64bitKey b:0 b:1 -
+diff diff-b.bin diff-a.bin
+change hash:00000901 Bool b:1 b:0 -
+change hash:00000903 IntArray i:[1,9,3,4,5] i:[1,2,3,4] [1,4]
+change hash:00000906 String32 s:6e,6f,76,6f none -
+change hash:00000904 String16 none s:69,67,75,61,6c -
+change b64:0x000000000000000C Bool64bitKey b:1 b:0 -
+change b64:0x000000000000000B Bool64bitKey b:0 b:1 -

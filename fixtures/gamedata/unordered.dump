@@ -1,0 +1,8 @@
+header 96 002d80eb 00000050 3 0 4
+warning Data offsets not ascending at entry 1
+warning Vector2 0x00000510: data at 0x58, expected 0x50
+warning Vector2 0x00000511: data at 0x50, expected 0x60
+warning Data area ends at 0x58, file is 0x60 bytes
+entry 00000510 000030 Vector2 58 v2:40400000,40800000
+entry 00000511 000038 Vector2 50 v2:3f800000,40000000
+entry 00000512 000048 Int - i:7

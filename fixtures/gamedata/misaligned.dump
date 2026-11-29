@@ -1,0 +1,3 @@
+header 68 002d80eb 00000038 0 1 1
+warning Bool64bitKey area is not a multiple of 8 bytes
+bool64 0000000000000007
