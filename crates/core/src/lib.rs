@@ -1,5 +1,8 @@
 pub mod checklist;
 pub mod companion;
+pub mod descriptions;
+pub mod easter_eggs;
+pub mod logic;
 pub mod mapping;
 pub mod pools;
 pub mod tracker;
@@ -8,6 +11,13 @@ pub use checklist::{ChecklistCategory, ChecklistFile, ChecklistItem};
 pub use companion::{
     canonical_stage, companion_progress, enemy_name, extend_checklist, gossip_stone_flags,
     local_name, rupees_key, CompanionData, Rematch, Statue, TimeKey,
+};
+pub use descriptions::{apply_descriptions, DescriptionRow, DescriptionsFile};
+pub use easter_eggs::{lint_discoveries, Discovery, DiscoveryAge, DiscoveryKind, DiscoveryText};
+pub use logic::{
+    evaluate_logic, lint_logic, location_needs, missing_label, parse_expr, requirement_labels,
+    row_key, rows_of, Logic, LogicFile, LogicLocation, ProgressiveFamily, ProgressiveSource,
+    RowRef,
 };
 pub use mapping::{CounterEntry, Derived, MapEntry, MappingFile};
 pub use pools::{

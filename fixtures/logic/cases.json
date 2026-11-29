@@ -1,0 +1,107 @@
+[
+  {
+    "name": "empty",
+    "data": "real",
+    "save": "empty.bin"
+  },
+  {
+    "name": "deku",
+    "data": "real",
+    "save": "deku.bin"
+  },
+  {
+    "name": "zelda",
+    "data": "real",
+    "save": "zelda.bin"
+  },
+  {
+    "name": "sword",
+    "data": "real",
+    "save": "sword.bin"
+  },
+  {
+    "name": "lullaby",
+    "data": "real",
+    "save": "lullaby.bin"
+  },
+  {
+    "name": "sword-zelda",
+    "data": "real",
+    "save": "sword-zelda.bin"
+  },
+  {
+    "name": "ranch-base",
+    "data": "real",
+    "save": "ranch-base.bin"
+  },
+  {
+    "name": "ranch",
+    "data": "real",
+    "save": "ranch.bin"
+  },
+  {
+    "name": "bag-base",
+    "data": "real",
+    "save": "bag-base.bin"
+  },
+  {
+    "name": "bag-medium",
+    "data": "real",
+    "save": "bag-medium.bin"
+  },
+  {
+    "name": "bag-both",
+    "data": "real",
+    "save": "bag-both.bin"
+  },
+  {
+    "name": "letter-lullaby",
+    "data": "real",
+    "save": "letter-lullaby.bin"
+  },
+  {
+    "name": "bombs",
+    "data": "real",
+    "save": "bombs.bin"
+  },
+  {
+    "name": "shield",
+    "data": "real",
+    "save": "shield.bin"
+  },
+  {
+    "name": "tokens-30",
+    "data": "real",
+    "save": "tokens-30.bin"
+  },
+  {
+    "name": "tokens-50",
+    "data": "real",
+    "save": "tokens-50.bin"
+  },
+  {
+    "name": "real-a",
+    "data": "real",
+    "save": "../tracker/real-a.bin"
+  },
+  {
+    "name": "real-b",
+    "data": "real",
+    "save": "../tracker/real-b.bin"
+  },
+  {
+    "name": "mini-empty",
+    "data": "mini",
+    "save": "empty.bin"
+  },
+  {
+    "name": "mini-mid",
+    "data": "mini",
+    "save": "mini-mid.bin"
+  },
+  {
+    "name": "mini-key",
+    "data": "mini",
+    "save": "mini-key.bin"
+  }
+]

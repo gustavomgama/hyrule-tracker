@@ -1,0 +1,57 @@
+{
+  "start": {
+    "child": "Home",
+    "adult": "Home"
+  },
+  "canBeAdult": "false",
+  "items": {
+    "Mid": {
+      "name": "Have.Mid"
+    },
+    "Big": {
+      "name": "Have.Big"
+    },
+    "Key": {
+      "name": "Have.Key"
+    }
+  },
+  "numbers": {},
+  "macros": {
+    "Loop": "Loop"
+  },
+  "regionAliases": {},
+  "regions": {
+    "Home": {
+      "exits": {
+        "Far": "Key"
+      }
+    },
+    "Far": {
+      "exits": {}
+    }
+  },
+  "warps": [],
+  "locations": {},
+  "progressive": {
+    "bag": {
+      "rows": [
+        "capacity#7",
+        "capacity#8"
+      ],
+      "have": [
+        "Mid",
+        "Big"
+      ],
+      "sources": [
+        {
+          "name": "home game",
+          "region": "Home"
+        },
+        {
+          "name": "far game",
+          "region": "Far"
+        }
+      ]
+    }
+  }
+}

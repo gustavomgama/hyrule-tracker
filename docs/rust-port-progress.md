@@ -110,7 +110,7 @@ Phase 1, data and logic.
 - [x] T4 `gamedata`: mapping, save discovery, slot listing
 - [x] T5 `crates/core`: tracker evaluation and percent math
 - [x] T6 `crates/core`: companion categories, minigames, chests, gossip stones
-- [ ] T7 `crates/core`: descriptions, logic, easter eggs
+- [x] T7 `crates/core`: descriptions, logic, easter eggs
 - [ ] T8 `sav` binary: dump, diff, info, names
 - [ ] T9 `xtask golden`: dump corpus from the TS tree
 - [ ] T10 `xtask assets`: port the three fetch scripts
@@ -419,6 +419,35 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   0`, `pending 0`, `upstream=level`. `npm run typecheck` exits 0 and `npm run test` reports 33
   files, 295 passed, 11 skipped. Run 46246797203 on `gustavomgama/hyrule-tracker` reports
   `windows success`, `linux success`, `legacy success`.
+- T7, 2026-11-29. `crates/core` now answers what each row still needs and where it comes from.
+  `logic.rs` ports the whole of `src/core/logic.ts`: the parser, `Logic` with its have and
+  number caches, `reachable`, `can_be_adult`, `resolve_region`, `evaluate_logic`,
+  `location_needs`, `missing_label`, `requirement_labels`, `row_key`, `rows_of` and
+  `lint_logic`. `descriptions.rs` ports `DescriptionsFile` and `applyDescriptions` from
+  `src/core/tracker.ts`. `easter_eggs.rs` types `data/easter-eggs.json` and lints it like
+  `test/easter-eggs.test.ts`. The TypeScript's observable quirks stay on purpose: `num` counts
+  only `Int`, `UInt` and `Float`, `and` collects every missing name instead of short circuiting,
+  `or` reports the shortest alternative through a stable sort, `test` treats an absent or empty
+  source as true, and a macro that reaches itself errors with `Macro loop at "..."` instead of
+  looping. Missing names keep TypeScript `Set` insertion order through an ordered `push_unique`
+  vector, because a `BTreeSet` would reorder what the window shows. `scripts/logic-fixtures.ts`
+  writes `fixtures/logic/`: `mini.json` for the shapes the shipped file never carries, 18 GameData
+  files, `cases.json` naming 21 replays over the real and synthetic saves, and `answers.txt` with
+  all 5,772 golden lines from the TypeScript oracle. The fixed section pins six labels, five
+  requirement label lists, six parsed expressions, all 323 `locationNeeds` answers and every row
+  `applyDescriptions` rewrites; the case section pins reachable regions, adult access and every
+  row's ages, region, needs, night, unsure, note and missing list. The 19 lint mutants, one single
+  mutation of a cloned real file each, all print their intended message verbatim, and the two
+  broken macro cases also print the trailing `no label for "Broken"` line the TypeScript emits.
+  `crates/core/tests/logic_golden.rs` replays all of it and matched on the first run, 5,772 lines
+  identical. `crates/core/tests/easter_eggs.rs` proves the real 45 entry file lints clean and that
+  eight mutants fail; it needed one correction, because the lint reports a missing locale once
+  rather than once per localized field. Full gate on the GNU toolchain: `cargo fmt --all --check`
+  exits 0, `cargo clippy --workspace --all-targets -- -D warnings` exits 0, `cargo nextest run
+  --workspace` reports 27 tests run, 27 passed, `cargo deny check` prints `advisories ok, bans ok,
+  licenses ok, sources ok`, and `cargo xtask upstream` prints `ahead 18 behind 0`, `missing 0`,
+  `pending 0`, `upstream=level`. `npm run typecheck` exits 0 and `npm run test` reports 33 files,
+  295 passed, 11 skipped.
 
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.
@@ -430,6 +459,14 @@ Filled as each task with a human step is ticked. Nothing here blocks the loop.
   item. Answer: does anything the 2.0.7 app lists go missing in the Rust window, especially a
   chest tongue or a grotto whose stage your companion file names but the shipped checklist never
   reaches?
+
+- T7. The requirement labels, the `missing` lists and the description rewrites are proven
+  against goldens the loop generated from the TypeScript oracle, not against what the 2.0.7
+  window prints. Once U3 draws the checklist rows, open a save with two or three regions still
+  locked and read the note under a row on both apps: the same items must be listed, in the same
+  order, and the "comes from" wording must match. Then switch to the 100% page and confirm the
+  rewritten description text matches. Answer: does any row tell you to do something in a region
+  the other app does not, or name a source the other app leaves out?
 
 - S1. Open `docs/evidence/S1-iced-shell.png` beside the installed 2.0.7 app on the Checklist
   100% page at the same window size. Confirm the sidebar width, the palette, the type sizes,

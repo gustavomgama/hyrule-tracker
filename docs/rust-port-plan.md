@@ -403,6 +403,17 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-11-29: `crates/core/src/logic.rs` keeps the English player facing strings that
+  `src/core/logic.ts` hardcodes, `still needed`, `Comes from ... whichever you do first` and
+  `Master Sword (to travel to adult)`, as data the module returns. They are not locale keys
+  yet. Moving them into the locale files is U11, and until then the Rust window shows the same
+  English the TypeScript shows.
+- 2026-11-29: `.gitignore` gains `!fixtures/logic/` for the same reason as the exemptions above. The T7 corpus is `mini.json`, 18 GameData files, `cases.json` and the TypeScript
+  `answers.txt`, all committed.
+- 2026-11-29: T7 added `scripts/logic-fixtures.ts`, `crates/core/tests/logic_golden.rs` and
+  `crates/core/tests/easter_eggs.rs`. New files, which the plan allows, and all three carry no
+  comments, like the T2 to T6 pairs.
+
 - 2026-11-29: `.gitignore` gains `!fixtures/companion/` for the same reason as the six
   exemptions above. The T6 corpus is a synthetic companion file, a synthetic checklist and a
   synthetic mapping plus six GameData files and the TypeScript answers file, all committed.
