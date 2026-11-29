@@ -311,6 +311,9 @@ web bundle's server moves from Node to Rust.
 | T20 | `--serve`: axum, static `dist/` bundle, JSON and SSE parity with `lan.ts` | A phone loads the tracker from the Rust binary, responses equal to the Node server |
 | T21 | Decky launcher spawns the Rust binary instead of `decky-server.js` | Plugin panel loads on a Decky dev setup |
 | T22 | `xtask web`: build the bundle with vite through Node | `dist/` reproduced from a clean clone |
+| T23 | NX2Saria tracker API: progress and place over `127.0.0.1:6545` | Status and place equal the TypeScript reader against a running NX2Saria |
+| T24 | Rekarina live tables at their fixed layout | Tables located in a running Rekarina build |
+| T25 | Follow the running game's saves: point the watcher at the folder it reports | A save the game reports loads without a manual refresh |
 
 Phase 3, interface. One page per task, tokens first.
 
@@ -404,6 +407,39 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-11-29: T13 puts live memory in `crates/app/src/live/` as `mem`, `player`, `tables` and `source`,
+  with the tests in `crates/app/tests/live.rs`. It replaces `src/gamedata/live.ts`,
+  `src/gamedata/player.ts`, `src/main/procmem-win.ts` and the worker half of `src/main/live.ts`. The
+  Node worker goes with them: `spawn` runs the tick loop on a thread and answers on an `mpsc`
+  channel, so a reader that panics disconnects the receiver instead of leaving a restart wrapper to
+  notice. `LiveHandle` keeps `set_reference`, `refresh` and `stop`.
+- 2026-11-29: T13 takes `windows-sys` 0.61 behind `cfg(windows)`, not the `windows` crate and not
+  `koffi`. Five calls are enough (`OpenProcess`, `ReadProcessMemory`, `VirtualQueryEx`,
+  `GetExitCodeProcess`, `CloseHandle`) and the dependency enables only the four features they need.
+  The non-Windows build keeps every signature and answers no processes and `OpenError::Unavailable`,
+  because CI checks and runs the workspace tests on ubuntu.
+- 2026-11-29: the live fingerprint only has to be stable inside one process, so it encodes the table
+  runs as hex instead of base64, and `read_tables` keeps its index maps in `BTreeMap` and its flag
+  keys in `BTreeSet`. Visiting the same keys in the same order on every tick is what makes the print
+  comparable; TypeScript got that from insertion order.
+- 2026-11-29: `LiveHandle::set_reference` always replaces the reference. The TypeScript side skips a
+  set that names the file it already holds; a Rust `GameDataFile` has no pointer identity to compare,
+  and replacing one is an assignment plus one publish.
+- 2026-11-29: `GameDataFile::place` is now `set_entry`, because `place` read like the placement data it
+  never was.
+- 2026-11-29: the live port drops what only the Phase 6 channels use: the macOS `hostPointers` and
+  `dmhost` path, `appData`, `imagePath`, the `Game` and `onGame` events, and `atMs` on the player.
+  `locate` always runs with `host_pointers = false`, and only the snapshot carries `at_ms`.
+- 2026-11-29: a refused `OpenProcess` reports `Couldn't open process <pid> for reading`, shown as
+  `Couldn't connect to the game: <error>`, and a handle without read rights reuses
+  `Reading game memory is not available on this system.` No locale key was added by the port; every
+  string the reader prints already exists in the tree.
+- 2026-11-29: two read sources stay out of T13 and become T23 and T24. `src/gamedata/nx2saria.ts`
+  speaks a newline JSON protocol on 127.0.0.1:6545 and reads no memory at all;
+  `src/gamedata/rekarina.ts` reads one build's fixed host addresses. Both are separate readers with
+  their own shape and both need a running game to prove, so each gets its own task. `GAMES` loses
+  Rekarina until T24, so that install reads as no game instead of reading the wrong tables. Following
+  the running game's saves, the `onGame` half of `src/main/live.ts`, becomes T25.
 - 2026-11-29: `watcher.ts` lands as `crates/app/src/watcher.rs` with polling only. The standard
   library has no recursive file watch, and the TypeScript file already keeps a 3 second poll
   because Windows file events can be missed, so the port keeps the half that is reliable there and

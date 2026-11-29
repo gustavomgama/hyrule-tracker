@@ -121,7 +121,7 @@ Phase 2, runtime.
 
 - [x] T11 Settings, validation, error log, changelog
 - [x] T12 Save watcher and refresh loop
-- [ ] T13 Live memory on Windows
+- [x] T13 Live memory on Windows
 - [ ] T15 Controller state machine: folders, slots, pins, manual ticks
 - [ ] T16 Identifications: ask, answer, skip, forget, export
 - [ ] T17 ToTK and BotW trackers
@@ -130,6 +130,9 @@ Phase 2, runtime.
 - [ ] T20 `--serve`: axum, static `dist/` bundle, JSON and SSE parity with `lan.ts`
 - [ ] T21 Decky launcher spawns the Rust binary instead of `decky-server`
 - [ ] T22 `xtask web`: build the bundle with vite through Node
+- [ ] T23 NX2Saria tracker API: progress and place over `127.0.0.1:6545`
+- [ ] T24 Rekarina live tables at their fixed layout
+- [ ] T25 Follow the running game's saves: point the watcher at the folder it reports
 
 Phase 3, interface.
 
@@ -565,6 +568,18 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   Run 46256504030 on `gustavomgama/hyrule-tracker` reports `windows success`, `linux success`,
   `legacy success`. Nothing player visible yet, so the Playtest table is unchanged.
 
+- T13, 2026-11-29. Live memory works on Windows. `crates/app/src/live/` attaches to a running
+  native game, finds the progress tables from a saved hint and publishes `Live` with a percentage or
+  `Searching` with the reason, and the player reader reports position, yaw and scene. Ten tests in
+  `crates/app/tests/live.rs` cover the `tasklist` rows, the merge of memory ranges, the thread start
+  and stop, the player struct, a full table match against `fixtures/gamedata/types.bin`, the flag and
+  watched int fingerprint, the location strings and the hint search;
+  `cargo +stable-x86_64-pc-windows-gnu nextest run -p app --test live` exits 0 with 10 passed.
+  Full gate: fmt 0, clippy 0, `nextest run --workspace` 71 passed, `advisories ok, bans ok,
+  licenses ok, sources ok`, `npm run typecheck` 0, `npm run test` 33 files 295 passed 11 skipped, and
+  `cargo xtask upstream` prints `ahead 30 behind 0`, `missing 0`, `pending 0`, `upstream=level`.
+  Nothing shows in the iced window yet, so the Playtest table is unchanged.
+
 
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.
@@ -645,6 +660,16 @@ Filled as each task with a human step is ticked. Nothing here blocks the loop.
   the four sums, the row states and the reward claims must agree on the same save. Answer: when
   the two windows read the same slot at the same moment, does any number or any tick differ? A
   slot the game is writing while both read it is the interesting case.
+
+- T13. The reader is proven against synthetic memory and against `fixtures/gamedata/types.bin`, not
+  against the game. With a native build in game and Link standing somewhere you know, run
+  `cargo +stable-x86_64-pc-windows-gnu build --release --example live` and then
+  `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\live-parity.ps1`. It freezes the game
+  for about a second, reads it through `crates/app/examples/live.rs` and through the TypeScript
+  reader, and prints `parity=pass` only when the position line and the scene line agree. Then run
+  `.\target\release\examples\live.exe` while moving: the printed position must follow Link and the
+  scene name must match the area you are in. Answer: does the Rust reader agree with the TypeScript
+  one on Hookshot, NX2navi and ReLink, and does it still hold after a save load and a scene change?
 
 ## Spike results
 

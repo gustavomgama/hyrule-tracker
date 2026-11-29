@@ -1,6 +1,7 @@
 pub mod changelog;
 pub mod clock;
 pub mod errorlog;
+pub mod live;
 pub mod settings;
 pub mod validate;
 pub mod watcher;

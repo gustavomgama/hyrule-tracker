@@ -237,7 +237,7 @@ impl GameDataFile {
         self.entries.is_empty()
     }
 
-    fn place(&mut self, entry: Entry) {
+    pub fn set_entry(&mut self, entry: Entry) {
         match self.index.get(&entry.hash) {
             Some(at) => self.entries[*at] = entry,
             None => {
@@ -347,7 +347,7 @@ pub fn parse_game_data(buf: &[u8]) -> Result<GameDataFile, GameDataError> {
 
     for r in &raw {
         if r.ty.is_inline() {
-            file.place(Entry {
+            file.set_entry(Entry {
                 hash: r.hash,
                 ty: r.ty,
                 value: decode_inline(r.ty, r.value),
@@ -397,7 +397,7 @@ pub fn parse_game_data(buf: &[u8]) -> Result<GameDataFile, GameDataError> {
         }
 
         let (value, end) = decode_at(buf, r.ty, off)?;
-        file.place(Entry {
+        file.set_entry(Entry {
             hash: r.hash,
             ty: r.ty,
             value,
