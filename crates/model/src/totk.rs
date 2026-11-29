@@ -77,3 +77,81 @@ pub struct TotkIslandState {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub history: Option<Vec<TotkHistoryEntry>>,
 }
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(untagged)]
+pub enum HashKey {
+    Hash(u32),
+    Name(String),
+}
+
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct IslandRule {
+    pub key: HashKey,
+    #[serde(default)]
+    pub values: Option<Vec<String>>,
+}
+
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct IslandObjective {
+    pub id: String,
+    #[serde(default)]
+    pub rule: Option<IslandRule>,
+    #[serde(default)]
+    pub found: Option<IslandRule>,
+}
+
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct IslandStep {
+    pub id: String,
+    #[serde(default)]
+    pub rule: Option<IslandRule>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
+pub struct IslandBounds {
+    pub west: f64,
+    pub east: f64,
+    pub north: f64,
+    pub south: f64,
+}
+
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+pub struct IslandData {
+    pub objectives: Vec<IslandObjective>,
+    pub guide: Vec<IslandStep>,
+    pub shrines: Vec<IslandObjective>,
+    pub bounds: IslandBounds,
+}
+
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WorldItem {
+    pub id: String,
+    pub category: String,
+    #[serde(default)]
+    pub key: Option<HashKey>,
+    #[serde(default)]
+    pub found: Option<HashKey>,
+    #[serde(default)]
+    pub values: Option<Vec<String>>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TotkProgress {
+    pub marks: HashMap<String, IslandMark>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub position: Option<IslandPoint>,
+    pub unverified_format: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BotwProgress {
+    pub world: WorldProgress,
+    pub unverified_format: bool,
+}

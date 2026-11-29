@@ -52,3 +52,7 @@ assets/
 # Synthetic romfs for the sav CLI goldens: generated, but not taken from the game
 !fixtures/sav/
 !fixtures/sav/**
+
+# Synthetic ToTK and BotW saves for the save reader goldens: generated, not taken from the game
+!fixtures/totk/
+!fixtures/totk/**

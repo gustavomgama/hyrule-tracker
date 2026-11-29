@@ -1,5 +1,6 @@
 pub mod byml;
 pub mod cli;
+pub mod crc32;
 pub mod detect;
 pub mod diff;
 pub mod gamedatalist;

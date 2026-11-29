@@ -6,7 +6,7 @@ use std::process::{exit, Command};
 
 const DISPOSITIONS: [&str; 4] = ["ported", "shared", "legacy-only", "pending"];
 
-const CORPUS: [&str; 8] = [
+const CORPUS: [&str; 9] = [
     "model",
     "gamedata",
     "mapping",
@@ -15,6 +15,7 @@ const CORPUS: [&str; 8] = [
     "companion",
     "logic",
     "sav",
+    "totk",
 ];
 
 fn main() {
@@ -77,7 +78,13 @@ fn run_golden() -> Result<i32, String> {
         }
         println!("corpus {area} written");
     }
-    let dirty = git(&["status", "--porcelain", "--", "fixtures"])?;
+    let dirty = git(&[
+        "status",
+        "--porcelain",
+        "--",
+        "fixtures",
+        "data/totk-island.json",
+    ])?;
     let code = golden_verdict(&dirty);
     if !dirty.is_empty() {
         println!("{dirty}");
