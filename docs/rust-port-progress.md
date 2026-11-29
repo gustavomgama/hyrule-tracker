@@ -113,7 +113,7 @@ Phase 1, data and logic.
 - [x] T6 `crates/core`: companion categories, minigames, chests, gossip stones
 - [x] T7 `crates/core`: descriptions, logic, easter eggs
 - [x] T8 `sav` binary: dump, diff, info, names
-- [ ] T9 `xtask golden`: dump corpus from the TS tree
+- [x] T9 `xtask golden`: dump corpus from the TS tree
 - [ ] T10 `xtask assets`: port the three fetch scripts
 
 Phase 2, runtime.
@@ -479,6 +479,24 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   `upstream=level`. `npm run typecheck` exits 0 and `npm run test` reports 33 files, 295
   passed, 11 skipped. Run 46253221209 on `gustavomgama/hyrule-tracker` reports `windows
   success`, `linux success`, `legacy success`.
+
+- T9, 2026-11-29. The corpus has a refresh command. `xtask/src/main.rs` gains `golden` beside
+  `upstream`: it runs the eight fixture generators through `npx tsx` from the repository root in
+  the order `model`, `gamedata`, `mapping`, `saves`, `tracker`, `companion`, `logic`, `sav`, then
+  asks `git status --porcelain -- fixtures` for the verdict. Empty is `golden=reproducible` with
+  exit 0, anything else prints the dirty lines and `golden=drift` with exit 1, so a generator that
+  no longer matches the committed corpus fails instead of rewriting it quietly. No new corpus tree
+  is created: the eight directories T2 to T8 filled are the corpus, and `golden_verdict` plus its
+  three assertion test cases are the only new logic. Exit check:
+  `cargo +stable-x86_64-pc-windows-gnu xtask golden` writes all eight corpora in 10.6 s, prints
+  `golden=reproducible` and exits 0, leaving `M xtask/src/main.rs` as the only dirty path. A planted
+  `fixtures/sav/planted.bin` makes the same command print `?? fixtures/sav/planted.bin` and
+  `golden=drift` with exit 1. Full gate on the GNU toolchain: `cargo fmt --all --check` exits 0,
+  `cargo clippy --workspace --all-targets -- -D warnings` exits 0, `cargo nextest run --workspace`
+  reports 29 tests run, 29 passed, `cargo deny check` prints `advisories ok, bans ok, licenses ok,
+  sources ok`, and `cargo xtask upstream` prints `ahead 22 behind 0`, `missing 0`, `pending 0`,
+  `upstream=level`. `npm run typecheck` exits 0 and `npm run test` reports 33 files, 295 passed,
+  11 skipped.
 
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.

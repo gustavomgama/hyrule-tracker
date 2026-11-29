@@ -4,16 +4,76 @@ use std::process::{exit, Command};
 
 const DISPOSITIONS: [&str; 4] = ["ported", "shared", "legacy-only", "pending"];
 
+const CORPUS: [&str; 8] = [
+    "model",
+    "gamedata",
+    "mapping",
+    "saves",
+    "tracker",
+    "companion",
+    "logic",
+    "sav",
+];
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let code = match args.first().map(String::as_str) {
         Some("upstream") => upstream(&args[1..]),
+        Some("golden") => golden(&args[1..]),
         _ => {
-            eprintln!("usage: cargo xtask upstream [--no-fetch]");
+            eprintln!("usage: cargo xtask upstream [--no-fetch]\n       cargo xtask golden");
             2
         }
     };
     exit(code)
+}
+
+fn golden(_args: &[String]) -> i32 {
+    match run_golden() {
+        Ok(code) => code,
+        Err(err) => {
+            eprintln!("error {err}");
+            1
+        }
+    }
+}
+
+fn run_golden() -> Result<i32, String> {
+    let root = git(&["rev-parse", "--show-toplevel"])?;
+    let npx = if cfg!(windows) { "npx.cmd" } else { "npx" };
+    for area in CORPUS {
+        let script = format!("scripts/{area}-fixtures.ts");
+        let status = Command::new(npx)
+            .args(["tsx", &script])
+            .current_dir(&root)
+            .status()
+            .map_err(|err| format!("{npx} not found: {err}"))?;
+        if !status.success() {
+            return Err(format!(
+                "{script} exited {}",
+                status.code().unwrap_or_default()
+            ));
+        }
+        println!("corpus {area} written");
+    }
+    let dirty = git(&["status", "--porcelain", "--", "fixtures"])?;
+    let code = golden_verdict(&dirty);
+    if !dirty.is_empty() {
+        println!("{dirty}");
+    }
+    println!(
+        "golden={}",
+        if code == 0 { "reproducible" } else { "drift" }
+    );
+    Ok(code)
+}
+
+fn golden_verdict(dirty: &str) -> i32 {
+    if dirty.is_empty() {
+        0
+    } else {
+        1
+    }
 }
 
 fn upstream(args: &[String]) -> i32 {
@@ -292,5 +352,12 @@ mod tests {
         let ledger = Ledger::parse(text).unwrap();
         assert_eq!(ledger.pending(), 1);
         assert_eq!(ledger.rows.len(), 2);
+    }
+
+    #[test]
+    fn a_clean_fixture_tree_is_reproducible() {
+        assert_eq!(golden_verdict(""), 0);
+        assert_eq!(golden_verdict(" M fixtures/sav/cli.json"), 1);
+        assert_eq!(golden_verdict("?? fixtures/sav/extra.bin"), 1);
     }
 }

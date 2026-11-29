@@ -403,6 +403,21 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-11-29: `xtask golden` regenerates the per-area corpora in place under `fixtures/<area>/`
+  instead of writing the parallel `fixtures/golden/<case>.json` tree the Parity harness section
+  above describes. T2 to T8 already committed the TypeScript oracle output per area, `cases.json`,
+  `answers.txt` and `names.json`, and the Rust goldens replay exactly those files; a second copy
+  of the same answers would be a duplicate that drifts from the first. The command runs the eight
+  generators and takes `git status --porcelain -- fixtures` as its verdict: empty means
+  `golden=reproducible`, anything else prints the dirty lines and `golden=drift` with exit 1.
+- 2026-11-29: the generators run in a fixed order, `model`, `gamedata`, `mapping`, `saves`,
+  `tracker`, `companion`, `logic`, `sav`, because `companion-fixtures.ts` reads
+  `fixtures/tracker/real-b.bin` and `sav-fixtures.ts` replays the `fixtures/gamedata` corpus.
+  Each script resolves the repository root from `import.meta.url`, so `xtask` only has to set the
+  working directory and the eight run from any cwd.
+- 2026-11-29: `xtask golden` spawns `npx tsx`, so it needs `node_modules` and is a corpus refresh
+  command that no CI gate calls. The gate stays fmt, clippy, nextest and deny; the committed
+  corpus is what tests read on a clean checkout.
 - 2026-11-29: T8 dropped `clap` from `crates/gamedata/src/bin/sav.rs`, so the port map row
   above still lists a tool this binary does not use. The TypeScript CLI takes raw argv and
   validates neither order nor unknown flags, and `clap` would answer with its own help and
