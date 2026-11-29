@@ -1,0 +1,83 @@
+{
+  "categories": [
+    {
+      "id": "masks",
+      "label": "Máscaras",
+      "part": "A",
+      "countsToward100": true,
+      "kind": "list",
+      "items": [
+        {
+          "id": "masks.keaton",
+          "number": 1,
+          "name": "Keaton Mask",
+          "chapter": "Mercado",
+          "iconId": "fixture"
+        },
+        {
+          "id": "masks.skull",
+          "number": 2,
+          "name": "Skull Mask",
+          "iconId": "fixture"
+        }
+      ]
+    },
+    {
+      "id": "side_quests",
+      "label": "Missões secundárias",
+      "part": "A",
+      "countsToward100": true,
+      "kind": "list",
+      "items": [
+        {
+          "id": "side_quests.to_the_great_fairy",
+          "number": 1,
+          "name": "To the Great Fairy",
+          "iconId": "fixture"
+        },
+        {
+          "id": "side_quests.other",
+          "number": 2,
+          "name": "Other Quest",
+          "iconId": "fixture"
+        }
+      ]
+    },
+    {
+      "id": "great_fairies",
+      "label": "Grandes Fadas",
+      "part": "A",
+      "countsToward100": true,
+      "kind": "list",
+      "items": [
+        {
+          "id": "great_fairies.one",
+          "number": 1,
+          "name": "Great Fairy One",
+          "iconId": "fixture"
+        },
+        {
+          "id": "great_fairies.two",
+          "number": 2,
+          "name": "Great Fairy Two",
+          "iconId": "fixture"
+        }
+      ]
+    },
+    {
+      "id": "heart_pieces",
+      "label": "Pedaços de coração",
+      "part": "A",
+      "countsToward100": true,
+      "kind": "list",
+      "items": [
+        {
+          "id": "heart_pieces.029",
+          "number": 29,
+          "name": "Heart Piece 29",
+          "iconId": "fixture"
+        }
+      ]
+    }
+  ]
+}

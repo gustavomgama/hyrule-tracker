@@ -1,0 +1,106 @@
+{
+  "enemyCounters": [
+    3793421452,
+    1343907491
+  ],
+  "statues": [
+    {
+      "actor": "Enemy_Stalfos_Weak",
+      "key": 161,
+      "requires": [
+        177
+      ],
+      "boss": true
+    },
+    {
+      "actor": "Enemy_Dekubaba",
+      "key": 0,
+      "requires": [
+        178
+      ],
+      "boss": false
+    },
+    {
+      "actor": "Enemy_Poe_Big",
+      "requires": [],
+      "boss": true
+    },
+    {
+      "actor": "Enemy_Unknown_Thing",
+      "requires": [],
+      "boss": false
+    }
+  ],
+  "rematches": [
+    {
+      "id": 1767506718,
+      "completed": 165,
+      "timeKeys": [
+        {
+          "field": 2898886106,
+          "key": 193
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "actor": "EnemyTeam_Twinrova",
+      "completed": 0,
+      "timeKeys": []
+    },
+    {
+      "id": 2621707338,
+      "actor": "Enemy_MiddleBoss_GerudoThief",
+      "timeKeys": [
+        {
+          "field": 123,
+          "key": 194
+        },
+        {
+          "field": 2898886106,
+          "key": 195
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "timeKeys": []
+    }
+  ],
+  "chests": [
+    {
+      "hash": 209,
+      "stage": "KokiriForest",
+      "item": "Item_Heart_Piece"
+    },
+    {
+      "hash": 210,
+      "stage": "SomeWeirdRoom",
+      "item": ""
+    },
+    {
+      "hash": 211
+    }
+  ],
+  "notes": [
+    {
+      "hash": 225,
+      "stage": "Market",
+      "item": "Fixture note A"
+    }
+  ],
+  "scarecrows": [
+    {
+      "hash": 226
+    }
+  ],
+  "grottos": [
+    {
+      "hash": 227,
+      "stage": "HyruleField"
+    },
+    {
+      "hash": 228
+    }
+  ]
+}

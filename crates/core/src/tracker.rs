@@ -520,7 +520,7 @@ fn js_number_of_text(text: &str) -> f64 {
     trimmed.parse::<f64>().unwrap_or(f64::NAN)
 }
 
-fn js_to_uint32(value: f64) -> u32 {
+pub(crate) fn js_to_uint32(value: f64) -> u32 {
     if !value.is_finite() || value == 0.0 {
         return 0;
     }

@@ -1,0 +1,24 @@
+[
+  {
+    "name": "real",
+    "companion": "real",
+    "checklist": "real",
+    "mapping": "real",
+    "saves": [
+      "../tracker/real-b.bin"
+    ]
+  },
+  {
+    "name": "synth",
+    "companion": "synth/companion.json",
+    "checklist": "synth/checklist.json",
+    "mapping": "synth/mapping.json",
+    "saves": [
+      "prog-vars.bin",
+      "prog-int64.bin",
+      "prog-mask-evidence.bin",
+      "prog-mask-step-zero.bin",
+      "prog-empty.bin"
+    ]
+  }
+]

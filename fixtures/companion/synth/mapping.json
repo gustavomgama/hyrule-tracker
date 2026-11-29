@@ -1,0 +1,79 @@
+{
+  "entries": {
+    "masks.keaton": {
+      "label": "Keaton Mask",
+      "detect": {
+        "name": "Fixture_Keaton"
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "masks.skull": {
+      "label": "Skull Mask",
+      "detect": null,
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "side_quests.to_the_great_fairy": {
+      "label": "To the Great Fairy",
+      "detect": {
+        "always": true
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "side_quests.other": {
+      "label": "Other Quest",
+      "detect": null,
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "great_fairies.one": {
+      "label": "Great Fairy One",
+      "detect": {
+        "name": "Fixture_Fairy_One"
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "great_fairies.two": {
+      "label": "Great Fairy Two",
+      "detect": null,
+      "confidence": "likely",
+      "evidence": "fixture"
+    },
+    "heart_pieces.029": {
+      "label": "Heart Piece 29",
+      "detect": {
+        "name": "Fixture_Heart_029"
+      },
+      "confidence": "likely",
+      "evidence": "fixture"
+    }
+  },
+  "counters": {},
+  "derived": {
+    "maxHearts": {
+      "name": "Fixture_MaxLife",
+      "scale": 0.25
+    },
+    "heartPiecesHeld": {
+      "name": "Fixture_Pieces"
+    },
+    "goldSkulltulaTokens": {
+      "name": "Fixture_Tokens"
+    },
+    "skulltulaRewards": {
+      "list": [
+        [
+          10,
+          "Adult Wallet"
+        ],
+        [
+          20,
+          "Echo Gem"
+        ]
+      ]
+    }
+  }
+}

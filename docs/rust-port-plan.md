@@ -403,6 +403,16 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-11-29: `.gitignore` gains `!fixtures/companion/` for the same reason as the six
+  exemptions above. The T6 corpus is a synthetic companion file, a synthetic checklist and a
+  synthetic mapping plus six GameData files and the TypeScript answers file, all committed.
+- 2026-11-29: T6 put `CompanionData`, `Statue`, `Rematch` and `TimeKey` in `crates/core` rather
+  than `crates/model`. They type one shipped JSON file the way `mapping.rs` types
+  `save-mapping.json`, and nothing outside `core` reads them. The progress types the window
+  draws stay in `model::companion`, and `extend_checklist` writes those.
+- 2026-11-29: T6 added `scripts/companion-fixtures.ts` and
+  `crates/core/tests/companion_golden.rs`. Both are new files, which the plan allows, and both
+  carry no comments, like the T2 to T5 pairs.
 - 2026-11-29: `crates/core` takes `gamedata` and `model` as path dependencies plus `serde` with
   `derive`, and `serde_json` as a dev-dependency for its golden test. The two path dependencies
   carry `version = "0.0.0"` because `deny.toml` denies wildcards, the same tax T4 paid.

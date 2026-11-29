@@ -6,6 +6,7 @@ fixtures/*
 !fixtures/mapping/
 !fixtures/saves/
 !fixtures/tracker/
+!fixtures/companion/
 *.sav
 *.byml
 *.byml.zs

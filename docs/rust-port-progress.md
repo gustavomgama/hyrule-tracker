@@ -109,7 +109,7 @@ Phase 1, data and logic.
 - [x] T3 `gamedata`: murmur3, parser, diff
 - [x] T4 `gamedata`: mapping, save discovery, slot listing
 - [x] T5 `crates/core`: tracker evaluation and percent math
-- [ ] T6 `crates/core`: companion categories, minigames, chests, gossip stones
+- [x] T6 `crates/core`: companion categories, minigames, chests, gossip stones
 - [ ] T7 `crates/core`: descriptions, logic, easter eggs
 - [ ] T8 `sav` binary: dump, diff, info, names
 - [ ] T9 `xtask golden`: dump corpus from the TS tree
@@ -395,9 +395,40 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   `npm run typecheck` exits 0 and `npm run test` reports 33 files, 295 passed, 11 skipped.
   Run 46245044363 on `gustavomgama/hyrule-tracker` reports `windows success`, `linux success`,
   `legacy success`.
+- T6, 2026-11-29. `crates/core/src/companion.rs` now reads `data/companion.json` and adds
+  everything that file drives, over the whole of `src/core/companion.ts`: `CompanionData`,
+  `Statue`, `Rematch` and `TimeKey` type the JSON, `extend_checklist` appends the categories and
+  their mapping entries, and `companion_progress` answers the numbers the window shows. On the
+  real checklist `extend_checklist` takes 22 categories and 295 items to 56 and 980, writes 652
+  mapping entries and adds 34 categories running from `main_quests` to `grottos`. The module
+  keeps the TypeScript's quirks on purpose: `hex` formats through `u64`, a statue whose `key`
+  is 0 falls back to `DefeatedEnemyNum.Enemy_Stalfos`, a rematch `completed` of 0 means no
+  rule, and the mask sales step reads its group through `js_to_uint32` and the last `true`
+  index. `scripts/companion-fixtures.ts` writes `fixtures/companion/`: synthetic companion,
+  checklist and mapping JSON, six GameData files (the real save borrowed from
+  `fixtures/tracker/real-b.bin` plus vars, int64, mask-evidence, mask-step-zero and empty) and
+  `cases.json` naming the two replays. `answers.txt` holds all 1,933 golden lines from the
+  TypeScript oracle: 1,446 lines for the real case, 487 for the synthetic one, and
+  `crates/core/tests/companion_golden.rs` replays both and names the first difference. The
+  golden caught one defect, the confidence field dumped raw instead of escaped. `cargo
+  +stable-x86_64-pc-windows-gnu nextest run -p core --test companion_golden` reports 1 test run,
+  1 passed, on 1,933 identical lines. Full gate on the GNU toolchain: `cargo fmt --all --check`
+  exits 0, `cargo clippy --workspace --all-targets -- -D warnings` exits 0, `cargo nextest run
+  --workspace` reports 17 tests run, 17 passed, `cargo deny check` prints `advisories ok, bans
+  ok, licenses ok, sources ok`, and `cargo xtask upstream` prints `ahead 17 behind 0`, `missing
+  0`, `pending 0`, `upstream=level`. `npm run typecheck` exits 0 and `npm run test` reports 33
+  files, 295 passed, 11 skipped.
 
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.
+
+- T6. The companion rows are proven against goldens the loop generated from the TypeScript
+  oracle, not against your `data/companion.json`. Once U3 and U4 draw the companion page, pair
+  the 2.0.7 app with the Rust window on the same save: the mask, quest, fairy and heart piece
+  rows, the minigame scores, the chest counts and the gossip stone groups must agree item for
+  item. Answer: does anything the 2.0.7 app lists go missing in the Rust window, especially a
+  chest tongue or a grotto whose stage your companion file names but the shipped checklist never
+  reaches?
 
 - S1. Open `docs/evidence/S1-iced-shell.png` beside the installed 2.0.7 app on the Checklist
   100% page at the same window size. Confirm the sidebar width, the palette, the type sizes,
