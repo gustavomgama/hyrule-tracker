@@ -7,10 +7,11 @@ use std::time::Duration;
 
 use gamedata::parser::GameDataFile;
 use gamedata::saves::{
-    candidate_game_folders, detect_in_folders, installation_label, latest_save_folders_by_program,
-    latest_user_folder, list_profiles, list_slots, most_recent_slot, preferred_user_folder,
-    profile_id_of, read_save_stable, resolve_picked_folder, resolve_user_folders, ProfileInfo,
-    Roots, SaveError, SlotInfo,
+    candidate_game_folders, detect_in_folders, installation_label, is_user_folder,
+    latest_save_folders_by_program, latest_user_folder, list_profiles, list_slots,
+    most_recent_slot, preferred_user_folder, profile_id_of, read_save_stable,
+    resolve_picked_folder, resolve_user_folders, user_folder_for_exe, ProfileInfo, Roots,
+    SaveError, SlotInfo,
 };
 use htcore::pools::{Identifications, LearnedGroup};
 use htcore::Tracker;
@@ -253,6 +254,34 @@ impl Controller {
         let pinned = name.map(str::to_string);
         self.settings
             .update(|settings| settings.pinned_slot = pinned)
+    }
+
+    pub fn follow_game(
+        &mut self,
+        exe: Option<&Path>,
+        save_dir: Option<&Path>,
+    ) -> io::Result<Option<FolderOutcome>> {
+        let pinned = self.settings.data.pinned_slot.is_some();
+        let manual = self.settings.data.manual_save_dir.unwrap_or(false) && self.user_dir.is_some();
+        if (exe.is_none() && save_dir.is_none()) || pinned || manual {
+            return Ok(None);
+        }
+        let found = match save_dir.filter(|dir| is_user_folder(dir)) {
+            Some(dir) => Some(dir.to_path_buf()),
+            None => exe.and_then(|exe| user_folder_for_exe(exe, None)),
+        };
+        let profile = self.settings.data.profile.clone();
+        let Some(dir) = found.and_then(|found| preferred_user_folder(&[found], profile.as_deref()))
+        else {
+            return Ok(None);
+        };
+        let same = self.user_dir.as_ref().is_some_and(|current| {
+            current.to_string_lossy().to_lowercase() == dir.to_string_lossy().to_lowercase()
+        });
+        if same {
+            return Ok(None);
+        }
+        self.use_folder(Some(&dir), false).map(Some)
     }
 
     pub fn select_profile(&mut self, id: Option<&str>) -> io::Result<FolderOutcome> {

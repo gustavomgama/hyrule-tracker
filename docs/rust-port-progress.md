@@ -135,7 +135,7 @@ Phase 2, runtime.
 - [x] T22 `xtask web`: build the bundle with vite through Node
 - [x] T23 NX2Saria tracker API: progress and place over `127.0.0.1:6545`
 - [x] T24 Rekarina live tables at their fixed layout
-- [ ] T25 Follow the running game's saves: point the watcher at the folder it reports
+- [x] T25 Follow the running game's saves: point the watcher at the folder it reports
 
 Phase 3, interface.
 
@@ -794,11 +794,34 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   `advisories ok, bans ok, licenses ok, sources ok`, `npm run typecheck` 0, `npm run test` 33 files
   295 passed 11 skipped, `cargo xtask upstream` prints `ahead 53 behind 0`, `missing 0`, `pending 0`,
   `upstream=level`.
+- T25, 2026-11-29. A running game says where its saves live and the tracker follows without a manual
+  refresh. `LiveEvent::Game { exe, save_dir }` is emitted when the live reader opens an NX2Saria
+  session (`exe` empty, `save_dir` from the API's status) and when it attaches to a game process
+  (`exe` from `image_path`, no `save_dir`): the two `onGame` call sites in `src/main/live.ts`.
+  `Controller::follow_game(exe, save_dir)` ports `followGame`: it stands down for an empty report, a
+  pinned slot and a hand picked folder, trusts the reported folder when it holds saves, otherwise
+  finds the folder from the exe with `user_folder_for_exe`, picks the profile inside it with
+  `preferred_user_folder`, leaves an already open folder alone on a lowercase compare, as TypeScript
+  does, and opens anything else with `use_folder`. Two new tests in `crates/app/tests/controller.rs`
+  cover the switch, the settings write, the load of the followed save, the pinned slot, the hand
+  picked folder, a folder without saves and an already open folder. The shell wires the event to this
+  method in Phase 3. Exit check, machine part: fmt 0, clippy 0, `nextest run --workspace` 147 passed
+  0 skipped, `cargo deny` `advisories ok, bans ok, licenses ok, sources ok`, `npm run typecheck` 0,
+  `npm run test` 33 files 295 passed 11 skipped, `cargo xtask upstream` prints `ahead 54 behind 0`,
+  `missing 0`, `pending 0`, `upstream=level`.
 
 
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.
 
+- T25. The machine part is proven here: `crates/app/tests/controller.rs` builds two save folders and
+  checks that the reported one is opened, loaded and remembered, that a pinned slot and a hand picked
+  folder stop the follow, and that a folder without saves is ignored. What is not proven is the
+  emission against a real game: the suite runs `spawn` with no game installed, so the two
+  `LiveEvent::Game` sends only fire on a machine with NX2Saria or a supported game running. With
+  NX2Saria started on the game, open the app on another save folder: the source card should switch to
+  the game's own folder and slot without a refresh, and should not switch while a slot is pinned or a
+  folder was picked by hand. The visible half arrives with U2 and U3.
 - T24. The machine part is proven here: `crates/app/tests/rekarina.rs` plants the manager pointer at
   `0x70_04e8_42a8`, writes the four typed blocks, their slot tables and a sorted `bool64` table, and
   checks the read plus the four refusals, so the layout is exercised without the emulator. What is

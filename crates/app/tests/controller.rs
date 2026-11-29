@@ -343,6 +343,101 @@ fn a_folder_without_saves_keeps_the_open_one() {
 }
 
 #[test]
+fn following_the_game_switches_to_the_folder_it_reports() {
+    let dir = TempDir::new("controller-follow");
+    let running = dir.path().join("running");
+    write_save(dir.path(), "slot_00", BASE);
+    write_save(&running, "slot_00", BASE + 1_000);
+    let mut controller = Controller::with_roots(
+        store(dir.path(), Some(dir.path())),
+        roots_at(dir.path()),
+        tracker(),
+    );
+    controller.start().expect("start");
+    controller.stop();
+    assert_eq!(controller.user_dir(), Some(dir.path()));
+
+    assert_eq!(
+        controller
+            .follow_game(None, Some(&running))
+            .expect("follow"),
+        Some(FolderOutcome::Used(running.clone()))
+    );
+    assert_eq!(controller.user_dir(), Some(running.as_path()));
+    assert_eq!(
+        controller.settings().data.save_dir.as_deref(),
+        running.to_str()
+    );
+    assert_eq!(
+        controller.settings().data.manual_save_dir,
+        None,
+        "following the game is not a hand picked folder"
+    );
+    let shown = controller.refresh(false, false);
+    assert_eq!(shown.status, AppStatus::Ok);
+    assert_eq!(shown.save_dir.as_deref(), Some(running.as_path()));
+    controller.stop();
+
+    assert_eq!(
+        controller.follow_game(None, Some(&running)).expect("again"),
+        None,
+        "an already open folder is left alone"
+    );
+}
+
+#[test]
+fn a_pinned_slot_or_a_hand_picked_folder_stops_the_follow() {
+    let dir = TempDir::new("controller-follow-guard");
+    let other = dir.path().join("other");
+    write_save(dir.path(), "slot_00", BASE);
+    write_save(&other, "slot_00", BASE + 1_000);
+    let mut controller = Controller::with_roots(
+        store(dir.path(), Some(dir.path())),
+        roots_at(dir.path()),
+        tracker(),
+    );
+    controller.start().expect("start");
+    controller.stop();
+
+    controller.pin_slot(Some("slot_00")).expect("pin");
+    assert_eq!(
+        controller.follow_game(None, Some(&other)).expect("pinned"),
+        None
+    );
+    assert_eq!(controller.user_dir(), Some(dir.path()));
+
+    controller.pin_slot(None).expect("unpin");
+    controller
+        .settings_mut()
+        .update(|settings| settings.manual_save_dir = Some(true))
+        .expect("hand picked");
+    assert_eq!(
+        controller.follow_game(None, Some(&other)).expect("picked"),
+        None
+    );
+    assert_eq!(controller.user_dir(), Some(dir.path()));
+
+    controller
+        .settings_mut()
+        .update(|settings| settings.manual_save_dir = None)
+        .expect("back to following");
+    assert_eq!(
+        controller.follow_game(None, Some(&other)).expect("follow"),
+        Some(FolderOutcome::Used(other.clone()))
+    );
+
+    let empty = dir.path().join("no-saves");
+    fs::create_dir_all(&empty).expect("empty folder");
+    assert_eq!(
+        controller.follow_game(None, Some(&empty)).expect("empty"),
+        None,
+        "a folder without saves is not followed"
+    );
+    assert_eq!(controller.user_dir(), Some(other.as_path()));
+    assert_eq!(controller.follow_game(None, None).expect("nothing"), None);
+}
+
+#[test]
 fn a_rescan_keeps_the_open_folder_and_its_pin() {
     let dir = TempDir::new("controller-scan");
     write_save(dir.path(), "slot_00", BASE + 1_000);

@@ -72,6 +72,10 @@ pub struct LiveSnapshot {
 
 #[derive(Clone, Debug)]
 pub enum LiveEvent {
+    Game {
+        exe: Option<String>,
+        save_dir: Option<String>,
+    },
     Status(LiveInfo),
     Snapshot(Option<LiveSnapshot>),
     Player(Option<LivePlayer>),
@@ -287,6 +291,13 @@ impl LiveReader {
             if let Some(api) = Session::open(self.api_port) {
                 self.api = Some(api);
                 self.api_misses = 0;
+                let save_dir = self.api.as_ref().and_then(|api| api.save_dir());
+                self.events
+                    .send(LiveEvent::Game {
+                        exe: None,
+                        save_dir: save_dir.map(str::to_string),
+                    })
+                    .ok();
                 return self.api_step();
             }
             if let Some(info) = self.nx2saria_without_api() {
@@ -308,6 +319,13 @@ impl LiveReader {
                     self.emulator = emulator;
                     self.rekarina = rekarina;
                     self.mem = Some(mem);
+                    let exe = self.mem.as_ref().and_then(|mem| mem.image_path());
+                    self.events
+                        .send(LiveEvent::Game {
+                            exe,
+                            save_dir: None,
+                        })
+                        .ok();
                 }
                 Err(OpenError::Unavailable) => {
                     let mut info = info_of(LiveStatus::Unavailable);

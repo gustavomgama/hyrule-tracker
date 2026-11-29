@@ -408,6 +408,15 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-11-29: T25 puts `follow_game` on `Controller` with `(exe, save_dir)` and drops the `appData`
+  argument `followGame` takes. `appData` only overrides the roaming folder on macOS, which the live
+  port already left to the Phase 6 channels, and `user_folder_for_exe` falls back to
+  `Roots::from_env().roaming` when it is missing. The `source` log line and the toast `followGame`
+  writes stay out: the log needs the app data directory the controller does not hold, as T16 found,
+  and toasts are interface work for U1 to U4. `follow_game` returns the folder outcome instead, and
+  `None` when it deliberately leaves the open folder alone.
+- 2026-11-29: T25 emits `LiveEvent::Game` from the two attach points only, an opened NX2Saria session
+  and an opened game process, exactly where `live.ts` calls `onGame`, not from every tick.
 - 2026-11-29: T24 exports `rekarina::MANAGER_POINTER` so the fixture test can plant the manager
   pointer at the address a real build uses, instead of repeating the offset `0x4e842a8` in the test
   where a stale copy would still pass.
