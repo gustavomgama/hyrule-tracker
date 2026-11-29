@@ -543,7 +543,8 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   in the plan change log: an unparsable file is copied to `settings.json.corrupt` instead of being
   dropped, `migrate_ids` is a prefix and three digit check instead of a regex, and the string length
   limits count characters where `String.length` counts UTF-16 units. Nothing player visible yet, so
-  the Playtest table is unchanged.
+  the Playtest table is unchanged. Run 46255941121 on `gustavomgama/hyrule-tracker` reports
+  `windows success`, `linux success`, `legacy success`.
 
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.
