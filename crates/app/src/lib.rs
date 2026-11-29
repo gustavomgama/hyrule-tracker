@@ -1,7 +1,9 @@
 pub mod bridge;
+pub mod caption;
 pub mod changelog;
 pub mod clock;
 pub mod controller;
+pub mod dataset;
 pub mod errorlog;
 pub mod live;
 pub mod savagewind;
@@ -13,6 +15,7 @@ pub mod watcher;
 
 pub use changelog::{ChangeLog, LogEntry};
 pub use controller::{Controller, FolderOutcome, Refresh};
+pub use dataset::Dataset;
 pub use errorlog::log_error;
 pub use savagewind::{
     read_live_player, savagewind_data_roots, savagewind_save_folder, SAVAGEWIND_EXE,

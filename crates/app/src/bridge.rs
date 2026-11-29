@@ -1,5 +1,6 @@
 use std::io::{self, BufRead, Write};
 
+use htcore::LogicFile;
 use model::state::{AppState, UpdateState, UpdateStatus};
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -86,15 +87,22 @@ fn pushes_state(channel: &str) -> bool {
 
 pub struct Backend {
     controller: Controller,
+    logic: Option<LogicFile>,
     last: Option<Refresh>,
     version: String,
     change_log_dir: String,
 }
 
 impl Backend {
-    pub fn new(controller: Controller, version: &str, change_log_dir: &str) -> Self {
+    pub fn new(
+        controller: Controller,
+        logic: Option<LogicFile>,
+        version: &str,
+        change_log_dir: &str,
+    ) -> Self {
         Self {
             controller,
+            logic,
             last: None,
             version: version.to_string(),
             change_log_dir: change_log_dir.to_string(),
@@ -104,6 +112,7 @@ impl Backend {
     pub fn state(&self) -> AppState {
         state::build(
             &self.controller,
+            self.logic.as_ref(),
             self.last.as_ref(),
             &self.version,
             &self.change_log_dir,

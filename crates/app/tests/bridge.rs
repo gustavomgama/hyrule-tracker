@@ -80,7 +80,7 @@ fn backend(dir: &TempDir, version: &str) -> Backend {
     controller
         .use_folder(Some(dir.path()), true)
         .expect("open folder");
-    Backend::new(controller, version, &logs(dir))
+    Backend::new(controller, None, version, &logs(dir))
 }
 
 fn logs(dir: &TempDir) -> String {

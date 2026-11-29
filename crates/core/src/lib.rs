@@ -1,3 +1,4 @@
+pub mod areas;
 pub mod checklist;
 pub mod companion;
 pub mod descriptions;
@@ -8,6 +9,7 @@ pub mod pools;
 pub mod totk;
 pub mod tracker;
 
+pub use areas::{area_from, pretty_area, regions_for_area};
 pub use checklist::{ChecklistCategory, ChecklistFile, ChecklistItem};
 pub use companion::{
     canonical_stage, companion_progress, enemy_name, extend_checklist, gossip_stone_flags,

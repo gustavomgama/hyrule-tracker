@@ -56,3 +56,6 @@ assets/
 # Synthetic ToTK and BotW saves for the save reader goldens: generated, not taken from the game
 !fixtures/totk/
 !fixtures/totk/**
+
+# Synthetic Ocarina saves for the AppState parity golden: generated, not taken from the game
+!test-fixtures/**

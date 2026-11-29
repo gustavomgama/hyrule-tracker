@@ -1,13 +1,12 @@
 use std::env;
-use std::fs;
 use std::io::{self, BufReader};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use app::bridge::{serve, Backend};
 use app::settings::SettingsStore;
-use app::Controller;
-use htcore::{ChecklistFile, MappingFile, Tracker};
+use app::{Controller, Dataset};
+use htcore::Tracker;
 
 const USAGE: &str =
     "usage: htbridge --settings <settings.json> [--data <app dir>] [--version <text>]";
@@ -15,11 +14,6 @@ const USAGE: &str =
 fn arg(args: &[String], name: &str) -> Option<String> {
     let at = args.iter().position(|value| value == name)?;
     args.get(at + 1).cloned()
-}
-
-fn read(app_dir: &Path, name: &str) -> Result<String, String> {
-    fs::read_to_string(app_dir.join("data").join(name))
-        .map_err(|error| format!("data/{name}: {error}"))
 }
 
 fn run() -> Result<(), String> {
@@ -36,14 +30,12 @@ fn run() -> Result<(), String> {
         .parent()
         .unwrap_or_else(|| Path::new("."))
         .join("logs");
-    let checklist: ChecklistFile = serde_json::from_str(&read(&app_dir, "checklist.json")?)
-        .map_err(|error| format!("data/checklist.json: {error}"))?;
-    let mapping: MappingFile = serde_json::from_str(&read(&app_dir, "save-mapping.json")?)
-        .map_err(|error| format!("data/save-mapping.json: {error}"))?;
+    let dataset = Dataset::load(&app_dir)?;
     let settings = SettingsStore::load(&settings_file);
-    let tracker = Tracker::new(checklist, mapping, &[]);
+    let tracker = Tracker::new(dataset.checklist, dataset.mapping, &[]);
     let mut backend = Backend::new(
         Controller::new(settings, tracker),
+        Some(dataset.logic),
         &version,
         &log_dir.to_string_lossy(),
     );

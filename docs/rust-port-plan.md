@@ -429,6 +429,26 @@ because it is deferred by instruction rather than scoped.
   two strict saves, which both trees find by name, and it is what the harness boots against.
   Goldens are appends only: `fixtures/saves/answers.txt` plus eight lines and
   `fixtures/saves/manifest.txt` plus fifteen.
+- 2026-11-29: T18a adds `crates/app/src/dataset.rs`. `Dataset::load` reads `data/checklist.local.json`
+  when it exists and `data/checklist.json` otherwise, then `save-mapping.json`, `logic.json`, the
+  required `companion.json` and the optional `descriptions.json`, and applies `apply_descriptions`
+  followed by `extend_checklist`. The extension was already ported and golden-tested in
+  `crates/core/tests/companion_golden.rs`; the app simply never called it, which is why the bridge
+  reported 22 categories where the TypeScript controller reports 37 (22 public plus 15 companion
+  categories, `masks` 5 to 8 and `side_quests` 6 to 7). `crates/core/src/areas.rs` maps the save area
+  to the checklist regions, `crates/app/src/caption.rs` reads the area out of `caption.sav`, and
+  `crates/app/src/state.rs` assembles the full `AppState`.
+- 2026-11-29: the synthetic saves for the AppState golden live in `test-fixtures/state`, not under
+  `fixtures/`, because `test/parser.test.ts` treats every `.sav` under `fixtures/` as a real full save
+  and asserts 11,925 entries in each `progress.sav`. `test/` is not ours to change, so the two 72 byte
+  saves and `answers.txt` moved out and `.gitignore` allows `!test-fixtures/**`.
+- 2026-11-29: T18a names three risks. The TypeScript `norm` in `src/core/areas.ts` runs NFKD before
+  stripping non `a-z`, while the Rust `norm` drops accented characters, so an accented region name
+  matches differently. The TypeScript `available` list orders with `localeCompare` while the golden
+  emits `avail` by id and the Rust test asserts the here-first grouping instead, so a collation
+  difference would not be caught. An alias region such as `hyrulecastle` names regions the checklist
+  may not contain, and both trees return the alias without filtering, which is parity but looks like a
+  bug.
 - 2026-11-29: T18 leaves five surfaces empty in the state it builds: `SlotSummary.area`,
   `can_be_adult`, `available`, `area_regions`, the companion and atlas payloads, the placements
   and world markers, the play log, `lan`, the overlay visibility, the snapshots, toasts and

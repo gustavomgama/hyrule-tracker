@@ -1,0 +1,95 @@
+case market
+status ok
+slot slot_00 77,97,114,107,101,116,32,40,99,104,105,108,100,41
+area 77,97,114,107,101,116,32,40,99,104,105,108,100,41
+region 72,121,114,117,108,101,32,67,97,115,116,108,101,32,84,111,119,110
+adult 0
+cat heart_pieces 0 36
+cat heart_containers 0 8
+cat gold_skulltulas 0 100
+cat songs 0 13
+cat equipment 1 12
+cat items 0 27
+cat key_items 0 1
+cat masks 0 8
+cat bottles 0 5
+cat great_fairies 0 6
+cat capacity 1 14
+cat stones_medallions 0 9
+cat dungeons 0 12
+cat bosses 0 10
+cat mini_bosses 0 11
+cat side_quests 0 7
+cat big_poes 0 10
+cat skulltula_rewards 0 6
+cat child_trade 0 3
+cat adult_trade 0 11
+cat dungeon_items 0 26
+cat amiibo_masks 0 2
+cat main_quests 0 5
+cat statues 0 84
+cat trials 0 3
+cat rematches 0 25
+cat minigames 0 29
+cat side_events 0 10
+cat bean_spots 0 10
+cat big_poe_spots 0 10
+cat gossip_stones 0 40
+cat silver_rupees 0 9
+cat cow_rewards 0 2
+cat chests 0 206
+cat fairy_thoughts 0 23
+cat scarecrow_spots 0 16
+cat grottos 0 37
+avail equipment.deku_shield equipment 69,113,117,105,112,109,101,110,116 5 68,101,107,117,32,83,104,105,101,108,100 75,111,107,105,114,105,32,70,111,114,101,115,116 child - - 0 - 0
+avail equipment.kokiri_sword equipment 69,113,117,105,112,109,101,110,116 1 75,111,107,105,114,105,32,83,119,111,114,100 75,111,107,105,114,105,32,70,111,114,101,115,116 child - - 0 - 0
+avail items.deku_nuts items 73,116,101,109,115 16 68,101,107,117,32,78,117,116,115 75,111,107,105,114,105,32,70,111,114,101,115,116 child - - 0 - 0
+avail items.deku_sticks items 73,116,101,109,115 15 68,101,107,117,32,83,116,105,99,107,115 75,111,107,105,114,105,32,70,111,114,101,115,116 child - - 0 - 0
+case lakehylia
+status ok
+slot slot_00 72,121,114,117,108,101,32,70,105,101,108,100,32,40,97,100,117,108,116,41
+area 76,97,107,101,32,72,121,108,105,97,32,40,97,100,117,108,116,41
+region 76,97,107,101,32,72,121,108,105,97
+region 76,97,107,101,32,72,121,108,105,97,32,40,76,97,107,101,115,105,100,101,32,76,97,98,111,114,97,116,111,114,121,41
+adult 0
+cat heart_pieces 0 36
+cat heart_containers 0 8
+cat gold_skulltulas 0 100
+cat songs 0 13
+cat equipment 1 12
+cat items 0 27
+cat key_items 0 1
+cat masks 0 8
+cat bottles 0 5
+cat great_fairies 0 6
+cat capacity 1 14
+cat stones_medallions 0 9
+cat dungeons 0 12
+cat bosses 0 10
+cat mini_bosses 0 11
+cat side_quests 0 7
+cat big_poes 0 10
+cat skulltula_rewards 0 6
+cat child_trade 0 3
+cat adult_trade 0 11
+cat dungeon_items 0 26
+cat amiibo_masks 0 2
+cat main_quests 0 5
+cat statues 0 84
+cat trials 0 3
+cat rematches 0 25
+cat minigames 0 29
+cat side_events 0 10
+cat bean_spots 0 10
+cat big_poe_spots 0 10
+cat gossip_stones 0 40
+cat silver_rupees 0 9
+cat cow_rewards 0 2
+cat chests 0 206
+cat fairy_thoughts 0 23
+cat scarecrow_spots 0 16
+cat grottos 0 37
+avail equipment.deku_shield equipment 69,113,117,105,112,109,101,110,116 5 68,101,107,117,32,83,104,105,101,108,100 75,111,107,105,114,105,32,70,111,114,101,115,116 child - - 0 - 0
+avail equipment.kokiri_sword equipment 69,113,117,105,112,109,101,110,116 1 75,111,107,105,114,105,32,83,119,111,114,100 75,111,107,105,114,105,32,70,111,114,101,115,116 child - - 0 - 0
+avail items.deku_nuts items 73,116,101,109,115 16 68,101,107,117,32,78,117,116,115 75,111,107,105,114,105,32,70,111,114,101,115,116 child - - 0 - 0
+avail items.deku_sticks items 73,116,101,109,115 15 68,101,107,117,32,83,116,105,99,107,115 75,111,107,105,114,105,32,70,111,114,101,115,116 child - - 0 - 0

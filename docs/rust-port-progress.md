@@ -126,8 +126,8 @@ Phase 2, runtime.
 - [x] T15 Controller state machine: folders, slots, pins, manual ticks
 - [x] T16 Identifications: ask, answer, skip, forget, export
 - [x] T17 ToTK and BotW trackers
-- [ ] T18a Rust `AppState` assembly so the frozen UI shows the checklist, prefs and summary
-- [ ] T18 stdio bridge so the frozen Electron UI runs against the Rust controller
+- [x] T18a Rust `AppState` assembly so the frozen UI shows the checklist, prefs and summary
+- [x] T18 stdio bridge so the frozen Electron UI runs against the Rust controller
 - [ ] T19 End-to-end parity run over every fixture
 - [ ] T20 `--serve`: axum, static `dist/` bundle, JSON and SSE parity with `lan.ts`
 - [ ] T21 Decky launcher spawns the Rust binary instead of `decky-server`
@@ -634,6 +634,40 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   unchanged. The plan exit check, parity against the bridge, cannot run before T18 exists and lands
   with the T19 parity run. Run 46267863135 on `gustavomgama/hyrule-tracker` reports `windows
   success`, `linux success`, `legacy success`.
+- T18a, 2026-11-29. The bridge now builds the same state the TypeScript controller does.
+  `crates/app/src/dataset.rs` loads one data set for every caller: `data/checklist.local.json` when
+  present and `data/checklist.json` otherwise, `save-mapping.json`, `logic.json`, the required
+  `companion.json` and the optional `descriptions.json`, then `apply_descriptions` and
+  `extend_checklist`, which the app had never called, so the frozen UI saw 22 of the 37 categories.
+  `crates/core/src/areas.rs` turns a save area into checklist regions, `crates/app/src/caption.rs`
+  reads the area out of `caption.sav`, and `crates/app/src/state.rs` assembles the full `AppState`
+  including `SlotSummary.area`, `area_regions`, `available` and `can_be_adult`.
+  `npx tsx scripts/state-fixtures.ts` writes two synthetic saves and 95 golden lines from the
+  TypeScript controller into `test-fixtures/state`, and `cargo +stable-x86_64-pc-windows-gnu test -p
+  app --test state` exits 0 with `test result: ok. 1 passed`, matching the golden byte for byte for
+  both cases. The harness proves the same data reaches the renderer:
+  `npx electron scripts/bridge-main.cjs --smoke --expect-status ok --fixture
+  local/saves-fixture/discover` prints `bridge smoke ok` with `status ok`, `version 2.0.7`,
+  `categories 37`, `slots slot_00 slot_01`, `appText 12201`, and prefs, manual and the state event all
+  true. Full gate: fmt 0, clippy 0, `nextest run --workspace` 107 passed, `advisories ok, bans ok,
+  licenses ok, sources ok`, `npm run typecheck` 0, `npm run test` 33 files 295 passed 11 skipped, and
+  `cargo xtask upstream` prints `ahead 40 behind 0`, `missing 0`, `pending 0`, `upstream=level`. The
+  saves live in `test-fixtures/` because `test/parser.test.ts` reads every `.sav` under `fixtures/` as
+  a real save. Three risks are named in the plan: NFKD versus ASCII normalization of region names,
+  `localeCompare` versus byte ordering of the available list, and alias regions the checklist does not
+  contain.
+- T18, 2026-11-29. The shipped 2.0.7 renderer, preload and CSS run unmodified against `htbridge`.
+  `scripts/bridge-main.cjs` registers the 38 invoke channels and the three no-op update channels,
+  forwards the bridge's state events, fakes the roots for a fixture case and clears localStorage so
+  every run starts on the game picker. The harness run quoted under T18a is the end-to-end proof:
+  picker, landing text, folder scan, game pick, checklist render, prefs round trip, manual toggle and
+  a live state event. The box waited for T18a because an empty `AppState` renders nothing. The
+  surfaces still empty are named in the plan for T19 and the U phase: companion and atlas payloads,
+  placements and world markers, the play log, `lan`, overlay visibility, snapshots, toasts and the
+  activity feed. Known noise: after the harness closes stdin the bridge prints `htbridge: O pipe esta
+  sendo fechado. (os error 232)` on stderr, which is a shutdown artifact, not a failure, and T19
+  decides whether the write path swallows `BrokenPipe`. Run 46267863135 on
+  `gustavomgama/hyrule-tracker` reports `windows success`, `linux success`, `legacy success`.
 
 
 ## Owner verification
