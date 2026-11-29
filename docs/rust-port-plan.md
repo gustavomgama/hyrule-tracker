@@ -407,6 +407,17 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-11-29: T15 puts the folder, slot, pin and manual tick state machine in
+  `crates/app/src/controller.rs`, replacing the selection half of `src/main/controller.ts`:
+  `start`, `scanFolders`, `findSaveFolders`, `selectSaveFolder`, `useFolder`, `refresh`,
+  `pinSlot`, `selectProfile`, `manualKey` and `toggleManual`. Eight tests in
+  `crates/app/tests/controller.rs` follow the TypeScript fixtures. The plan exit check, parity
+  against the bridge, cannot run before T18 exists, so this turn proves the rules against
+  synthetic saves and T19 owns the parity run.
+- 2026-11-29: `Controller::refresh` reports `reread` instead of handing back a clone of the save,
+  because the parsed file lives in the controller cache and callers ask `Controller::save()`.
+  `status` is `Error` only when a failed read has nothing cached to fall back on, so a transient
+  write cannot blank the window.
 - 2026-11-29: T13 puts live memory in `crates/app/src/live/` as `mem`, `player`, `tables` and `source`,
   with the tests in `crates/app/tests/live.rs`. It replaces `src/gamedata/live.ts`,
   `src/gamedata/player.ts`, `src/main/procmem-win.ts` and the worker half of `src/main/live.ts`. The

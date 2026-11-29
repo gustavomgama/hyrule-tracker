@@ -122,7 +122,7 @@ Phase 2, runtime.
 - [x] T11 Settings, validation, error log, changelog
 - [x] T12 Save watcher and refresh loop
 - [x] T13 Live memory on Windows
-- [ ] T15 Controller state machine: folders, slots, pins, manual ticks
+- [x] T15 Controller state machine: folders, slots, pins, manual ticks
 - [ ] T16 Identifications: ask, answer, skip, forget, export
 - [ ] T17 ToTK and BotW trackers
 - [ ] T18 stdio bridge so the frozen Electron UI runs against the Rust controller
@@ -581,6 +581,21 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   Nothing shows in the iced window yet, so the Playtest table is unchanged. Run 46261749927 on
   `gustavomgama/hyrule-tracker` reports `windows success`, `linux success`, `legacy success`; the
   linux job builds and tests `crates/app` without the Windows code, which proves the stub path.
+
+- T15, 2026-11-29. Folders, slots, pins and manual ticks work in `crates/app/src/controller.rs`.
+  The controller opens the saved folder or detects one, backs off 8 s, 30 s, 60 s while it has
+  none, keeps a folder it cannot replace, remembers a pinned slot across a save that vanishes and
+  the marks written while it is away, remembers the chosen profile and follows the newest when it
+  goes, and holds the gossip dismissed list per key. Eight tests in
+  `crates/app/tests/controller.rs` cover the backoff, the pin and its fallback, the marks written
+  on the fallback, the dismissed gossip list, a rejected folder, a rescan, a profile switch and
+  the detected set; `cargo +stable-x86_64-pc-windows-gnu nextest run -p app --test controller`
+  exits 0 with 8 passed. Full gate: fmt 0, clippy 0, `nextest run --workspace` 79 passed,
+  `advisories ok, bans ok, licenses ok, sources ok`, `npm run typecheck` 0, `npm run test` 33
+  files 295 passed 11 skipped, and `cargo xtask upstream` prints `ahead 32 behind 0`, `missing 0`,
+  `pending 0`, `upstream=level`. Nothing shows in the iced window yet, so the Playtest table is
+  unchanged. The plan exit check, parity against the bridge, cannot run before T18 exists and
+  lands with the T19 parity run.
 
 
 ## Owner verification
