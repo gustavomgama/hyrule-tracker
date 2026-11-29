@@ -408,6 +408,20 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-11-29: U2 reads its labels from the English column of `src/renderer/strings.txt` through
+  `Page::label()` instead of parsing a locale file. English is not in `locales/*.json`; `strings.txt`
+  holds the en column for the three base languages and the JSON files only carry the other nine.
+  U11 owns locale switching and the loader, so until then one table is the single source and no
+  widget holds a literal. This is the one place a player-facing string is not read from JSON.
+- 2026-11-29: U2 keeps the window width, and with it the wide or narrow layout, in app state from
+  `iced::window::resize_events()` rather than inside `iced::widget::responsive`. Focus order depends
+  on which layout is on screen, and a closure cannot report that back, so `Layout::of(width)` makes
+  the breakpoint a value the tests can drive.
+- 2026-11-29: U2 draws the focused control with a 2 px accent border in place of the `:focus-visible`
+  outline in `companion.css`. iced borders sit inside the widget bounds, so an outline offset of 3 px
+  would need a wrapper that resizes the button on focus; the ring marks the same control without
+  shifting the row.
+
 - 2026-11-29: U1 adds `iced = { version = "0.14", features = ["advanced"] }` to `crates/ui` only.
   `ui` may not depend on `app`, `gamedata` or `core`, so the theme has to come from the toolkit the
   pages draw with, and `advanced` is what exposes `Theme::custom` and the widget style closures the

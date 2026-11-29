@@ -174,6 +174,34 @@ Phase 6, deferred. Not executed here, not deleted, not decided.
   `scripts/dist-decky.mjs` is frozen until Phase 6 rewrites packaging. `decky/main.py` already
   prefers `bin/htbridge`, so the file is the whole remaining change there.
 
+## Next up
+
+U2 is the only open Phase 3 task and no code exists for it yet. Everything below was read off the
+repository before the session stopped, so it does not need rediscovering.
+
+- Files to create: `specs/u2-shell.md`; `crates/ui/src/shell.rs` with `Page` (14 variants),
+  `Page::ALL`, `GROUPS` of 9, 3 and 2, `TABS`, `label()`, `description()`, `Layout` with
+  `BREAKPOINT 640.0`, and `Target` focus order with wrap in both directions;
+  `crates/ui/tests/shell.rs`; `crates/app/src/main.rs` as bin `app`; plus `ui` and `iced` in
+  `crates/app/Cargo.toml`.
+- Page keys, grouping, tab set and descriptions are the ones in `src/renderer/CompanionPages.tsx`
+  (`pages`, `pageDescriptions`, `navGroups`, `tabPages`, `tabNames`). Labels are the English column
+  of `src/renderer/strings.txt`: Overview, What to do?, Walkthrough, Hyrule map, 100% checklist,
+  Threads of Time+, Minigames, Hall of Fallen Foes, Easter Eggs and Secrets, Today's record,
+  My play data, Daily quiz, Second screen, Settings. The bottom nav calls `Início` `Home`.
+- Shapes: the sidebar, nav group and header markup that works in iced is in
+  `spikes/iced-shell/src/main.rs`; style assertions in `crates/ui/tests/tokens.rs` show the test
+  style; icons are the 24x24 stroked paths in `iconPaths` of `CompanionPages.tsx`, drawn through
+  `iced::widget::svg` with `Handle::from_memory`.
+- Input: iced 0.14 buttons have no keyboard focus, so focus lives in app state and
+  `iced::keyboard::listen()` handles Tab, Shift+Tab, Enter and Space. Window width comes from
+  `iced::window::resize_events()`, which keeps the layout decision testable instead of hidden in a
+  `responsive` closure.
+- Beta release is still waiting on the executable: `crates/app` builds only `htbridge`, and
+  `gh release list` on `gustavomgama/hyrule-tracker` is empty with local tags stopping at `v2.0.7`.
+  Order is U2, then a release workflow that builds `app` with MSVC and attaches the exe on a tag,
+  then the tag itself.
+
 ## Done log
 
 Newest at the bottom. One line per ticked box: ID, date, what now works, the command run and
