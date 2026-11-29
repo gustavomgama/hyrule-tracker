@@ -1,9 +1,11 @@
 pub mod mem;
+pub mod nx2saria;
 pub mod player;
 pub mod source;
 pub mod tables;
 
 pub use mem::{find_processes, memory_access, open_process, GameProcess, Mem, OpenError, Region};
+pub use nx2saria::{ApiRead, ApiSettings, NX2SARIA_PORT};
 pub use player::{LivePlayer, PlayerReader, PlayerStage};
 pub use source::{spawn, LiveCommand, LiveEvent, LiveHandle, LiveOptions};
 

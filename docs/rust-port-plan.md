@@ -408,6 +408,21 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-11-29: T23 keeps three more detail strings as English constants in `live/source.rs`, next to
+  the five T13 added: the API switched off line, the API port line and the API version line. They
+  already exist verbatim in `src/main/live.ts` and the locale files do not carry them, so inventing
+  keys would be new player-facing text rather than a port.
+- 2026-11-29: T23 boxes the `LiveRead` payload inside `ApiRead::Live`. The variant carries the whole
+  reference data file, so it is over 300 bytes against two empty variants, and clippy's
+  `large_enum_variant` is right to refuse it. The value is consumed once per read, so the extra
+  indirection costs nothing.
+- 2026-11-29: T23 talks to the tracker API with blocking `std::net::TcpStream` calls on the live
+  thread, exactly as `nx2saria.ts` uses a plain socket. The live thread already blocks on process
+  memory reads, and `stop` waits for the current read: a tick that lands mid-request can delay the
+  shutdown by up to one timeout, three seconds at worst. Making the client async would need a
+  runtime inside a thread that is deliberately synchronous, so the delay is accepted and noted here
+  rather than paid for with a tokio dependency in the live path.
+
 - 2026-11-29: T22 makes `cargo xtask web` copy `assets/images/{items,reference}` into `dist/images`
   after the vite build instead of running `scripts/fetch-item-images.mjs` and
   `scripts/fetch-reference-images.mjs`, which is what a legacy operator does before `npm run build`.

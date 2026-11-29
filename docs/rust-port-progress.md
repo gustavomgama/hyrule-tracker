@@ -133,7 +133,7 @@ Phase 2, runtime.
 - [x] T20 `--serve`: axum, static `dist/` bundle, JSON and SSE parity with `lan.ts`
 - [x] T21 Decky launcher spawns the Rust binary instead of `decky-server`
 - [x] T22 `xtask web`: build the bundle with vite through Node
-- [ ] T23 NX2Saria tracker API: progress and place over `127.0.0.1:6545`
+- [x] T23 NX2Saria tracker API: progress and place over `127.0.0.1:6545`
 - [ ] T24 Rekarina live tables at their fixed layout
 - [ ] T25 Follow the running game's saves: point the watcher at the folder it reports
 
@@ -761,11 +761,35 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   sources ok`, `npm run typecheck` 0, `npm run test` 33 files 295 passed 11 skipped,
   `node scripts/serve-parity.mjs` `every row matches`, `cargo xtask upstream` prints `ahead 51
   behind 0`, `missing 0`, `pending 0`, `upstream=level`.
+- T23, 2026-11-29. The live reader now asks NX2Saria's tracker API (`127.0.0.1:6545`,
+  newline-delimited JSON) before it touches process memory, so progress and place come from the game
+  itself when `tracker_api = 1` sits in `nx2saria.ini`. `crates/app/src/live/nx2saria.rs` ports
+  `src/gamedata/nx2saria.ts`: `ApiSettings` and the ini reader, the request/answer protocol with
+  700/1500/3000 ms timeouts and a 16 MiB line cap, `decode_records` and `decode_keys`, `overlay`
+  (reference save with the live values laid over it, the same agreement rows the memory path makes),
+  `yaw_from_rotation`, `Session` with its per-kind digest cache and the `-32002`/`-32003` handling,
+  and `player`. `LiveReader::step` tries the API first, then the memory path, then
+  `nx2saria_without_api`, then `find_game`. `crates/app/tests/nx2saria.rs` drives a fake newline-JSON
+  server through eleven cases: open/status, another game, a closed port, unsupported format, the
+  overlay against `fixtures/gamedata/types.bin`, the digest cache, required versus optional refusals,
+  keys, player rounding and yaw. Exit check, machine part: fmt 0, clippy 0, `nextest run --workspace`
+  139 passed 0 skipped, `cargo deny` `advisories ok, bans ok, licenses ok, sources ok`,
+  `npm run typecheck` 0, `npm run test` 33 files 295 passed 11 skipped, `cargo xtask upstream` prints
+  `ahead 52 behind 0`, `missing 0`, `pending 0`, `upstream=level`.
 
 
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.
 
+- T23. The machine part is proven here: `crates/app/tests/nx2saria.rs` runs a fake tracker API server
+  and checks the protocol, the decodes, the overlay and the refusals, so the reader is exercised
+  without the game. What is not proven is NX2Saria itself. With NX2Saria installed and
+  `tracker_api = 1` in its `nx2saria.ini`, start the game and the app, open the Checklist page and
+  watch the live values. Answer: does the source card name NX2Saria instead of process memory, do
+  ticks appear while the game runs without a save write, does Link's place change as you walk, and
+  does `nx2saria_without_api` take over with its detail line when you start the game without
+  `tracker_api = 1`? The place and progress rows should match what NX2Saria's own
+  `tools/tracker_api_client.py --watch` prints for the same moment.
 - T21. The machine part is proven here: `scripts/decky-parity.mjs` runs the real
   `src/main/decky-server.ts` beside the Rust binary and `scripts/decky-launch.py` runs `decky/main.py`
   end to end, so the address line, the token base path, the refusals and the Decky methods are

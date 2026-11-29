@@ -1,4 +1,5 @@
 use std::collections::{BTreeSet, HashMap};
+use std::path::Path;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::time::Duration;
 
@@ -7,6 +8,7 @@ use model::state::{LiveInfo, LiveStatus};
 use model::tracker::Placeholder;
 
 use super::mem::{find_processes, memory_access, open_process, GameProcess, OpenError};
+use super::nx2saria::{tracker_api_settings, ApiRead, ApiSettings, Session, NX2SARIA_PORT};
 use super::player::{LivePlayer, PlayerReader, PlayerStage};
 use super::tables::{
     build_live, fingerprint, locate, read_tables, sweep_ranges, Agreement, AgreementKind, LiveRead,
@@ -42,6 +44,12 @@ const UNAVAILABLE_DETAIL: &str = "Reading game memory is not available on this s
 const WAITING_DETAIL: &str = "Waiting for a save to compare with.";
 const NOT_FOUND_DETAIL: &str = "Couldn't find the progress tables yet. Load your file in the game.";
 const MISMATCH_DETAIL: &str = "The game is running, but its progress doesn't match your latest save ({percent}% of flags, {missing} collected objects missing). On the title screen, or a different file?";
+
+const NX2SARIA_GAME_EXE: &str = "ocarina.exe";
+const API_OFF_DETAIL: &str = "NX2Saria is running with its tracker API off. Set tracker_api = 1 in nx2saria.ini and restart the game.";
+const API_PORT_DETAIL: &str = "NX2Saria is running, but its tracker API doesn't answer on port {port}. If you just turned it on, restart the game.";
+const API_VERSION_DETAIL: &str =
+    "NX2Saria's tracker API doesn't read this game version's progress.";
 
 #[derive(Clone, Debug, Default)]
 pub struct LiveOptions {
@@ -119,6 +127,9 @@ struct LiveReader {
     info: LiveInfo,
     memory: bool,
     mem: Option<Box<dyn GameProcess>>,
+    api: Option<Session>,
+    api_port: u16,
+    api_misses: u32,
     tables: Option<LiveTables>,
     reference: Option<GameDataFile>,
     snapshot: Option<LiveSnapshot>,
@@ -150,6 +161,9 @@ impl LiveReader {
             info: info_of(LiveStatus::Off),
             memory: false,
             mem: None,
+            api: None,
+            api_port: NX2SARIA_PORT,
+            api_misses: 0,
             tables: None,
             reference: None,
             snapshot: None,
@@ -246,6 +260,13 @@ impl LiveReader {
     }
 
     fn step(&mut self) -> Result<(), String> {
+        if self.api.as_ref().is_some_and(|api| !api.alive()) {
+            self.detach();
+            self.set(info_of(LiveStatus::NoGame));
+        }
+        if self.api.is_some() {
+            return self.api_step();
+        }
         if self.mem.as_ref().is_some_and(|mem| !mem.alive()) {
             self.detach();
             self.set(info_of(LiveStatus::NoGame));
@@ -255,6 +276,15 @@ impl LiveReader {
                 return Ok(());
             }
             self.last_find = now();
+            if let Some(api) = Session::open(self.api_port) {
+                self.api = Some(api);
+                self.api_misses = 0;
+                return self.api_step();
+            }
+            if let Some(info) = self.nx2saria_without_api() {
+                self.set(info);
+                return Ok(());
+            }
             if !self.memory {
                 let mut info = info_of(LiveStatus::Unavailable);
                 info.detail = Some(UNAVAILABLE_DETAIL.to_string());
@@ -303,6 +333,94 @@ impl LiveReader {
         }
         self.read_tables();
         Ok(())
+    }
+
+    fn api_step(&mut self) -> Result<(), String> {
+        let Some(mut api) = self.api.take() else {
+            return Ok(());
+        };
+        let read = match api.player() {
+            Err(error) => Err(error.message),
+            Ok(player) => {
+                if let Some(player) = player {
+                    self.set_player(player);
+                }
+                match self.reference.take() {
+                    Some(reference) => {
+                        let read = api.read(&reference, &self.options.watch_ints);
+                        self.reference = Some(reference);
+                        read.map(Some).map_err(|error| error.message)
+                    }
+                    None => Ok(None),
+                }
+            }
+        };
+        let read = match read {
+            Ok(read) => read,
+            Err(error) => {
+                api.close();
+                return Err(error);
+            }
+        };
+        self.api = Some(api);
+        let Some(read) = read else {
+            let mut info = info_of(LiveStatus::Searching);
+            info.detail = Some(WAITING_DETAIL.to_string());
+            self.set(info);
+            return Ok(());
+        };
+        match read {
+            ApiRead::Unsupported => {
+                let mut info = info_of(LiveStatus::Waiting);
+                info.detail = Some(API_VERSION_DETAIL.to_string());
+                self.set(info);
+                Ok(())
+            }
+            ApiRead::Wait => {
+                if self.info.status == LiveStatus::Live {
+                    self.api_misses += 1;
+                    if self.api_misses <= 6 {
+                        return Ok(());
+                    }
+                }
+                let mut info = info_of(LiveStatus::Waiting);
+                info.detail = Some(NOT_FOUND_DETAIL.to_string());
+                self.set(info);
+                Ok(())
+            }
+            ApiRead::Live { print, read } => {
+                self.api_misses = 0;
+                if self.last_print.as_ref() == Some(&print) && self.info.status == LiveStatus::Live
+                {
+                    return Ok(());
+                }
+                self.publish(print, *read);
+                Ok(())
+            }
+        }
+    }
+
+    fn nx2saria_without_api(&mut self) -> Option<LiveInfo> {
+        let pid = *find_processes(NX2SARIA_GAME_EXE).first()?;
+        let settings = if self.memory { api_settings(pid) } else { None };
+        let mut info = info_of(LiveStatus::Unavailable);
+        match settings {
+            Some(settings) if settings.on => {
+                if settings.port != self.api_port {
+                    self.api_port = settings.port;
+                    self.last_find = 0;
+                }
+                let mut values = HashMap::new();
+                values.insert(
+                    "port".to_string(),
+                    Placeholder::Number(f64::from(settings.port)),
+                );
+                info.detail = Some(API_PORT_DETAIL.to_string());
+                info.detail_values = Some(values);
+            }
+            _ => info.detail = Some(API_OFF_DETAIL.to_string()),
+        }
+        Some(info)
     }
 
     fn read_tables(&mut self) {
@@ -617,6 +735,9 @@ impl LiveReader {
 
     fn detach(&mut self) {
         self.mem = None;
+        if let Some(mut api) = self.api.take() {
+            api.close();
+        }
         self.tables = None;
         self.clear_snapshot();
         self.last_print = None;
@@ -661,6 +782,20 @@ fn find_game() -> Option<(u32, bool)> {
             pids[0]
         };
         return Some((pid, emulator));
+    }
+    None
+}
+
+fn api_settings(pid: u32) -> Option<ApiSettings> {
+    let process = open_process(pid).ok()?;
+    let exe = process.image_path()?;
+    drop(process);
+    let mut dir = Path::new(&exe).parent()?;
+    for _ in 0..2 {
+        if let Ok(text) = std::fs::read_to_string(dir.join("nx2saria.ini")) {
+            return Some(tracker_api_settings(&text));
+        }
+        dir = dir.parent()?;
     }
     None
 }
