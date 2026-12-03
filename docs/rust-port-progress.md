@@ -1094,6 +1094,15 @@ Appended by S1 to S5 as they complete. One paragraph each, dated.
 
 ## Blocked
 
+- UI screenshots from U2 onward. A fullscreen game owns the desktop on this machine, so every
+  capture returns the game instead of the app. `SetForegroundWindow` is refused by the foreground
+  lock, `PrintWindow` returns black for a wgpu surface, and `SetWindowPos` to topmost does not beat
+  an exclusive fullscreen window. The parts that do work, when the desktop is clear: start the exe,
+  poll `$p.Refresh()` and `$p.MainWindowHandle` (never `FindWindow` by title, and wait for the rect
+  to grow past 400 px because it starts at 6x6), `SetWindowPos` to the wanted size, then
+  `CopyFromScreen` over `GetWindowRect`. Keyboard needs `PostMessage` of `WM_KEYDOWN` and
+  `WM_KEYUP` with `VK_TAB`, because `SendKeys` goes to whichever window holds the foreground.
+
 - T10 reference images. `cargo xtask assets reference` exits 1 with
   `error 403 https://zelda.mtwildwood.net/en-gb/enemies/` from this machine, and the TypeScript
   script that defines the behaviour throws on the same response, so the site is what refuses, not
