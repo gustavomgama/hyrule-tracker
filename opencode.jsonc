@@ -1,10 +1,11 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  // The global config sets compaction.auto=false; re-enable it for this project.
-  // OpenCode 2.1.3 rejects buffer as a percentage and silently drops it, so the
-  // token form is used: 1M window - 930k kept free = compaction at ~70k used.
+  // The global config declares "compaction" twice; the second one (auto: false) wins,
+  // so auto-compaction is re-enabled here. buffer is the headroom kept free, so "10%"
+  // compacts at ~90% of the window instead of every turn.
   "compaction": {
     "auto": true,
-    "reserved": 930000
+    "buffer": "10%",
+    "keep": { "tokens": 24000 }
   }
 }
