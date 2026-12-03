@@ -408,6 +408,16 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-12-03: U2 turns on iced's `svg` feature in `crates/ui` and gives the shell its own `Message`
+  that `app` maps. Icons are the 24x24 stroke paths from `iconPaths` in `CompanionPages.tsx` held as
+  consts and handed to `svg::Handle::from_memory`, so no icon file ships beside the binary.
+- 2026-12-03: U2 adds `crates/app/src/main.rs` as bin `app` with `ui` and `iced`. The window width
+  arrives through `resize_events` and the keyboard through `keyboard::listen`, both forwarded to
+  `Shell` as its own messages, which keeps the shell testable without a running event loop.
+- 2026-12-03: `deny.toml` skips `bitflags@1.3.2`, `kurbo@0.10.4` and `png@0.17.16` and ignores
+  `RUSTSEC-2026-0206`. All four arrive only through iced's tiny-skia and usvg path, which iced 0.14
+  links beside the wgpu backend it actually renders with, and no upgrade removes them.
+
 - 2026-11-29: U2 reads its labels from the English column of `src/renderer/strings.txt` through
   `Page::label()` instead of parsing a locale file. English is not in `locales/*.json`; `strings.txt`
   holds the en column for the three base languages and the JSON files only carry the other nine.

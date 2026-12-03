@@ -140,7 +140,7 @@ Phase 2, runtime.
 Phase 3, interface.
 
 - [x] U1 Tokens, theme, type scale, spacing, colours, motion constants
-- [ ] U2 Shell: sidebar, rail, bottom nav, routing, focus order
+- [x] U2 Shell: sidebar, rail, bottom nav, routing, focus order
 - [ ] U3 Overview page
 - [ ] U4 Checklist page: rows, filters, masonry, group icons
 - [ ] U5 Companion pages
@@ -176,31 +176,22 @@ Phase 6, deferred. Not executed here, not deleted, not decided.
 
 ## Next up
 
-U2 is the only open Phase 3 task and no code exists for it yet. Everything below was read off the
-repository before the session stopped, so it does not need rediscovering.
+U3 is the next open Phase 3 task. The shell it plugs into now exists, so read `crates/ui/src/shell.rs`
+first: `Shell::view` already renders the header and leaves the body slot empty for the page.
 
-- Files to create: `specs/u2-shell.md`; `crates/ui/src/shell.rs` with `Page` (14 variants),
-  `Page::ALL`, `GROUPS` of 9, 3 and 2, `TABS`, `label()`, `description()`, `Layout` with
-  `BREAKPOINT 640.0`, and `Target` focus order with wrap in both directions;
-  `crates/ui/tests/shell.rs`; `crates/app/src/main.rs` as bin `app`; plus `ui` and `iced` in
-  `crates/app/Cargo.toml`.
-- Page keys, grouping, tab set and descriptions are the ones in `src/renderer/CompanionPages.tsx`
-  (`pages`, `pageDescriptions`, `navGroups`, `tabPages`, `tabNames`). Labels are the English column
-  of `src/renderer/strings.txt`: Overview, What to do?, Walkthrough, Hyrule map, 100% checklist,
-  Threads of Time+, Minigames, Hall of Fallen Foes, Easter Eggs and Secrets, Today's record,
-  My play data, Daily quiz, Second screen, Settings. The bottom nav calls `Início` `Home`.
-- Shapes: the sidebar, nav group and header markup that works in iced is in
-  `spikes/iced-shell/src/main.rs`; style assertions in `crates/ui/tests/tokens.rs` show the test
-  style; icons are the 24x24 stroked paths in `iconPaths` of `CompanionPages.tsx`, drawn through
-  `iced::widget::svg` with `Handle::from_memory`.
-- Input: iced 0.14 buttons have no keyboard focus, so focus lives in app state and
-  `iced::keyboard::listen()` handles Tab, Shift+Tab, Enter and Space. Window width comes from
-  `iced::window::resize_events()`, which keeps the layout decision testable instead of hidden in a
-  `responsive` closure.
-- Beta release is still waiting on the executable: `crates/app` builds only `htbridge`, and
-  `gh release list` on `gustavomgama/hyrule-tracker` is empty with local tags stopping at `v2.0.7`.
-  Order is U2, then a release workflow that builds `app` with MSVC and attaches the exe on a tag,
-  then the tag itself.
+- Files to create: `specs/u3-overview.md`, `crates/ui/src/overview.rs` and
+  `crates/ui/tests/overview.rs`; `crates/ui/src/lib.rs` gains the module and `shell.rs` renders the
+  page body for `Page::Overview`.
+- Content and layout are the Overview branch of `src/renderer/CompanionPages.tsx` and its section in
+  `companion.css`; the strings are the English column of `src/renderer/strings.txt`.
+- Counters read from `htcore` state (`app::state` mirrors the TypeScript bridge), so the page takes a
+  small view struct instead of reaching into `core`.
+- The screenshot check stays a human step, same as U2: the machine part is the test suite plus a
+  window that opens with the right title.
+
+The beta release is still waiting on the executable: U2 builds `app`, but no workflow uploads it.
+Order is U3, then a release workflow that builds `app` with MSVC and attaches the exe on a tag, then
+the tag itself.
 
 ## Done log
 
@@ -847,10 +838,37 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   check, machine part: `build -p ui --examples` 0, `fmt --all --check` 0, `clippy --all-targets` 0,
   `nextest run --workspace` 152 passed 0 skipped, `cargo deny` `advisories ok, bans ok, licenses
   ok, sources ok`, and the swatches window opened and stayed up for 6 s.
+- U2, 2026-12-03. `crates/ui/src/shell.rs` draws the shipped shell: a 224 px sidebar with the brand
+  and the three nav groups (9, 3, 2), the page header with title and description, the bottom tab bar,
+  and a More panel listing the other ten pages once the window is 640 px or narrower. `Page` holds
+  the 14 variants with `ALL`, `GROUPS`, `TABS`, `label`, `description`, `tab_label` and `icon`; every
+  icon is an inline 24x24 SVG stroke path. Focus is app state because iced 0.14 buttons have no
+  keyboard focus: `Target::order` returns the reachable controls for the layout, `Target::next` walks
+  it and wraps both ways, and the focused control draws a 2 px accent border. `Shell::resize` keeps
+  the focus valid across the breakpoint by opening the More panel when the current page leaves the
+  tab bar. `crates/app/src/main.rs` is a new `app` binary that owns the window and maps
+  `shell::Message`, so `ui` still depends on nothing but iced. Eight tests in `crates/ui/tests/shell.rs`
+  cover labels, group order, tabs, the breakpoint, wrap, the Tab and Enter walk, the More panel and
+  the resize fix. Exit check, machine part: `fmt --all --check` 0, `clippy --workspace --all-targets
+  -- -D warnings` 0, `nextest run --workspace` 160 passed 0 skipped, `cargo deny check`
+  `advisories ok, bans ok, licenses ok, sources ok`, `npm run test` 295 passed 11 skipped, and
+  `build -p app --bin app` produced `target\debug\app.exe`, which reports the window title
+  `Hyrule Tracker` through `Process.MainWindowHandle`. `deny.toml` gained three `bans` skips
+  (`bitflags@1.3.2`, `kurbo@0.10.4`, `png@0.17.16`) and the `RUSTSEC-2026-0206` advisory ignore,
+  all reached only through iced's tiny-skia and usvg path.
 
 
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.
+
+- U2. The machine part is proven here: `crates/ui/tests/shell.rs` walks the focus order, the Tab and
+  Enter keys, the More panel and the resize fix, and `target\debug\app.exe` opens a window titled
+  `Hyrule Tracker`. What is not proven is how the shell looks and how the keyboard feels. The
+  screenshot could not be taken here because the desktop had a fullscreen game on it, so run
+  `cargo +stable-x86_64-pc-windows-gnu run -p app` with a clear desktop, compare the sidebar, header
+  and bottom bar against the 2.0.7 window, press Tab three times to see the 2 px accent ring move
+  down the nav rows, press Enter to route, and narrow the window under 640 px to check that the More
+  panel opens with the other ten pages and scrolls. Flag any row, label or icon that reads wrong.
 
 - U1. The machine part is proven here: `cargo run -p ui --example swatches` builds, the window stays
   open, and `crates/ui/tests/tokens.rs` checks text contrast on every surface, the type, spacing and
