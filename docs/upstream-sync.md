@@ -51,3 +51,5 @@ Append one row per upstream commit, oldest first. Never edit a row; add a new on
 | Upstream | Date | Subject | Area | Disposition | Rust commit or reason |
 | --- | --- | --- | --- | --- | --- |
 | `9643ecf` | 2026-11-28 | Release 2.0.7 | baseline | `shared` | Baseline sync point, inherited by this fork. |
+| `8c6e5e9` | 2026-12-01 | Add a journal-wide no-spoilers setting and match the Decky version to the release | `src/renderer`, locales, `scripts/release.mjs` | `shared` | Merged in `2c0b4c1`. Strings only append, so the U2 label table still holds. The setting hides the secrets page from the nav and the checklist totals; the Rust shell has no settings page yet, so the filter lands with it. |
+| `69c169f` | 2026-12-01 | Release 2.0.8 | `package.json`, `decky/package.json` | `legacy-only` | Version bump for the Electron and Decky channels, merged in `2c0b4c1`. The Rust app is not released from these files. |
