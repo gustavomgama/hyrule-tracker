@@ -23,6 +23,7 @@ import { inDesertSandstorm, locatePlacement, type AtlasPlace as PositionPlace, t
 import atlas from '../../data/atlas.json';
 import { Quiz, useStored } from './Recreation';
 import { useModalDialog } from './useModalDialog';
+import { setNoSpoilers, useNoSpoilers } from './spoilers';
 import './companion.css';
 
 const EasterEggs = lazy(() => import('./EasterEggs').catch(error => {
@@ -136,6 +137,11 @@ export const worldPageTitles: Record<Page, readonly [string, string]> = {
   second: ['Segunda tela', 'Second screen'], settings: ['Configurações', 'Settings'],
 };
 const navLabel = (page: Page, game: Game) => game === 'oot' ? t(pages[page]) : journalText(worldPageTitles[page]);
+/** Pages the menu lists. Without spoilers, Ocarina of Time's easter eggs and secrets page is left out. */
+function useNavPages(game: Game) {
+  const noSpoilers = useNoSpoilers();
+  return (page: Page) => !(isRemote && page === 'second') && !(noSpoilers && game === 'oot' && page === 'secrets');
+}
 
 function journalConnection(state: AppState | null, game: Game) {
   if (game === 'oot') return { ...connectionStatus(state), name: sourceName(state) };
@@ -158,6 +164,7 @@ interface NavigationProps {
 
 export function Sidebar({ page, onPage, state, game }: NavigationProps) {
   const connection = journalConnection(state, game);
+  const listed = useNavPages(game);
   return <aside className="tracker-sidebar">
     <div className="tracker-brand"><img className="brand-icon" src="./brand/icon.webp" alt="" /><div><strong>Hyrule Tracker</strong><small>{gameTitle(game)}</small></div></div>
     <button className={connection.connected ? 'sidebar-source connected' : 'sidebar-source'} title={connection.detail ?? t(connection.label)} onClick={() => onPage('settings')}>
@@ -171,7 +178,7 @@ export function Sidebar({ page, onPage, state, game }: NavigationProps) {
       <span><b>{journalText(['Rastreamento por save', 'Save tracking'])}</b>
         <small>{journalText(['O diário atualiza quando você salva no jogo.', 'The journal updates when you save in the game.'])}</small></span>
     </div>}
-    <nav aria-label={t("Menu principal")}>{navGroups.map(group => isRemote ? group.filter(p => p !== 'second') : group).filter(group => group.length > 0).map((group, index) => <div className="nav-group" key={index}>{group.map(p =>
+    <nav aria-label={t("Menu principal")}>{navGroups.map(group => group.filter(listed)).filter(group => group.length > 0).map((group, index) => <div className="nav-group" key={index}>{group.map(p =>
       <button key={p} type="button" title={navLabel(p, game)} aria-current={p === page ? 'page' : undefined} onClick={() => onPage(p)}><Icon name={p} size={17} /><span>{navLabel(p, game)}</span></button>,
     )}</div>)}</nav>
     {state && <div className="sidebar-footer">v{state.version}</div>}
@@ -185,7 +192,8 @@ export function MobileNav({ page, onPage, state, game }: NavigationProps) {
   const [open, setOpen] = useState(false);
   const dialog = useModalDialog(open);
   const connection = journalConnection(state, game);
-  const others = navGroups.flat().filter(p => !tabPages.includes(p) && !(isRemote && p === 'second'));
+  const listed = useNavPages(game);
+  const others = navGroups.flat().filter(p => !tabPages.includes(p) && listed(p));
   const go = (p: Page) => { setOpen(false); onPage(p); };
   useEffect(() => {
     if (!open) return;
@@ -342,6 +350,7 @@ function SaveActions({ activeDir, notFound = false }: { activeDir?: string; notF
 }
 
 export function CompanionPage({ page, state, onPage, onScan, scanning, onLanguage, headerActions, connectionLost, mapFocus, onShowInChecklist, todoView, walkthroughView }: { mapFocus?: string; onShowInChecklist?: (id: string) => void; todoView?: ReactNode; walkthroughView?: ReactNode; page: Page; state: AppState; onPage: (page: Page) => void; onScan: () => void; scanning: boolean; onLanguage: (locale: Locale) => void; headerActions: ReactNode; connectionLost: boolean }) {
+  const noSpoilers = useNoSpoilers();
   const view = {
     overview: <Overview state={state} onPage={onPage} onScan={onScan} scanning={scanning} />,
     checklist: <Overview state={state} onPage={onPage} onScan={onScan} scanning={scanning} />,
@@ -354,7 +363,10 @@ export function CompanionPage({ page, state, onPage, onScan, scanning, onLanguag
     minigames: <Minigames state={state} />,
     timeline: <Timeline state={state} />,
     medals: <Medals state={state} />,
-    secrets: <Suspense fallback={<PageSkeleton page="secrets" label="Carregando descobertas…" />}>
+    secrets: noSpoilers ? <section className="focus-panel setting-panel">
+      <p>{t('Os segredos ficam ocultos enquanto a opção sem spoilers estiver ligada.')}</p>
+      <button type="button" className="action" onClick={() => onPage('settings')}>{t('Abrir configurações')}</button>
+    </section> : <Suspense fallback={<PageSkeleton page="secrets" label="Carregando descobertas…" />}>
       <EasterEggs marks={state.easterEggs} offline={connectionLost} areaPhoto={areaShot} />
     </Suspense>,
     quiz: <Quiz />,
@@ -483,8 +495,13 @@ function Overview({ state, onPage, onScan, scanning }: { state: AppState; onPage
 }
 
 function Settings({ state, onLanguage }: { state: AppState; onLanguage: (locale: Locale) => void }) {
+  const noSpoilers = useNoSpoilers();
   return <>
     <section className="focus-panel setting-panel"><h2>{t("Idioma")}</h2><LanguageSwitch locale={currentLocale()} onChange={onLanguage} labelled /></section>
+    <section className="focus-panel setting-panel"><h2>{t('Sem spoilers')}</h2>
+      <p>{t('O mapa e a checklist mostram só o que você já encontrou, sem os totais que revelam o que falta. A página de easter eggs e segredos sai do menu.')}</p>
+      <label className="inline-field"><input type="checkbox" checked={noSpoilers} onChange={e => setNoSpoilers(e.target.checked)} />{t('Esconder o que ainda não foi descoberto')}</label>
+    </section>
     <section className="focus-panel setting-panel">
       <h2>{t("Fonte da partida")}</h2>
       <p>{sourceName(state)}</p>
@@ -831,7 +848,7 @@ export function HyruleMap({ state, focus, onShowInChecklist }: { state: AppState
   const [era, setEra] = useState<Era>('all');
   const [filter, setFilter] = useState('all');
   const [showPicked, setShow] = useStored<MapBadgeStatus>('map.show', 'all');
-  const [noSpoilers, setNoSpoilers] = useStored('map.noSpoilers', false);
+  const noSpoilers = useNoSpoilers();
   // Without spoilers the map draws and counts only what was collected.
   const show: MapBadgeStatus = noSpoilers ? 'done' : showPicked;
   const [hideDone, setHideDone] = useState(false);

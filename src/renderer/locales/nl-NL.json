@@ -1818,5 +1818,10 @@
   "NX2Saria is running, but its tracker API doesn't answer on port {port}. If you just turned it on, restart the game.": "NX2Saria draait, maar de tracker-API antwoordt niet op poort {port}. Heb je hem net aangezet, start het spel dan opnieuw.",
   "Sem spoilers": "Zonder spoilers",
   "Mostra só o que você já coletou, sem contar o que falta.": "Toont alleen wat je al hebt verzameld, zonder te tellen wat er nog ontbreekt.",
-  "Coletados por região": "Verzameld per regio"
+  "Coletados por região": "Verzameld per regio",
+  "Os segredos ficam ocultos enquanto a opção sem spoilers estiver ligada.": "Geheimen blijven verborgen zolang Zonder spoilers aan staat.",
+  "Abrir configurações": "Instellingen openen",
+  "O mapa e a checklist mostram só o que você já encontrou, sem os totais que revelam o que falta. A página de easter eggs e segredos sai do menu.": "De kaart en de checklist tonen alleen wat je al hebt gevonden, zonder de totalen die verraden wat er nog ontbreekt. De pagina met easter eggs en geheimen verdwijnt uit het menu.",
+  "Esconder o que ainda não foi descoberto": "Verberg wat nog niet ontdekt is",
+  "Sem spoilers: a checklist mostra só o que você já encontrou.": "Zonder spoilers: de checklist toont alleen wat je al hebt gevonden."
 }

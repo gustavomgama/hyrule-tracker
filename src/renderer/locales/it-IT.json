@@ -1818,5 +1818,10 @@
   "NX2Saria is running, but its tracker API doesn't answer on port {port}. If you just turned it on, restart the game.": "NX2Saria è in esecuzione, ma l'API del tracker non risponde sulla porta {port}. Se l'hai appena attivata, riavvia il gioco.",
   "Sem spoilers": "Senza spoiler",
   "Mostra só o que você já coletou, sem contar o que falta.": "Mostra solo ciò che hai già raccolto, senza contare ciò che manca.",
-  "Coletados por região": "Raccolti per regione"
+  "Coletados por região": "Raccolti per regione",
+  "Os segredos ficam ocultos enquanto a opção sem spoilers estiver ligada.": "I segreti restano nascosti finché l’opzione senza spoiler è attiva.",
+  "Abrir configurações": "Apri le impostazioni",
+  "O mapa e a checklist mostram só o que você já encontrou, sem os totais que revelam o que falta. A página de easter eggs e segredos sai do menu.": "La mappa e la checklist mostrano solo ciò che hai trovato, senza i totali che rivelano cosa manca. La pagina di easter egg e segreti esce dal menu.",
+  "Esconder o que ainda não foi descoberto": "Nascondi ciò che non è ancora stato scoperto",
+  "Sem spoilers: a checklist mostra só o que você já encontrou.": "Senza spoiler: la checklist mostra solo ciò che hai trovato."
 }

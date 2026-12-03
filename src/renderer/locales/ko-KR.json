@@ -1818,5 +1818,10 @@
   "NX2Saria is running, but its tracker API doesn't answer on port {port}. If you just turned it on, restart the game.": "NX2Saria가 실행 중이지만 트래커 API가 포트 {port}에서 응답하지 않습니다. 방금 켰다면 게임을 다시 시작하세요.",
   "Sem spoilers": "스포일러 없음",
   "Mostra só o que você já coletou, sem contar o que falta.": "이미 모은 것만 보여 주고 남은 것은 세지 않습니다.",
-  "Coletados por região": "지역별 수집 수"
+  "Coletados por região": "지역별 수집 수",
+  "Os segredos ficam ocultos enquanto a opção sem spoilers estiver ligada.": "스포일러 없음이 켜져 있는 동안 비밀은 숨겨집니다.",
+  "Abrir configurações": "설정 열기",
+  "O mapa e a checklist mostram só o que você já encontrou, sem os totais que revelam o que falta. A página de easter eggs e segredos sai do menu.": "지도와 체크리스트에는 이미 찾은 것만 표시되고, 남은 것을 알려 주는 합계는 표시되지 않습니다. 이스터 에그와 비밀 페이지는 메뉴에서 빠집니다.",
+  "Esconder o que ainda não foi descoberto": "아직 발견하지 않은 것 숨기기",
+  "Sem spoilers: a checklist mostra só o que você já encontrou.": "스포일러 없음: 체크리스트에는 이미 찾은 것만 표시됩니다."
 }

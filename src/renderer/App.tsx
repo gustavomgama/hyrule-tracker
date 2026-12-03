@@ -22,6 +22,7 @@ import { enemyPhoto } from './referenceImages';
 import { GameItemIcon, itemImage, trackedItemIcon } from './GameItemIcon';
 import { useModalDialog } from './useModalDialog';
 import type { Connection } from './webApi';
+import { useNoSpoilers } from './spoilers';
 
 const icons = symbolIcons;
 
@@ -43,6 +44,7 @@ export function App() {
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState(false);
   const [query, setQuery] = useState('');
+  const noSpoilers = useNoSpoilers();
   const [locale, setLanguage] = useState(currentLocale);
   const languageRequest = useRef(0);
   const [languageError, setLanguageError] = useState(false);
@@ -157,10 +159,12 @@ export function App() {
   type Selection = { stack: Extract<TileModel, { kind: 'stack' }> } | { cat: TrackedCategory; item: TrackedItem } | null;
   const selectedItem = useMemo((): Selection => {
     if (!state || !selected) return null;
-    for (const card of cards) for (const s of card.sections) for (const t of s.tiles) if (t.kind === 'stack' && t.key === selected) return { stack: t };
+    for (const card of cards) for (const s of card.sections) for (const t of s.tiles) if (t.kind === 'stack' && t.key === selected) {
+      return { stack: noSpoilers ? { ...t, members: t.members.filter(m => m.item.done) } : t };
+    }
     for (const c of state.categories) for (const i of c.items) if (i.id === selected) return { cat: c, item: i };
     return null;
-  }, [state, cards, selected]);
+  }, [state, cards, selected, noSpoilers]);
 
   const lost = connection === 'lost';
   const parts: { part: 'A' | 'B' | 'C'; title: string }[] = [
@@ -221,11 +225,12 @@ export function App() {
       ) : (
     <div className="app">
       <PageHeader page="checklist" state={state} headerActions={headerActions} connectionLost={lost} />
-      {state.summary && <PageProgress done={state.summary.percent} total={100} label="Progresso do checklist"
+      {state.summary && !noSpoilers && <PageProgress done={state.summary.percent} total={100} label="Progresso do checklist"
         text={`${t('Progresso do checklist')} · ${percent(state.summary.percent / 100, 1)}`} />}
-      <Toolbar state={state} cards={cards} prefs={prefs} onPrefs={updatePrefs} query={query} onQuery={setQuery} />
+      <Toolbar state={state} cards={cards} prefs={prefs} onPrefs={updatePrefs} query={query} onQuery={setQuery} noSpoilers={noSpoilers} />
       {state.message && <div className="banner">{tv(state.message, state.messageValues)}</div>}
-      {!query.trim() && state.available.length > 0 && <button type="button" className="todo-link" onClick={() => setPage('todo')}>
+      {noSpoilers && <p className="quiet">{t('Sem spoilers: a checklist mostra só o que você já encontrou.')}</p>}
+      {!query.trim() && !noSpoilers && state.available.length > 0 && <button type="button" className="todo-link" onClick={() => setPage('todo')}>
         <b>{t('O que fazer?')}</b>
         <span className="muted">{message('{n} objetivos ao seu alcance agora', { n: state.available.length })}</span>
         <span aria-hidden="true">→</span>
@@ -234,7 +239,8 @@ export function App() {
         <main className="grid-wrap">
           {query.trim() && !cards.length && <p className="quiet">{t('No matching entries')}</p>}
           {parts.map(({ part, title }) => {
-            const list = cards.filter(c => c.part === part &&
+            // Without spoilers a card with nothing found stays out: its name alone says it is there.
+            const list = cards.filter(c => c.part === part && (!noSpoilers || cardFound(c) > 0) &&
               (query.trim() || (!prefs.hiddenCategories.includes(c.id) && (c.part === 'A' || prefs.showParts[c.part]))));
             if (!list.length) return null;
             return (
@@ -245,7 +251,7 @@ export function App() {
                   return {
                     key: c.id,
                     node: (
-                      <CardView card={c} hideCollected={prefs.hideCollected} selected={selected} onSelect={setSelected}
+                      <CardView card={c} hideCollected={prefs.hideCollected} noSpoilers={noSpoilers} selected={selected} onSelect={setSelected}
                         collapsed={collapsed}
                         onToggle={() => updatePrefs({ ...prefs, collapsed: collapsed ? prefs.collapsed.filter(x => x !== c.id) : [...(prefs.collapsed ?? []), c.id] })} />
                     ),
@@ -279,7 +285,7 @@ function AuthorCredit() {
   return <small className="author-credit">{t('Criado por João Victor Prado')}</small>;
 }
 
-function Toolbar({ state, cards, prefs, onPrefs, query, onQuery }: { state: AppState; cards: Card[]; prefs: UiPrefs; onPrefs: (p: UiPrefs) => void; query: string; onQuery: (s: string) => void }) {
+function Toolbar({ state, cards, prefs, onPrefs, query, onQuery, noSpoilers }: { state: AppState; cards: Card[]; prefs: UiPrefs; onPrefs: (p: UiPrefs) => void; query: string; onQuery: (s: string) => void; noSpoilers: boolean }) {
   const [catsOpen, setCatsOpen] = useState(false);
   const categories = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -303,7 +309,7 @@ function Toolbar({ state, cards, prefs, onPrefs, query, onQuery }: { state: AppS
           ))}
         </select>
       </label>
-      <label className="check"><input type="checkbox" checked={prefs.hideCollected} onChange={e => onPrefs({ ...prefs, hideCollected: e.target.checked })} />{t("Hide collected")}</label>
+      {!noSpoilers && <label className="check"><input type="checkbox" checked={prefs.hideCollected} onChange={e => onPrefs({ ...prefs, hideCollected: e.target.checked })} />{t("Hide collected")}</label>}
       <span className="btn-pair">
         <button title={t("Collapse every category")} onClick={() => onPrefs({ ...prefs, collapsed: cards.map(c => c.id) })}>{t("Collapse all")}</button>
         <button title={t("Expand every category")} onClick={() => onPrefs({ ...prefs, collapsed: [] })}>{t("Expand all")}</button>
@@ -397,33 +403,48 @@ function SettingsButton({ state }: { state: AppState }) {
   );
 }
 
-function CardView({ card, hideCollected, selected, onSelect, collapsed, onToggle }: { card: Card; hideCollected: boolean; selected: string | null; onSelect: (id: string) => void; collapsed: boolean; onToggle: () => void }) {
+/** Without spoilers a card keeps only what was found: done rows, and the done members of a stack. */
+function foundTiles(tiles: TileModel[]): TileModel[] {
+  return tiles.flatMap((tile): TileModel[] => {
+    if (tile.kind === 'single') return tile.item.done ? [tile] : [];
+    const members = tile.members.filter(m => m.item.done);
+    return members.length ? [{ ...tile, members }] : [];
+  });
+}
+
+/** What a card has found so far: its done rows, or a counter's value. */
+const cardFound = (card: Card) => card.kind === 'counter' ? card.value ?? 0 : card.done;
+
+function CardView({ card, hideCollected, noSpoilers, selected, onSelect, collapsed, onToggle }: { card: Card; hideCollected: boolean; noSpoilers: boolean; selected: string | null; onSelect: (id: string) => void; collapsed: boolean; onToggle: () => void }) {
   const pct = card.total ? (card.done / card.total) * 100 : 0;
-  const complete = card.total > 0 && card.done === card.total;
+  // Without spoilers nothing tells how much is left, so a card never reads as complete.
+  const complete = !noSpoilers && card.total > 0 && card.done === card.total;
   const wide = !!card.wide && !collapsed;
+  const count = card.kind === 'counter' && card.value === null ? '?' : noSpoilers ? cardFound(card) : `${card.done}/${card.total}`;
   return (
     <div className={`card ${wide ? 'wide' : ''} ${complete ? 'complete' : ''} ${collapsed ? 'collapsed' : ''}`} style={{ ['--cat' as string]: categoryColor(card.colorCat) }}>
       <button className="card-head" onClick={onToggle} aria-expanded={!collapsed}>
         <span className="chev" aria-hidden="true">{collapsed ? '▸' : '▾'}</span>
         <span className="card-title"><ObjectiveName done={complete}>{t(card.label)}</ObjectiveName></span>
-        <span className="card-count">{card.kind === 'counter' && card.value === null ? '?' : card.done}/{card.total}</span>
+        <span className="card-count">{count}</span>
       </button>
-      <div className="bar" aria-hidden="true"><div className="fill" style={{ transform: `scaleX(${pct / 100})` }} /></div>
+      {!noSpoilers && <div className="bar" aria-hidden="true"><div className="fill" style={{ transform: `scaleX(${pct / 100})` }} /></div>}
       {!collapsed && (
         <>
-          {card.hint && <div className="hint">{tv(card.hint, card.hintValues)}</div>}
+          {card.hint && !noSpoilers && <div className="hint">{tv(card.hint, card.hintValues)}</div>}
           {card.kind === 'counter' ? (
-            <div className="counter-note">{card.value === null ? t('Not in this save yet') : `${card.value} ${t('of')} ${card.max}`}</div>
+            <div className="counter-note">{card.value === null ? t('Not in this save yet') : noSpoilers ? card.value : `${card.value} ${t('of')} ${card.max}`}</div>
           ) : card.sections.map((s, i) => {
-            const tiles = hideCollected ? s.tiles.filter(t => tileItems(t).some(x => !x.done)) : s.tiles;
+            const tiles = noSpoilers ? foundTiles(s.tiles) : hideCollected ? s.tiles.filter(t => tileItems(t).some(x => !x.done)) : s.tiles;
+            if (noSpoilers && !tiles.length) return null;
             return (
               <div key={i} className={`section ${s.style ?? ''}`}>
                 {s.title && <div className="section-title">{t(s.title)}</div>}
                 <div className="tiles">
                   {tiles.map(t => t.kind === 'single'
                     ? <Tile key={t.key} catId={t.categoryId} item={t.item} major={s.style === 'major'} numbered={s.style === 'numbered'} selected={selected === t.item.id} onSelect={onSelect} />
-                    : <StackTile key={t.key} stack={t} selected={selected === t.key} onSelect={onSelect} />)}
-                  {hideCollected && !tiles.length && <div className="muted small">{t("All collected")}</div>}
+                    : <StackTile key={t.key} stack={t} noSpoilers={noSpoilers} selected={selected === t.key} onSelect={onSelect} />)}
+                  {hideCollected && !noSpoilers && !tiles.length && <div className="muted small">{t("All collected")}</div>}
                 </div>
               </div>
             );
@@ -435,18 +456,20 @@ function CardView({ card, hideCollected, selected, onSelect, collapsed, onToggle
 }
 
 /** One tile for several rows (an item and its upgrades, or all bottles). */
-function StackTile({ stack, selected, onSelect }: { stack: Extract<TileModel, { kind: 'stack' }>; selected: boolean; onSelect: (id: string) => void }) {
+function StackTile({ stack, noSpoilers = false, selected, onSelect }: { stack: Extract<TileModel, { kind: 'stack' }>; noSpoilers?: boolean; selected: boolean; onSelect: (id: string) => void }) {
   const items = stack.members.map(m => m.item);
   const n = items.filter(i => i.done).length;
   const icon = icons.get('', stack.categoryId === 'bottles' ? 'bottles' : 'items', stack.iconName);
   const asset = trackedItemIcon(items[0]);
   const cls = ['tile', 'stack', n === items.length ? 'done' : n > 0 ? 'partial' : 'todo', items.some(i => i.justCollected) ? 'glow' : '', selected ? 'selected' : ''].join(' ');
+  // Without spoilers the stack holds only its found members, and its level is how many, not "of how many".
+  const level = noSpoilers ? `${n}` : `${n}/${items.length}`;
   return (
     <button className={cls} style={{ ['--c' as string]: icon.color }} aria-current={selected || undefined} onClick={() => onSelect(stack.key)}
-      title={`${t(stack.label)} · ${n}/${items.length}\n${stack.members.map(m => `${m.item.done ? '✓' : '·'} ${t(m.item.name)}`).join('\n')}`}>
+      title={`${t(stack.label)} · ${level}\n${stack.members.map(m => `${m.item.done ? '✓' : '·'} ${t(m.item.name)}`).join('\n')}`}>
       <span className="glyph">{itemImage(asset) ? <GameItemIcon id={asset} size={30} /> : icon.symbol ? <Symbol name={icon.symbol} size={26} /> : icon.glyph}</span>
-      <span className="level">{n}/{items.length}</span>
-      <span className="pips">{items.map(i => <i key={i.id} className={i.done ? 'on' : ''} />)}</span>
+      <span className="level">{level}</span>
+      {!noSpoilers && <span className="pips">{items.map(i => <i key={i.id} className={i.done ? 'on' : ''} />)}</span>}
       <span className="tile-label">{t(stack.label)}</span>
     </button>
   );

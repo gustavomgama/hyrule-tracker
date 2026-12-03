@@ -4,6 +4,14 @@ Player-facing changes in each Hyrule Tracker version. Every published version ne
 `scripts/ensure-release.mjs` uses it as the GitHub release text, and the in-app updater shows it before the player decides to update.
 Format: `New`, `Improved`, `Fixed`, `Removed`, `Known` (open issue).
 
+## [2.0.8] - 2026-12-01
+
+### New
+- **No spoilers for the whole journal.** Settings has one **No spoilers** switch for Ocarina of Time. With it on, the map and the 100% checklist show only what you have found, with counts of what you collected instead of totals or percentages, and categories you have found nothing of stay out. The easter eggs and secrets page leaves the menu. The map's own switch is the same setting, and if you had it on, it stays on. Thanks to Josh98VFW for asking for it. [#44](https://github.com/jv-prado/hyrule-tracker/issues/44)
+
+### Improved
+- **Steam Deck plugin version matches the release.** The Decky plugin now has the same version as the app and the release tag, starting with 2.0.8, so tools that compare an installed plugin with releases can tell which one you have. Thanks to mazillka. [#45](https://github.com/jv-prado/hyrule-tracker/issues/45)
+
 ## [2.0.7] - 2026-11-28
 
 ### New

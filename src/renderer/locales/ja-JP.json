@@ -1818,5 +1818,10 @@
   "NX2Saria is running, but its tracker API doesn't answer on port {port}. If you just turned it on, restart the game.": "NX2Saria は起動していますが、トラッカー API がポート {port} で応答しません。オンにしたばかりなら、ゲームを再起動してください。",
   "Sem spoilers": "ネタバレなし",
   "Mostra só o que você já coletou, sem contar o que falta.": "集めたものだけを表示し、残りの数は表示しません。",
-  "Coletados por região": "地域ごとの収集数"
+  "Coletados por região": "地域ごとの収集数",
+  "Os segredos ficam ocultos enquanto a opção sem spoilers estiver ligada.": "ネタバレなしがオンの間、秘密は表示されません。",
+  "Abrir configurações": "設定を開く",
+  "O mapa e a checklist mostram só o que você já encontrou, sem os totais que revelam o que falta. A página de easter eggs e segredos sai do menu.": "マップとチェックリストには見つけたものだけが表示され、残りがわかる合計は表示されません。イースターエッグと秘密のページはメニューから消えます。",
+  "Esconder o que ainda não foi descoberto": "まだ見つけていないものを隠す",
+  "Sem spoilers: a checklist mostra só o que você já encontrou.": "ネタバレなし：チェックリストには見つけたものだけが表示されます。"
 }

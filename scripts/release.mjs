@@ -5,7 +5,7 @@
 //   GH_TOKEN=<token with repo access> node scripts/release.mjs 2.0.5
 //
 // Write the "## [2.0.5]" section of CHANGELOG.md first; it becomes the release text.
-// The Decky plugin's experimental number goes up by one with every release.
+// The Decky plugin carries the release's version, so the installed plugin matches the release tag (#45).
 // Running it again with the same version resumes: the bump and the commit are skipped, the builds run
 // again, and assets already on the draft are replaced.
 import { spawnSync } from 'node:child_process';
@@ -40,7 +40,7 @@ if (current !== version) {
   run(npm, ['run', 'typecheck']);
   run(npm, ['test']);
   run(npm, ['version', version, '--no-git-tag-version']);
-  run(npm, ['version', 'prerelease', '--preid', 'experimental', '--no-git-tag-version'], path.join(root, 'decky'));
+  run(npm, ['version', version, '--no-git-tag-version', '--allow-same-version'], path.join(root, 'decky'));
   run('git', ['add', '-A']);
   run('git', ['commit', '-m', `Release ${version}`]);
 } else {
@@ -51,6 +51,7 @@ run('git', ['push', 'origin', 'master']);
 
 const { owner, repo } = readJson('package.json').build.publish;
 const decky = readJson('decky/package.json').version;
+if (decky !== version) fail(`decky/package.json is ${decky}, not ${version}.`);
 const tag = `v${version}`;
 const api = `https://api.github.com/repos/${owner}/${repo}/releases`;
 const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'hyrule-tracker-release-script' };

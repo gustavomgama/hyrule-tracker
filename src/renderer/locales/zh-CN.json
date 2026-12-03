@@ -1818,5 +1818,10 @@
   "NX2Saria is running, but its tracker API doesn't answer on port {port}. If you just turned it on, restart the game.": "NX2Saria 正在运行，但追踪器 API 在端口 {port} 上没有响应。如果刚刚开启，请重启游戏。",
   "Sem spoilers": "无剧透",
   "Mostra só o que você já coletou, sem contar o que falta.": "只显示已收集的内容，不统计剩余部分。",
-  "Coletados por região": "按地区统计已收集"
+  "Coletados por região": "按地区统计已收集",
+  "Os segredos ficam ocultos enquanto a opção sem spoilers estiver ligada.": "开启无剧透时，秘密会保持隐藏。",
+  "Abrir configurações": "打开设置",
+  "O mapa e a checklist mostram só o que você já encontrou, sem os totais que revelam o que falta. A página de easter eggs e segredos sai do menu.": "地图和清单只显示你已找到的内容，不显示会透露剩余数量的总数。彩蛋和秘密页面会从菜单中移除。",
+  "Esconder o que ainda não foi descoberto": "隐藏尚未发现的内容",
+  "Sem spoilers: a checklist mostra só o que você já encontrou.": "无剧透：清单只显示你已找到的内容。"
 }
