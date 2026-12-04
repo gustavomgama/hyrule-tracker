@@ -148,7 +148,8 @@ Phase 3, interface.
 - [x] U1 Tokens, theme, type scale, spacing, colours, motion constants
 - [x] U2 Shell: sidebar, rail, bottom nav, routing, focus order
 - [x] U3 Overview page
-- [ ] U4 Checklist page: rows, filters, masonry, group icons
+- [x] U4 Checklist page: rows, filters, masonry, group icons
+- [x] U4a Save folder entry and picker: type a path, open it, or browse with the Windows dialog
 - [ ] U5 Companion pages
 - [ ] U6 Journal and overview pages
 - [ ] U7 Map: zoom, pan, markers, island chart
@@ -183,16 +184,16 @@ T21a Stage the Linux binary into the Decky zip so `bin/htbridge` exists. Waits f
 
 ## Next up
 
-U4 is next: the Checklist page, as rows, filters, masonry and group icons. The beta track is shipped,
-so cut `v3.0.0-beta.3` after U4 lands with the notes updated to say the Checklist draws.
+U5 is next: the companion pages that sit behind the remaining nav rows, as cards and lists on the
+`ui` side. The beta track is shipped, so cut `v3.0.0-beta.4` after U5 lands with the notes updated
+to say what draws.
 
-- Files: `crates/ui/src/checklist.rs` and `crates/ui/tests/checklist.rs`; `lib.rs` gains the module
-  and `shell.rs` renders the body for `Page::Checklist`.
-- Content and layout are the Checklist branch of `src/renderer/CompanionPages.tsx` and its section
+- Files: `crates/ui/src/companion.rs` and `crates/ui/tests/companion.rs`; `lib.rs` gains the module
+  and `shell.rs` renders the body for the companion pages.
+- Content and layout are the companion branch of `src/renderer/CompanionPages.tsx` and its section
   in `companion.css`; the strings are the English column of `src/renderer/strings.txt`.
-- Rows read from a plain view struct the same way `overview.rs` does, so `ui` stays free of `core`.
-- Scroll performance is part of the exit check: note the row count the page keeps smooth at.
-- The screenshot check stays a human step, same as U2 and U3.
+- Pages read from a plain view struct the same way `overview.rs` and `checklist.rs` do.
+- The screenshot check stays a human step, same as U2 to U4.
 
 ## Done log
 
@@ -888,6 +889,39 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   `nextest run --workspace` 168 passed 0 skipped, `cargo deny check` `advisories ok, bans ok,
   licenses ok, sources ok`, `npm run test` 295 passed 11 skipped, and
   `target\debug\examples\overview.exe` opens a window titled `Hyrule Tracker overview`.
+- U4, 2026-12-04. `crates/ui/src/checklist.rs` draws the Checklist page: the toolbar (search field,
+  Hide collected, Collapse all and Expand all, Quest progress and Extras), the three part headings,
+  and the cards in as many 320 px columns as fit, each with a chevron head, a done/total count, a
+  3 px bar whose two FillPortions keep the ratio, and 62 px tiles in rows of four. A done tile takes
+  the category colour, a todo tile keeps the dark base with a 45 percent border, and a collapsed
+  card keeps only its head and bar. The filters, the collapse state and the search text live on the
+  struct, so the page toggles itself and `app` only forwards the messages. `Shell` holds the page,
+  routes `Message::Checklist`, and derives the column count from the content width it already
+  tracks. `crates/ui/examples/checklist.rs` fills six cards across the three parts. Eleven tests in
+  `crates/ui/tests/checklist.rs` cover the column maths, the bar portions, search, the part toggles,
+  hide collected, collapse, a single card toggle, the empty page and a full-size build: 37 cards and
+  1110 tiles build the view in 3.3 ms. Exit check, machine part: `fmt --all --check` 0,
+  `clippy --workspace --all-targets -- -D warnings` 0, `nextest run --workspace` 180 passed
+  0 skipped, `cargo deny check` `advisories ok, bans ok, licenses ok, sources ok`,
+  `npm run test` 295 passed 11 skipped, and `target\debug\examples\checklist.exe` opens a window
+  titled `Hyrule Tracker checklist`.
+- U4a, 2026-12-04. The start screen can now point the app at a save folder by hand and browse for
+  one. `ui::overview` gained `save_path` and `status`, the messages `Scan`, `Browse`, `OpenFolder`
+  and `PathChanged(String)`, and an `update` that keeps the typed path; the empty state draws a text
+  field, `Browse`, `Open folder` and `Search saves`, plus a status line. `app::main` now boots the
+  real stack from `htbridge`'s recipe: settings from `%APPDATA%\hyrule-tracker\settings.json`, the
+  data files, `Tracker`, `Controller::start` and a first refresh, so the Overview reads the save on
+  launch. `app::view::overview` fills the progress card and the Hearts and Gold Skulltulas cells
+  from `Tracker::evaluate`. `app::dialog::pick_folder` opens the Windows folder picker through
+  `SHBrowseForFolderW` on the existing `windows-sys` dependency, with `CoInitializeEx` and
+  `CoTaskMemFree`; other targets return `None`. `Open folder` runs `Controller::pick_folder`, so a
+  `slot_*` folder, the profile above it or the game folder all resolve. `Dataset::embedded` carries
+  `data/` inside the exe via `include_str!`, so the portable build needs no data folder next to it.
+  Exit check, machine part: `fmt --all --check` 0, `clippy --workspace --all-targets -- -D warnings`
+  0, `nextest run --workspace` 185 passed 0 skipped, `cargo deny check` `advisories ok, bans ok,
+  licenses ok, sources ok`, `npm run test` 295 passed 11 skipped, the release exe copied alone into
+  an empty folder opens a window titled `Hyrule Tracker` and stays up, and
+  `tests/dataset.rs` proves the embedded copy matches `data/`.
 
 
 ## Owner verification
@@ -899,6 +933,23 @@ Filled as each task with a human step is ticked. Nothing here blocks the loop.
   runtime and the fonts the shell asks for. On a fresh Windows install or a VM, download
   `Hyrule-Tracker.exe` from the pre-release, run it, confirm SmartScreen offers More info then Run
   anyway, and confirm Bahnschrift headings and Segoe UI body text render instead of falling back.
+- U4a. The machine part is proven here: `tests/overview.rs` loads the `market` fixture through
+  `Controller` and asserts the Overview gains a progress card and the two counters, the release exe
+  boots from an empty folder, and `tests/dataset.rs` matches the embedded data to `data/`. What is
+  not proven is the two dialogs and the typed path in a live window: run
+  `cargo +stable-x86_64-pc-windows-gnu run -p app`, type the `slot_*` folder (or the folder above
+  it), press **Open folder**, and confirm the progress card and the counters fill. Press **Browse**
+  and confirm the Windows folder picker opens and that a cancelled pick leaves the screen unchanged.
+  With no save the start screen stays and the status line explains why.
+- U4. The machine part is proven here: the eleven tests in `crates/ui/tests/checklist.rs` cover the
+  layout maths, the filters and the full-size build, and `target\debug\examples\checklist.exe` opens.
+  What is not proven is the look and the feel: the screenshot could not be taken here because the
+  desktop had a fullscreen game on it. Run
+  `cargo +stable-x86_64-pc-windows-gnu run -p ui --example checklist`, compare the toolbar, the card
+  heads, the bars and the tiles against the 2.0.7 Checklist, and flag four stand-ins: the columns
+  are filled in order rather than by measured height, the tiles carry a letter glyph instead of the
+  item artwork, a hand ticked tile cannot show its dashed border, and the side panel with the legend
+  and the details card is not drawn yet.
 - U3. The machine part is proven here: `crates/ui/tests/overview.rs` covers the formatters, the
   summary text and both layouts, and `crates/ui/tests/shell.rs` covers the three actions. What is not
   proven is the look: the screenshot could not be taken here because the desktop had a fullscreen

@@ -422,6 +422,23 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-12-04: U4a boots the real controller in the Windows app and adds the save folder entry to
+  the Overview empty state, because a portable build cannot load anything without a folder to read.
+  `Dataset::embedded` carries `data/` inside the exe with `include_str!`; `Dataset::load` still wins
+  when `data/` sits next to the app, so development and local overrides behave as before. The folder
+  dialog is `SHBrowseForFolderW` from the existing `windows-sys` dependency rather than a new crate,
+  and it runs on the UI thread because that is where native modal dialogs belong. The Overview fills
+  the progress card and two counters only: chests, rupees and play time need save entries the
+  tracker does not carry yet, and the place box needs the caption pipeline, so those wait.
+- 2026-12-04: U4 keeps the Checklist filters, collapse state and search text on the page struct in
+  `ui`, so the page toggles itself and the shell only forwards `Message::Checklist`. The masonry
+  fills its columns in order rather than by the measured height of each card, because iced does not
+  report a widget's height back to the caller; with cards of similar length the result matches the
+  shipped page, and the difference only shows when one card is much taller than its neighbours. The
+  tiles carry a letter glyph where the shipped app shows the item artwork, for the same missing
+  image loader as U3, and a hand ticked tile cannot draw the dashed border because iced borders have
+  one style per side. The side panel with the legend, the details card and the identify card stays
+  for U5, together with the categories menu and the slot select, which need the controller.
 - 2026-12-03: U3 keeps the Overview as a plain view struct (`Progress`, `Place`, `Metric`,
   `Chapter`, `Activity`) that `shell::Shell` holds and renders for `Page::Overview`, and `app` hands
   it `Overview::empty()` until the controller is wired to the window. `ui` may not depend on `core`,

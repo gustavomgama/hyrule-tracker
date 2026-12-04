@@ -14,11 +14,23 @@ A desktop app for Windows and Linux that **reads your local save** and updates t
 
 👤 Created by **João Victor Prado**.
 
-[🚀 First use](#-first-use) · [🐧 Linux](#-linux-experimental) · [🍎 macOS](#-macos-experimental) · [🎮 Steam Deck](#-steam-deck-experimental) · [✨ Features](#-features) · [🎮 Compatibility](#-compatibility) · [🔒 Local data](#-local-data) · [🛠️ Development](#️-development) · [🤝 Contributing](#-contributing)
+[🚀 First use](#-first-use) · [🪟 Windows beta](#-windows-rust-rewrite-beta) · [🐧 Linux](#-linux-experimental) · [🍎 macOS](#-macos-experimental) · [🎮 Steam Deck](#-steam-deck-experimental) · [✨ Features](#-features) · [🎮 Compatibility](#-compatibility) · [🔒 Local data](#-local-data) · [🛠️ Development](#️-development) · [🤝 Contributing](#-contributing)
 
 </div>
 
 ---
+
+## 🪟 Windows (Rust rewrite, beta)
+
+The Windows 11/10 app is being rewritten in Rust. It ships as a portable `Hyrule-Tracker.exe` on [Releases](https://github.com/gustavomgama/hyrule-tracker/releases) under a `v3.0.0-beta.N` tag; nothing to install. macOS, Linux, the phone and Steam Deck keep the Electron app described below.
+
+This beta draws the 2.0.7 shell, the Overview page and the Checklist page with its search, filters and cards, and it reads the save folder you point it at.
+
+1. Download `Hyrule-Tracker.exe` and run it.
+2. If no save is found, type or paste the folder that holds the `slot_*` directories into the path field on the start screen, then press **Open folder**, or press **Browse** and pick it. **Search saves** scans the usual installation folders again. Picking a `slot_*` folder, the profile above it, or the game folder also works.
+3. Check the download against `Hyrule-Tracker.exe.sha256`.
+
+Not there yet: live reading, map, journal, overlay, settings, the updater and the installer. The exe is unsigned, so Windows SmartScreen warns: choose **More info**, then **Run anyway**.
 
 ## 🚀 First use
 

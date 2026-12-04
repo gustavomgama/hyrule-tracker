@@ -1,4 +1,4 @@
-use ui::overview::{count, number, percent, play_time, Overview, Progress};
+use ui::overview::{count, number, percent, play_time, Message, Overview, Progress};
 
 #[test]
 fn number_keeps_one_fraction_digit_and_groups_thousands() {
@@ -63,4 +63,16 @@ fn view_builds_for_both_layouts() {
     let overview = Overview::empty();
     let _wide = overview.view(true);
     let _narrow = overview.view(false);
+}
+
+#[test]
+fn the_empty_state_keeps_the_typed_path_and_the_status() {
+    let mut overview = Overview::empty();
+    overview.update(Message::PathChanged("C:\\saves\\slot_01".into()));
+    assert_eq!(overview.save_path, "C:\\saves\\slot_01");
+    let typed = overview.view(false);
+    assert!(!overview.save_path.is_empty());
+    drop(typed);
+    overview.status = Some("No saves were found in that folder.".into());
+    let _with_status = overview.view(true);
 }

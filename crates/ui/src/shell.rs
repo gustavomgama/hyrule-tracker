@@ -1,6 +1,7 @@
 use iced::widget::{button, column, container, row, scrollable, svg, text};
 use iced::{Alignment, Border, Color, Element, Length, Theme};
 
+use crate::checklist::{self, Checklist};
 use crate::overview::{self, Overview};
 use crate::theme::{font, font_bold, font_fallback};
 use crate::tokens::*;
@@ -206,7 +207,7 @@ impl Target {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Message {
     Page(Page),
     More,
@@ -215,29 +216,46 @@ pub enum Message {
     Activate,
     Resized(f32),
     Overview(overview::Message),
+    Checklist(checklist::Message),
 }
 
 pub struct Shell {
     page: Page,
     focus: Target,
     layout: Layout,
+    width: f32,
     more_open: bool,
     overview: Overview,
+    checklist: Checklist,
 }
 
 impl Shell {
-    pub fn new(width: f32, overview: Overview) -> Self {
+    pub fn new(width: f32, overview: Overview, checklist: Checklist) -> Self {
         Self {
             page: Page::Overview,
             focus: Target::Page(Page::Overview),
             layout: Layout::of(width),
+            width,
             more_open: false,
             overview,
+            checklist,
         }
+    }
+
+    pub fn set_checklist(&mut self, checklist: Checklist) {
+        self.checklist = checklist;
+    }
+
+    pub fn checklist(&self) -> &Checklist {
+        &self.checklist
     }
 
     pub fn set_overview(&mut self, overview: Overview) {
         self.overview = overview;
+    }
+
+    pub fn overview(&self) -> &Overview {
+        &self.overview
     }
 
     pub fn page(&self) -> Page {
@@ -276,18 +294,24 @@ impl Shell {
             },
             Message::Resized(width) => self.resize(width),
             Message::Overview(message) => {
-                let page = match message {
-                    overview::Message::OpenChecklist => Page::Checklist,
-                    overview::Message::OpenThreads => Page::Threads,
-                    overview::Message::OpenTimeline => Page::Timeline,
+                let page = match &message {
+                    overview::Message::OpenChecklist => Some(Page::Checklist),
+                    overview::Message::OpenThreads => Some(Page::Threads),
+                    overview::Message::OpenTimeline => Some(Page::Timeline),
+                    _ => None,
                 };
-                self.page = page;
-                self.more_open = false;
+                if let Some(page) = page {
+                    self.page = page;
+                    self.more_open = false;
+                }
+                self.overview.update(message);
             }
+            Message::Checklist(message) => self.checklist.update(message),
         }
     }
 
     fn resize(&mut self, width: f32) {
+        self.width = width;
         let layout = Layout::of(width);
         if layout == self.layout {
             return;
@@ -306,6 +330,15 @@ impl Shell {
         }
     }
 
+    fn content_width(&self) -> f32 {
+        let sidebar = if self.layout == Layout::Wide {
+            SIDEBAR_WIDTH
+        } else {
+            0.0
+        };
+        self.width - sidebar - 2.0 * PAGE_PADDING
+    }
+
     pub fn view(&self) -> Element<'_, Message> {
         let mut page = column![self.header()].spacing(SPACE_LG);
         if self.page == Page::Overview {
@@ -313,6 +346,13 @@ impl Shell {
                 self.overview
                     .view(self.layout == Layout::Wide)
                     .map(Message::Overview),
+            );
+        }
+        if self.page == Page::Checklist {
+            page = page.push(
+                self.checklist
+                    .view(checklist::columns(self.content_width()))
+                    .map(Message::Checklist),
             );
         }
         let content = container(page).padding(PAGE_PADDING).width(Length::Fill);

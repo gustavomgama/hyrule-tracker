@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use ui::checklist::Checklist;
 use ui::overview::Overview;
 use ui::shell::{Layout, Message, Page, Shell, Target, BREAKPOINT, GROUPS, TABS};
 
@@ -94,7 +95,7 @@ fn the_focus_order_reaches_every_control_and_wraps() {
 
 #[test]
 fn tab_and_enter_walk_every_page() {
-    let mut shell = Shell::new(1280.0, Overview::empty());
+    let mut shell = Shell::new(1280.0, Overview::empty(), Checklist::empty());
     for (index, page) in Page::ALL.iter().copied().enumerate() {
         assert_eq!(shell.focus(), Target::Page(page), "focus on step {index}");
         shell.update(Message::Activate);
@@ -108,7 +109,7 @@ fn tab_and_enter_walk_every_page() {
 
 #[test]
 fn the_more_panel_carries_the_pages_the_tabs_leave_out() {
-    let mut shell = Shell::new(600.0, Overview::empty());
+    let mut shell = Shell::new(600.0, Overview::empty(), Checklist::empty());
     assert_eq!(shell.layout(), Layout::Narrow);
     shell.update(Message::FocusPrevious);
     assert_eq!(shell.focus(), Target::More);
@@ -123,7 +124,7 @@ fn the_more_panel_carries_the_pages_the_tabs_leave_out() {
 
 #[test]
 fn resizing_keeps_the_focus_on_a_control_that_exists() {
-    let mut shell = Shell::new(1280.0, Overview::empty());
+    let mut shell = Shell::new(1280.0, Overview::empty(), Checklist::empty());
     shell.update(Message::Page(Page::Settings));
     shell.update(Message::Resized(BREAKPOINT));
     assert_eq!(shell.layout(), Layout::Narrow);
@@ -142,7 +143,7 @@ fn resizing_keeps_the_focus_on_a_control_that_exists() {
 
 #[test]
 fn overview_actions_open_their_pages() {
-    let mut shell = Shell::new(1280.0, Overview::empty());
+    let mut shell = Shell::new(1280.0, Overview::empty(), Checklist::empty());
     for (message, page) in [
         (ui::overview::Message::OpenChecklist, Page::Checklist),
         (ui::overview::Message::OpenThreads, Page::Threads),
@@ -152,4 +153,26 @@ fn overview_actions_open_their_pages() {
         assert_eq!(shell.page(), page);
         shell.update(Message::Page(Page::Overview));
     }
+}
+
+#[test]
+fn checklist_messages_reach_the_page_state() {
+    let mut shell = Shell::new(1280.0, Overview::empty(), Checklist::empty());
+    shell.update(Message::Checklist(ui::checklist::Message::ShowQuest(false)));
+    shell.update(Message::Checklist(ui::checklist::Message::HideCollected(
+        true,
+    )));
+    assert!(!shell.checklist().show_quest);
+    assert!(shell.checklist().hide_collected);
+    shell.update(Message::Page(Page::Checklist));
+    let _view = shell.view();
+}
+
+#[test]
+fn a_typed_save_path_reaches_the_overview() {
+    let mut shell = Shell::new(1280.0, Overview::empty(), Checklist::empty());
+    shell.update(Message::Overview(ui::overview::Message::PathChanged(
+        "C:\\saves".into(),
+    )));
+    assert_eq!(shell.overview().save_path, "C:\\saves");
 }

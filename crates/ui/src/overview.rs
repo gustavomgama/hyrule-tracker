@@ -1,4 +1,4 @@
-use iced::widget::{button, column, container, row, svg, text};
+use iced::widget::{button, column, container, row, svg, text, text_input};
 use iced::{Alignment, Border, Color, Element, Length, Theme};
 
 use crate::theme::{font_bold, font_fallback};
@@ -24,11 +24,15 @@ const BAR_WIDTH: f32 = 240.0;
 const BAR_HEIGHT: f32 = 7.0;
 const BIG_PERCENT: f32 = 64.0;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Message {
     OpenChecklist,
     OpenThreads,
     OpenTimeline,
+    Scan,
+    Browse,
+    OpenFolder,
+    PathChanged(String),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -82,6 +86,8 @@ pub struct Overview {
     pub metrics: Vec<Metric>,
     pub chapters: Vec<Chapter>,
     pub activity: Vec<Activity>,
+    pub save_path: String,
+    pub status: Option<String>,
 }
 
 impl Overview {
@@ -120,24 +126,59 @@ impl Overview {
         body.into()
     }
 
+    pub fn update(&mut self, message: Message) {
+        if let Message::PathChanged(value) = message {
+            self.save_path = value;
+        }
+    }
+
     fn empty_state(&self) -> Element<'_, Message> {
-        container(
-            column![
-                text("Find your save")
-                    .size(SUBHEAD_SIZE)
-                    .color(TEXT)
-                    .font(font_bold()),
-                text("Looking for remake saves in installation folders.")
-                    .size(BODY_SIZE)
-                    .color(MUTED)
-                    .font(font_fallback()),
+        let mut body = column![
+            text("Find your save")
+                .size(SUBHEAD_SIZE)
+                .color(TEXT)
+                .font(font_bold()),
+            text("Search the usual folders, or paste the save folder path and open it.")
+                .size(BODY_SIZE)
+                .color(MUTED)
+                .font(font_fallback()),
+            row![
+                text_input("C:\\save folder\\slot_01", &self.save_path)
+                    .on_input(Message::PathChanged)
+                    .padding(SPACE_XS)
+                    .width(Length::Fill),
+                button(text("Browse").size(BODY_SIZE).font(font_fallback()))
+                    .padding([7.0, 12.0])
+                    .on_press(Message::Browse)
+                    .style(text_action_style),
+                button(text("Open folder").size(BODY_SIZE).font(font_bold()))
+                    .padding([7.0, 12.0])
+                    .on_press(Message::OpenFolder)
+                    .style(primary_style),
             ]
-            .spacing(SPACE_XS),
-        )
-        .padding(SPACE_XL)
-        .width(Length::Fill)
-        .style(panel_style)
-        .into()
+            .spacing(SPACE_SM)
+            .align_y(Alignment::Center),
+            row![
+                button(text("Search saves").size(BODY_SIZE).font(font_bold()))
+                    .padding([7.0, 12.0])
+                    .on_press(Message::Scan)
+                    .style(primary_style),
+            ],
+        ]
+        .spacing(SPACE_SM);
+        if let Some(status) = &self.status {
+            body = body.push(
+                text(status.clone())
+                    .size(BODY_SIZE)
+                    .color(GOLD)
+                    .font(font_fallback()),
+            );
+        }
+        container(body)
+            .padding(SPACE_XL)
+            .width(Length::Fill)
+            .style(panel_style)
+            .into()
     }
 
     fn progress_panel(&self, progress: &Progress) -> Element<'_, Message> {

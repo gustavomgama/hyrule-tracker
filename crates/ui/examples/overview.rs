@@ -122,5 +122,6 @@ fn sample() -> Overview {
                 text: "Bottled a fairy".into(),
             },
         ],
+        ..Overview::empty()
     }
 }
