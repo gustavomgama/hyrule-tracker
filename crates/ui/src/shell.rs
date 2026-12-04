@@ -1,6 +1,7 @@
 use iced::widget::{button, column, container, row, scrollable, svg, text};
 use iced::{Alignment, Border, Color, Element, Length, Theme};
 
+use crate::overview::{self, Overview};
 use crate::theme::{font, font_bold, font_fallback};
 use crate::tokens::*;
 
@@ -213,6 +214,7 @@ pub enum Message {
     FocusPrevious,
     Activate,
     Resized(f32),
+    Overview(overview::Message),
 }
 
 pub struct Shell {
@@ -220,16 +222,22 @@ pub struct Shell {
     focus: Target,
     layout: Layout,
     more_open: bool,
+    overview: Overview,
 }
 
 impl Shell {
-    pub fn new(width: f32) -> Self {
+    pub fn new(width: f32, overview: Overview) -> Self {
         Self {
             page: Page::Overview,
             focus: Target::Page(Page::Overview),
             layout: Layout::of(width),
             more_open: false,
+            overview,
         }
+    }
+
+    pub fn set_overview(&mut self, overview: Overview) {
+        self.overview = overview;
     }
 
     pub fn page(&self) -> Page {
@@ -267,6 +275,15 @@ impl Shell {
                 Target::More => self.more_open = !self.more_open,
             },
             Message::Resized(width) => self.resize(width),
+            Message::Overview(message) => {
+                let page = match message {
+                    overview::Message::OpenChecklist => Page::Checklist,
+                    overview::Message::OpenThreads => Page::Threads,
+                    overview::Message::OpenTimeline => Page::Timeline,
+                };
+                self.page = page;
+                self.more_open = false;
+            }
         }
     }
 
@@ -290,9 +307,15 @@ impl Shell {
     }
 
     pub fn view(&self) -> Element<'_, Message> {
-        let content = container(self.header())
-            .padding(PAGE_PADDING)
-            .width(Length::Fill);
+        let mut page = column![self.header()].spacing(SPACE_LG);
+        if self.page == Page::Overview {
+            page = page.push(
+                self.overview
+                    .view(self.layout == Layout::Wide)
+                    .map(Message::Overview),
+            );
+        }
+        let content = container(page).padding(PAGE_PADDING).width(Length::Fill);
         match self.layout {
             Layout::Wide => row![self.sidebar(), scrollable(content).height(Length::Fill)]
                 .width(Length::Fill)

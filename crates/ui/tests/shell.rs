@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use ui::overview::Overview;
 use ui::shell::{Layout, Message, Page, Shell, Target, BREAKPOINT, GROUPS, TABS};
 
 #[test]
@@ -93,7 +94,7 @@ fn the_focus_order_reaches_every_control_and_wraps() {
 
 #[test]
 fn tab_and_enter_walk_every_page() {
-    let mut shell = Shell::new(1280.0);
+    let mut shell = Shell::new(1280.0, Overview::empty());
     for (index, page) in Page::ALL.iter().copied().enumerate() {
         assert_eq!(shell.focus(), Target::Page(page), "focus on step {index}");
         shell.update(Message::Activate);
@@ -107,7 +108,7 @@ fn tab_and_enter_walk_every_page() {
 
 #[test]
 fn the_more_panel_carries_the_pages_the_tabs_leave_out() {
-    let mut shell = Shell::new(600.0);
+    let mut shell = Shell::new(600.0, Overview::empty());
     assert_eq!(shell.layout(), Layout::Narrow);
     shell.update(Message::FocusPrevious);
     assert_eq!(shell.focus(), Target::More);
@@ -122,7 +123,7 @@ fn the_more_panel_carries_the_pages_the_tabs_leave_out() {
 
 #[test]
 fn resizing_keeps_the_focus_on_a_control_that_exists() {
-    let mut shell = Shell::new(1280.0);
+    let mut shell = Shell::new(1280.0, Overview::empty());
     shell.update(Message::Page(Page::Settings));
     shell.update(Message::Resized(BREAKPOINT));
     assert_eq!(shell.layout(), Layout::Narrow);
@@ -137,4 +138,18 @@ fn resizing_keeps_the_focus_on_a_control_that_exists() {
     assert_eq!(shell.layout(), Layout::Wide);
     assert!(!shell.more_open());
     assert_eq!(shell.focus(), Target::Page(Page::Settings));
+}
+
+#[test]
+fn overview_actions_open_their_pages() {
+    let mut shell = Shell::new(1280.0, Overview::empty());
+    for (message, page) in [
+        (ui::overview::Message::OpenChecklist, Page::Checklist),
+        (ui::overview::Message::OpenThreads, Page::Threads),
+        (ui::overview::Message::OpenTimeline, Page::Timeline),
+    ] {
+        shell.update(Message::Overview(message));
+        assert_eq!(shell.page(), page);
+        shell.update(Message::Page(Page::Overview));
+    }
 }

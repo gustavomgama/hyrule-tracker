@@ -2,6 +2,7 @@ use iced::keyboard::key::Named;
 use iced::keyboard::{Event as KeyboardEvent, Key};
 use iced::window;
 use iced::{Element, Size, Subscription, Task, Theme};
+use ui::overview::Overview;
 use ui::shell::{self, Shell};
 
 fn main() -> iced::Result {
@@ -28,7 +29,7 @@ impl App {
     fn new() -> (Self, Task<Message>) {
         (
             Self {
-                shell: Shell::new(1280.0),
+                shell: Shell::new(1280.0, Overview::empty()),
             },
             Task::none(),
         )

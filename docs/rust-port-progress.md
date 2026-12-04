@@ -147,7 +147,7 @@ Phase 3, interface.
 
 - [x] U1 Tokens, theme, type scale, spacing, colours, motion constants
 - [x] U2 Shell: sidebar, rail, bottom nav, routing, focus order
-- [ ] U3 Overview page
+- [x] U3 Overview page
 - [ ] U4 Checklist page: rows, filters, masonry, group icons
 - [ ] U5 Companion pages
 - [ ] U6 Journal and overview pages
@@ -183,20 +183,16 @@ T21a Stage the Linux binary into the Decky zip so `bin/htbridge` exists. Waits f
 
 ## Next up
 
-U3 is next. The beta track is shipped, so a page task no longer waits on the release: after U3 lands,
-cut `v3.0.0-beta.2` with B2's recipe and the notes updated to say the Overview page draws.
+U4 is next: the Checklist page, as rows, filters, masonry and group icons. The beta track is shipped,
+so cut `v3.0.0-beta.3` after U4 lands with the notes updated to say the Checklist draws.
 
-- Files to create: `specs/u3-overview.md`, `crates/ui/src/overview.rs` and
-  `crates/ui/tests/overview.rs`; `crates/ui/src/lib.rs` gains the module and `shell.rs` renders the
-  page body for `Page::Overview`.
-- Content and layout are the Overview branch of `src/renderer/CompanionPages.tsx` and its section in
-  `companion.css`; the strings are the English column of `src/renderer/strings.txt`.
-- Counters read from `htcore` state (`app::state` mirrors the TypeScript bridge), so the page takes a
-  small view struct instead of reaching into `core`.
-- The screenshot check stays a human step, same as U2: the machine part is the test suite plus a
-  window that opens with the right title.
-- Beta cuts stay cheap: the workflow rebuilds on the tag in about 7 minutes with a warm cache, so cut
-  one per page rather than batching them.
+- Files: `crates/ui/src/checklist.rs` and `crates/ui/tests/checklist.rs`; `lib.rs` gains the module
+  and `shell.rs` renders the body for `Page::Checklist`.
+- Content and layout are the Checklist branch of `src/renderer/CompanionPages.tsx` and its section
+  in `companion.css`; the strings are the English column of `src/renderer/strings.txt`.
+- Rows read from a plain view struct the same way `overview.rs` does, so `ui` stays free of `core`.
+- Scroll performance is part of the exit check: note the row count the page keeps smooth at.
+- The screenshot check stays a human step, same as U2 and U3.
 
 ## Done log
 
@@ -874,6 +870,21 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   which is what the sha256 asset says, and the downloaded exe opens a window titled `Hyrule Tracker`
   from this machine with no build step. The notes say the shell is all that draws and that the exe is
   unsigned.
+- U3, 2026-12-03. `crates/ui/src/overview.rs` draws the Overview page: the progress card (title, the
+  big percent with the gold sign, the 240 px bar, "N of M objectives completed", the primary action
+  and the save place box), the five cell metric strip with 1 px dividers, and the two panel grid
+  (Threads of Time+ chapter rows with a dot and done/total, Recent activity rows, and the quiet line
+  when the log is empty). The page is a plain view struct (`Progress`, `Place`, `Metric`, `Chapter`,
+  `Activity`), so `ui` still knows nothing of `core`; `number`, `count`, `percent` and `play_time`
+  reproduce the TypeScript formatting in the English locale. `Shell::new` takes the struct, renders it
+  as the body for `Page::Overview` and maps `OpenChecklist`, `OpenThreads` and `OpenTimeline` to their
+  pages. `crates/ui/examples/overview.rs` fills a save shaped sample for the visual check.
+  `crates/ui/tests/overview.rs` covers the four formatters, the empty and filled summary text and
+  both layouts; `crates/ui/tests/shell.rs` covers the three routes. Exit check, machine part:
+  `fmt --all --check` 0, `clippy --workspace --all-targets -- -D warnings` 0,
+  `nextest run --workspace` 168 passed 0 skipped, `cargo deny check` `advisories ok, bans ok,
+  licenses ok, sources ok`, `npm run test` 295 passed 11 skipped, and
+  `target\debug\examples\overview.exe` opens a window titled `Hyrule Tracker overview`.
 
 
 ## Owner verification
@@ -885,6 +896,12 @@ Filled as each task with a human step is ticked. Nothing here blocks the loop.
   runtime and the fonts the shell asks for. On a fresh Windows install or a VM, download
   `Hyrule-Tracker.exe` from the pre-release, run it, confirm SmartScreen offers More info then Run
   anyway, and confirm Bahnschrift headings and Segoe UI body text render instead of falling back.
+- U3. The machine part is proven here: `crates/ui/tests/overview.rs` covers the formatters, the
+  summary text and both layouts, and `crates/ui/tests/shell.rs` covers the three actions. What is not
+  proven is the look: the screenshot could not be taken here because the desktop had a fullscreen
+  game on it. Run `cargo +stable-x86_64-pc-windows-gnu run -p ui --example overview`, compare the
+  progress card, the metric strip and the two panels against the 2.0.7 Overview, and flag the five
+  metric glyphs, which are inline stroke icons standing in for the item artwork.
 - U2. The machine part is proven here: `crates/ui/tests/shell.rs` walks the focus order, the Tab and
   Enter keys, the More panel and the resize fix, and `target\debug\app.exe` opens a window titled
   `Hyrule Tracker`. What is not proven is how the shell looks and how the keyboard feels. The

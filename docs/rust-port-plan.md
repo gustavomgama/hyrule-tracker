@@ -422,6 +422,16 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-12-03: U3 keeps the Overview as a plain view struct (`Progress`, `Place`, `Metric`,
+  `Chapter`, `Activity`) that `shell::Shell` holds and renders for `Page::Overview`, and `app` hands
+  it `Overview::empty()` until the controller is wired to the window. `ui` may not depend on `core`,
+  so the page draws only what the caller computed. The five metric glyphs are inline SVG strokes in
+  the U2 idiom, not the item webp art, whose decoding through iced is unverified; the artwork
+  replaces them when the image loader lands. The progress card keeps the panel's green base instead
+  of the per save photo, which no asset can carry.
+- 2026-12-03: U3 formats numbers in the English locale (`1,234`, `62.4`) to match the English labels
+  U2 reads from `strings.txt`; U11 owns the locale switch and the loader. The place box is a fixed
+  240 px where the CSS asks for `max-width: 39%`, because iced has no percentage length.
 - 2026-12-04: The beta ships through `gh release create` in the workflow rather than a release
   action, because `gh` is already on the runner and `secrets.GITHUB_TOKEN` never leaves the job. The
   asset is a single portable exe plus a sha256 text file: no zip, no manifest, no installer, so a cut
