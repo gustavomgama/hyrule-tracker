@@ -64,8 +64,8 @@ git -C ../hyrule-play pull
 | Rust live reader (after S4) | `.\spikes\live\target\release\live.exe`, with the game in game | Link's position and scene read from the running game's memory, as the tracker will read them |
 | Fetched image set (after T10) | `cargo +stable-x86_64-pc-windows-gnu xtask assets atlas items` | 417 map images and 114 item icons under `assets/images`, the SVGs recoloured to the app palette |
 | Rust save CLI (after T8) | `cargo run -p gamedata --bin sav -- dump "<save>"`, also `info`, `diff a b`, `names <romfs>` | The same dump, diff and info text the TypeScript tool prints, plus `--json`, `--type`, `--grep` and `--nondefault` |
-| Rust desktop app (after U3) | `cargo run -p app`, and `cargo run -p ui --example overview` for the filled page | Navigation, focus order, page transitions, and the Overview card, metric strip and panels against the 2.0.7 page |
-| Windows beta (after B2) | `gh release download v3.0.0-beta.2 -R gustavomgama/hyrule-tracker`, then run `Hyrule-Tracker.exe` | The exe a tester downloads, its sha256, and the notes they read before running it |
+| Rust desktop app (after U4a) | `cargo run -p app`, `cargo run -p ui --example overview`, `cargo run -p ui --example checklist` | Navigation, focus order, page transitions, the Overview card and strip, the checklist page, and the start screen path field with Open folder and Browse |
+| Windows beta (after U4a) | `gh release download v3.0.0-beta.3 -R gustavomgama/hyrule-tracker`, then run `Hyrule-Tracker.exe` | The exe a tester downloads, its sha256, the notes they read, and whether typing or browsing to a save folder fills the Overview |
 | Frozen 2.0.7 UI on the Rust controller (after T18) | `npx tsx scripts/saves-fixtures.ts`, then `npx electron scripts/bridge-main.cjs --fixture local/saves-fixture/discover` | The shipped renderer driven by `htbridge`: game picker, sidebar, checklist, prefs and a live state event |
 | Rust desktop app, feature complete (after P1) | `cargo run -p app` | Tray, hotkeys, folder dialogs, overlay |
 | LAN page on the Rust binary (after T20) | `npm run build`, then `cargo run -p app --bin htbridge -- --settings "$env:APPDATA\hyrule-tracker\settings.json" --data . --serve` | The same tracker page on your phone at `http://<this machine>:5184/`, answered by Rust |
@@ -921,7 +921,11 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   0, `nextest run --workspace` 185 passed 0 skipped, `cargo deny check` `advisories ok, bans ok,
   licenses ok, sources ok`, `npm run test` 295 passed 11 skipped, the release exe copied alone into
   an empty folder opens a window titled `Hyrule Tracker` and stays up, and
-  `tests/dataset.rs` proves the embedded copy matches `data/`.
+  `tests/dataset.rs` proves the embedded copy matches `data/`. Cut as `v3.0.0-beta.3`: run
+  `47258449549` green, `Hyrule-Tracker.exe` 15,760,896 B, the downloaded hash
+  `89fef1019ff091eff063ad4de95ae84d60e30b48c4292021aa7d7a8afd8735fd` matches the shipped
+  `.sha256`, and that exe copied alone into an empty folder opens a window titled
+  `Hyrule Tracker`.
 
 
 ## Owner verification
