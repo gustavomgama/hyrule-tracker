@@ -61,7 +61,8 @@ goal in `docs/rust-port-progress.md` is met with evidence. Nothing else.
 10. When the sweep finds nothing and the last box is ticked, open the single pull request
     with `gh pr create --repo gustavomgama/hyrule-tracker --base master --head rust-port --title
     "port: Rust desktop application" --body-file <path>`, summarising every Done log line and
-    anything blocked. That PR is the end of the loop's authority.
+    anything blocked. That PR is the end of the port work; the release sequence in
+    `docs/loop-release-prompt.md` starts where it ends.
 11. Answer in five lines maximum: task ID, paths changed, exit check result, next ID,
     anything blocked.
 
@@ -95,8 +96,9 @@ Do not invent a task to look busy.
   entry on the same commit.
 - No new dependency outside the plan's list and the gate. Adding one needs a Change log
   entry first.
-- No force push, no push to `master`, no release tag, no release publication, no changes to
-  the upstream remote, no tag `3.0.0`.
+- No force push, no push to `master`, no changes to the upstream remote. Beta tags and beta
+  pre-releases follow `docs/loop-release-prompt.md`; the stable `v3.0.0` tag is published only
+  under that file's Gate C, after the owner's manual pass is recorded.
 - Never tick a box for a task whose exit check you did not run, and never tick two boxes in
   one commit.
 - Never commit `.serena/`, `.opencode/opencode-loop/` or anything under `spikes/` that the
@@ -149,8 +151,10 @@ JSON. Never invent a golden by hand and never make the Rust side the source of t
 - Windows, PowerShell. Quote paths. `Select-Object -Last N` instead of `head`.
 - Installed and verified: cargo 1.100.0, rustfmt 1.11.0, clippy 0.1.100, cargo-nextest
   0.9.148, cargo-deny 0.20.2, gh 2.105.0, node and npm with `node_modules` present.
-- No Rust in the tree yet. T1 creates the workspace.
-- `fixtures/`, `images/items/` and `.sav` files do not exist. T9 builds the corpus, T10
-  fetches assets. Until then a missing asset is a task-level gap, not a global stop.
-- The upstream remote already exists and both repos are level at `9643ecf Release 2.0.7`.
+- The workspace, all five crates and `xtask` exist. U2 is shipped, and `v3.0.0-beta.1` is a
+  pre-release carrying the portable exe, so the release workflow is live and tested.
+- `fixtures/` and `.sav` files exist through T9 and `assets/` through T10. A missing asset is
+  a task-level gap, not a global stop.
+- The upstream remote exists and the ledger is level. `cargo xtask upstream` reports
+  `missing 0` and `upstream=level`.
 - `npm run test` currently passes: 33 files, 295 passed, 11 skipped. Keep it that way.

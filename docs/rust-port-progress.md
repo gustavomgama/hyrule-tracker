@@ -172,9 +172,10 @@ Phase 5, Windows retirement.
 - [ ] C2 Rewrite README and DESIGN.md for two channels, one per platform family
 - [ ] C3 Full gate, manual pass on Windows, tag 3.0.0
 
-Phase 6, deferred. Not executed here, not deleted, not decided.
+Phase 6, deferred. Not executed here, not deleted, not decided. Nothing here is a release
+blocker and nothing here is a checkbox, so the queue can reach zero and the host can see it.
 
-- [ ] T21a Stage the Linux binary into the Decky zip so `bin/htbridge` exists. Waits for Phase 6
+T21a Stage the Linux binary into the Decky zip so `bin/htbridge` exists. Waits for Phase 6
   because producing the binary needs a Linux build (docker or a Linux target, neither available to
   this loop) and because the only file the current packager accepts is `decky/`, while
   `scripts/dist-decky.mjs` is frozen until Phase 6 rewrites packaging. `decky/main.py` already
