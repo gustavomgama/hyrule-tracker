@@ -1,0 +1,32 @@
+name: release
+
+on:
+  push:
+    tags: ["v3.0.0-beta.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --release -p app
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/release/app.exe dist/Hyrule-Tracker.exe
+          $hash = (Get-FileHash dist/Hyrule-Tracker.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  Hyrule-Tracker.exe" | Set-Content -Encoding ascii dist/Hyrule-Tracker.exe.sha256
+          Get-Content dist/Hyrule-Tracker.exe.sha256
+      - name: Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME dist/Hyrule-Tracker.exe dist/Hyrule-Tracker.exe.sha256 --prerelease --title "Hyrule Tracker $env:GITHUB_REF_NAME" --notes-file .github/beta-notes.md
