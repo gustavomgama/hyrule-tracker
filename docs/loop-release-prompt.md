@@ -90,6 +90,10 @@ Then write the Gate B checklist as bullets under Owner verification with the exa
 to look at, say that the loop is waiting on the owner, and stop. Do not invent a task to look busy,
 and do not start Gate C early.
 
+If C3 is the only unchecked box and Gate B is not recorded, that is the same state: write the
+checklist, say the loop is waiting on the owner, and stop. Waiting is the correct answer, not a
+failure, and it is what `--max-runs` is there to absorb.
+
 ## Answer format
 
 Five lines: task ID, paths changed, exit check result, next ID, anything blocked. The commit, the
