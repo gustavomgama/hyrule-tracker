@@ -64,8 +64,8 @@ git -C ../hyrule-play pull
 | Rust live reader (after S4) | `.\spikes\live\target\release\live.exe`, with the game in game | Link's position and scene read from the running game's memory, as the tracker will read them |
 | Fetched image set (after T10) | `cargo +stable-x86_64-pc-windows-gnu xtask assets atlas items` | 417 map images and 114 item icons under `assets/images`, the SVGs recoloured to the app palette |
 | Rust save CLI (after T8) | `cargo run -p gamedata --bin sav -- dump "<save>"`, also `info`, `diff a b`, `names <romfs>` | The same dump, diff and info text the TypeScript tool prints, plus `--json`, `--type`, `--grep` and `--nondefault` |
-| Rust desktop app (after U2) | `cargo run -p app` | Navigation, focus order, page transitions |
-| Windows beta (after B2) | `gh release download v3.0.0-beta.1 -R gustavomgama/hyrule-tracker`, then run `Hyrule-Tracker.exe` | The exe a tester downloads, its sha256, and the notes they read before running it |
+| Rust desktop app (after U3) | `cargo run -p app`, and `cargo run -p ui --example overview` for the filled page | Navigation, focus order, page transitions, and the Overview card, metric strip and panels against the 2.0.7 page |
+| Windows beta (after B2) | `gh release download v3.0.0-beta.2 -R gustavomgama/hyrule-tracker`, then run `Hyrule-Tracker.exe` | The exe a tester downloads, its sha256, and the notes they read before running it |
 | Frozen 2.0.7 UI on the Rust controller (after T18) | `npx tsx scripts/saves-fixtures.ts`, then `npx electron scripts/bridge-main.cjs --fixture local/saves-fixture/discover` | The shipped renderer driven by `htbridge`: game picker, sidebar, checklist, prefs and a live state event |
 | Rust desktop app, feature complete (after P1) | `cargo run -p app` | Tray, hotkeys, folder dialogs, overlay |
 | LAN page on the Rust binary (after T20) | `npm run build`, then `cargo run -p app --bin htbridge -- --settings "$env:APPDATA\hyrule-tracker\settings.json" --data . --serve` | The same tracker page on your phone at `http://<this machine>:5184/`, answered by Rust |
@@ -869,7 +869,10 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   assets, the downloaded exe hashes to `eb8eaab5ce88d0791482e65e3c39e2c46bf21845c05bebcad0ac9c00e3f25c1b`
   which is what the sha256 asset says, and the downloaded exe opens a window titled `Hyrule Tracker`
   from this machine with no build step. The notes say the shell is all that draws and that the exe is
-  unsigned.
+  unsigned. `v3.0.0-beta.2` repeats the cut on the U3 commit: the job ran green, the pre-release
+  carries `Hyrule-Tracker.exe` (13,345,792 bytes) and its sha256, the downloaded exe hashes to
+  `a25d7dd68c5beae66617af26396867606a8cd38016ea94083332b2a0c5b8df25` which is what the asset says,
+  and it opens a window titled `Hyrule Tracker`.
 - U3, 2026-12-03. `crates/ui/src/overview.rs` draws the Overview page: the progress card (title, the
   big percent with the gold sign, the 240 px bar, "N of M objectives completed", the primary action
   and the save place box), the five cell metric strip with 1 px dividers, and the two panel grid
