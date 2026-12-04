@@ -65,6 +65,7 @@ git -C ../hyrule-play pull
 | Fetched image set (after T10) | `cargo +stable-x86_64-pc-windows-gnu xtask assets atlas items` | 417 map images and 114 item icons under `assets/images`, the SVGs recoloured to the app palette |
 | Rust save CLI (after T8) | `cargo run -p gamedata --bin sav -- dump "<save>"`, also `info`, `diff a b`, `names <romfs>` | The same dump, diff and info text the TypeScript tool prints, plus `--json`, `--type`, `--grep` and `--nondefault` |
 | Rust desktop app (after U2) | `cargo run -p app` | Navigation, focus order, page transitions |
+| Windows beta (after B2) | `gh release download v3.0.0-beta.1 -R gustavomgama/hyrule-tracker`, then run `Hyrule-Tracker.exe` | The exe a tester downloads, its sha256, and the notes they read before running it |
 | Frozen 2.0.7 UI on the Rust controller (after T18) | `npx tsx scripts/saves-fixtures.ts`, then `npx electron scripts/bridge-main.cjs --fixture local/saves-fixture/discover` | The shipped renderer driven by `htbridge`: game picker, sidebar, checklist, prefs and a live state event |
 | Rust desktop app, feature complete (after P1) | `cargo run -p app` | Tray, hotkeys, folder dialogs, overlay |
 | LAN page on the Rust binary (after T20) | `npm run build`, then `cargo run -p app --bin htbridge -- --settings "$env:APPDATA\hyrule-tracker\settings.json" --data . --serve` | The same tracker page on your phone at `http://<this machine>:5184/`, answered by Rust |
@@ -139,8 +140,8 @@ Phase 2, runtime.
 
 Beta track. Runs ahead of the rest of Phase 3, then repeats after each page.
 
-- [ ] B1 Release workflow: MSVC build of `app`, the exe and its sha256 uploaded on a beta tag
-- [ ] B2 First beta cut: notes, tag `v3.0.0-beta.1`, the asset runs on a clean Windows profile
+- [x] B1 Release workflow: MSVC build of `app`, the exe and its sha256 uploaded on a beta tag
+- [x] B2 First beta cut: notes, tag `v3.0.0-beta.1`, the asset runs on a clean Windows profile
 
 Phase 3, interface.
 
@@ -181,25 +182,10 @@ Phase 6, deferred. Not executed here, not deleted, not decided.
 
 ## Next up
 
-B1 is first: the beta track now runs ahead of Phase 3, so the exe that U2 builds reaches a tag
-before the next page starts.
+U3 is next. The beta track is shipped, so a page task no longer waits on the release: after U3 lands,
+cut `v3.0.0-beta.2` with B2's recipe and the notes updated to say the Overview page draws.
 
-- Files to create: `specs/beta-release.md` and `.github/workflows/release.yml`. The workflow runs on
-  `windows-latest`, sets up the MSVC toolchain, runs `cargo build --release -p app`, writes the
-  sha256 of the exe, and uploads both as assets of a pre-release for the pushed tag.
-- Trigger: a tag matching `v3.0.0-beta.*`. Guard with `if: startsWith(github.ref_name, 'v3.0.0-beta')`
-  so a stray tag cannot publish, and pass `prerelease: true` to the release action.
-- Local limit: this machine has no MSVC, so the workflow is verified by pushing the tag and reading
-  the run, not by a local build. The GNU build of `app` is the only local proof that the code
-  compiles, and `target\debug\app.exe` is the only local proof that it draws.
-- B2 follows in the same turn once the run is green: `gh release create v3.0.0-beta.1 -R
-  gustavomgama/hyrule-tracker --prerelease` with notes that say the window draws the shell only,
-  and that pages, saves and the overlay are not there yet.
-
-After B2, U3 starts as written below. Every page task that changes what the window shows ends with
-the next beta number, so the release stays current.
-
-- Files to create for U3: `specs/u3-overview.md`, `crates/ui/src/overview.rs` and
+- Files to create: `specs/u3-overview.md`, `crates/ui/src/overview.rs` and
   `crates/ui/tests/overview.rs`; `crates/ui/src/lib.rs` gains the module and `shell.rs` renders the
   page body for `Page::Overview`.
 - Content and layout are the Overview branch of `src/renderer/CompanionPages.tsx` and its section in
@@ -208,6 +194,8 @@ the next beta number, so the release stays current.
   small view struct instead of reaching into `core`.
 - The screenshot check stays a human step, same as U2: the machine part is the test suite plus a
   window that opens with the right title.
+- Beta cuts stay cheap: the workflow rebuilds on the tag in about 7 minutes with a warm cache, so cut
+  one per page rather than batching them.
 
 ## Done log
 
@@ -872,11 +860,30 @@ its result. The commit subject carries the ID, so `git log --grep` finds the evi
   `Hyrule Tracker` through `Process.MainWindowHandle`. `deny.toml` gained three `bans` skips
   (`bitflags@1.3.2`, `kurbo@0.10.4`, `png@0.17.16`) and the `RUSTSEC-2026-0206` advisory ignore,
   all reached only through iced's tiny-skia and usvg path.
+- B1, 2026-12-04. `.github/workflows/release.yml` runs on a `v3.0.0-beta.*` tag on `windows-latest`,
+  builds with `cargo build --release -p app` on the MSVC toolchain the shipped app uses, copies the
+  binary to `dist/Hyrule-Tracker.exe`, writes its sha256, and hands both to `gh release create
+  --prerelease`. `gh` is preinstalled on the runner, so no third party release action is trusted and
+  no token leaves `secrets.GITHUB_TOKEN`. Exit check: the YAML parses with PyYAML, and the tag push
+  in B2 ran the job green in 6m37s.
+- B2, 2026-12-04. `v3.0.0-beta.1` is a pre-release on `gustavomgama/hyrule-tracker` carrying
+  `Hyrule-Tracker.exe` (13,271,040 bytes) and `Hyrule-Tracker.exe.sha256`. Exit check:
+  `gh release view v3.0.0-beta.1 --json isPrerelease,assets` reports `isPrerelease: true` with both
+  assets, the downloaded exe hashes to `eb8eaab5ce88d0791482e65e3c39e2c46bf21845c05bebcad0ac9c00e3f25c1b`
+  which is what the sha256 asset says, and the downloaded exe opens a window titled `Hyrule Tracker`
+  from this machine with no build step. The notes say the shell is all that draws and that the exe is
+  unsigned.
 
 
 ## Owner verification
 Filled as each task with a human step is ticked. Nothing here blocks the loop.
 
+- B2. The machine part is proven here: the workflow built the exe on MSVC, the downloaded asset
+  matches its sha256, and it opens a window titled `Hyrule Tracker` without a build step. What is not
+  proven is a clean profile: the exe ran on this development machine, which already has the MSVC
+  runtime and the fonts the shell asks for. On a fresh Windows install or a VM, download
+  `Hyrule-Tracker.exe` from the pre-release, run it, confirm SmartScreen offers More info then Run
+  anyway, and confirm Bahnschrift headings and Segoe UI body text render instead of falling back.
 - U2. The machine part is proven here: `crates/ui/tests/shell.rs` walks the focus order, the Tab and
   Enter keys, the More panel and the resize fix, and `target\debug\app.exe` opens a window titled
   `Hyrule Tracker`. What is not proven is how the shell looks and how the keyboard feels. The

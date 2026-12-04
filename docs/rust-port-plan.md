@@ -422,6 +422,11 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-12-04: The beta ships through `gh release create` in the workflow rather than a release
+  action, because `gh` is already on the runner and `secrets.GITHUB_TOKEN` never leaves the job. The
+  asset is a single portable exe plus a sha256 text file: no zip, no manifest, no installer, so a cut
+  is one tag and about seven minutes. The self-hosted `latest.json` and the checksum manifest stay
+  with P5, which is also where an installer would make the extra assets worth having.
 - 2026-12-03: The beta track moves ahead of Phase 3. A Windows beta is a pre-release tag carrying
   the portable exe built by `cargo build --release -p app` on MSVC, with no installer, updater or
   `latest.json`, so it costs one workflow and one cut instead of the whole of Phase 4. U2 is the
