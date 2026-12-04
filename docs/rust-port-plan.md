@@ -316,6 +316,20 @@ web bundle's server moves from Node to Rust.
 | T24 | Rekarina live tables at their fixed layout | Tables located in a running Rekarina build |
 | T25 | Follow the running game's saves: point the watcher at the folder it reports | A save the game reports loads without a manual refresh |
 
+### Beta track
+
+A downloadable Windows beta comes before the rest of Phase 3, so testers can run the shell while
+the pages land. A beta is a portable exe on a pre-release tag: no installer, no updater, no
+`latest.json`, and nothing that touches the stable release, which stays with C3.
+
+| ID | Task | Exit check |
+| --- | --- | --- |
+| B1 | Release workflow: MSVC `cargo build --release -p app`, upload the exe and its sha256 on a beta tag | A `v3.0.0-beta.N` tag produces a pre-release with an exe that runs |
+| B2 | First beta cut: notes that say what the shell does and does not do yet, tag `v3.0.0-beta.1` | The asset downloads and opens on a clean Windows profile |
+
+Every later page task that changes what the window shows ends with a beta cut, using B2's recipe
+with the next number. That keeps the release current without a second queue.
+
 Phase 3, interface. One page per task, tokens first.
 
 | ID | Task | Exit check |
@@ -408,6 +422,11 @@ because it is deferred by instruction rather than scoped.
 
 ## Change log
 
+- 2026-12-03: The beta track moves ahead of Phase 3. A Windows beta is a pre-release tag carrying
+  the portable exe built by `cargo build --release -p app` on MSVC, with no installer, updater or
+  `latest.json`, so it costs one workflow and one cut instead of the whole of Phase 4. U2 is the
+  first point where the exe draws something a tester can look at, which is why the track starts
+  here rather than after U12.
 - 2026-12-03: U2 turns on iced's `svg` feature in `crates/ui` and gives the shell its own `Message`
   that `app` maps. Icons are the 24x24 stroke paths from `iconPaths` in `CompanionPages.tsx` held as
   consts and handed to `svg::Handle::from_memory`, so no icon file ships beside the binary.

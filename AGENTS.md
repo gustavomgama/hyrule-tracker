@@ -11,7 +11,7 @@
 ## Guardrails
 
 - Keep the fork synced with `jv-prado/hyrule-tracker`: run `git fetch upstream`, then `cargo +stable-x86_64-pc-windows-gnu xtask upstream`; record every upstream commit in `docs/upstream-sync.md`. A pending ledger entry blocks port work.
-- Do not edit `src/`, `test/`, `scripts/`, or `package.json` except when merging upstream. Do not force push, push to `master`, create release tags, or publish releases during the port.
+- Do not edit `src/`, `test/`, `scripts/`, or `package.json` except when merging upstream. Do not force push, push to `master`, or publish a stable release. The one allowed tag is a beta pre-release on `gustavomgama/hyrule-tracker`, shaped `v3.0.0-beta.N`, carrying the exe and its sha256 with the pre-release flag on; C3 owns the stable tag.
 - No comments in code; do not write en or em dash characters in files.
 - Keyboard operation, focus order, and focus restoration are in scope. Screen readers are out of scope.
 - For UI work, read `DESIGN.md` and `.agents/skills/antislop/SKILL.md`, load companion skills for touched areas, and verify each affected desktop or browser surface. Follow the user's explicit scope and approval instructions.

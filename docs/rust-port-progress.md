@@ -137,6 +137,11 @@ Phase 2, runtime.
 - [x] T24 Rekarina live tables at their fixed layout
 - [x] T25 Follow the running game's saves: point the watcher at the folder it reports
 
+Beta track. Runs ahead of the rest of Phase 3, then repeats after each page.
+
+- [ ] B1 Release workflow: MSVC build of `app`, the exe and its sha256 uploaded on a beta tag
+- [ ] B2 First beta cut: notes, tag `v3.0.0-beta.1`, the asset runs on a clean Windows profile
+
 Phase 3, interface.
 
 - [x] U1 Tokens, theme, type scale, spacing, colours, motion constants
@@ -176,10 +181,25 @@ Phase 6, deferred. Not executed here, not deleted, not decided.
 
 ## Next up
 
-U3 is the next open Phase 3 task. The shell it plugs into now exists, so read `crates/ui/src/shell.rs`
-first: `Shell::view` already renders the header and leaves the body slot empty for the page.
+B1 is first: the beta track now runs ahead of Phase 3, so the exe that U2 builds reaches a tag
+before the next page starts.
 
-- Files to create: `specs/u3-overview.md`, `crates/ui/src/overview.rs` and
+- Files to create: `specs/beta-release.md` and `.github/workflows/release.yml`. The workflow runs on
+  `windows-latest`, sets up the MSVC toolchain, runs `cargo build --release -p app`, writes the
+  sha256 of the exe, and uploads both as assets of a pre-release for the pushed tag.
+- Trigger: a tag matching `v3.0.0-beta.*`. Guard with `if: startsWith(github.ref_name, 'v3.0.0-beta')`
+  so a stray tag cannot publish, and pass `prerelease: true` to the release action.
+- Local limit: this machine has no MSVC, so the workflow is verified by pushing the tag and reading
+  the run, not by a local build. The GNU build of `app` is the only local proof that the code
+  compiles, and `target\debug\app.exe` is the only local proof that it draws.
+- B2 follows in the same turn once the run is green: `gh release create v3.0.0-beta.1 -R
+  gustavomgama/hyrule-tracker --prerelease` with notes that say the window draws the shell only,
+  and that pages, saves and the overlay are not there yet.
+
+After B2, U3 starts as written below. Every page task that changes what the window shows ends with
+the next beta number, so the release stays current.
+
+- Files to create for U3: `specs/u3-overview.md`, `crates/ui/src/overview.rs` and
   `crates/ui/tests/overview.rs`; `crates/ui/src/lib.rs` gains the module and `shell.rs` renders the
   page body for `Page::Overview`.
 - Content and layout are the Overview branch of `src/renderer/CompanionPages.tsx` and its section in
@@ -188,10 +208,6 @@ first: `Shell::view` already renders the header and leaves the body slot empty f
   small view struct instead of reaching into `core`.
 - The screenshot check stays a human step, same as U2: the machine part is the test suite plus a
   window that opens with the right title.
-
-The beta release is still waiting on the executable: U2 builds `app`, but no workflow uploads it.
-Order is U3, then a release workflow that builds `app` with MSVC and attaches the exe on a tag, then
-the tag itself.
 
 ## Done log
 
